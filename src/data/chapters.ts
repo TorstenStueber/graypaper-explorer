@@ -155,6 +155,12 @@ Two binary Merkle trees commit to sequences: the well-balanced $\R{fn.merklizeWB
     intro: String.raw`Data availability rests on a systematic Reed-Solomon code over $\R{set.gf16}$: any $\R{fn.ecOriginal}(v)$ of the $v$ chunks recover the data. Blobs are cut into pieces of octet pairs, each piece coded word by word, and the coded words regrouped into one chunk per validator.`,
   },
   {
+    slug: 'appendix-pvm',
+    title: 'Appendix: the PVM',
+    groups: ['PVM programs', 'PVM single step', 'PVM integers and jumps'],
+    intro: String.raw`The Polkadot Virtual Machine $\R{fn.Psi}$ runs a program blob step by step. $\R{fn.deblob}$ splits the blob into code, opcode bitmask and jump table; the code is divided into basic blocks, each paid for in gas before it runs. A step either continues, or stops with a halt, a panic, a lack of gas, a page fault or a host call.`,
+  },
+  {
     slug: 'not-yet-encoded',
     title: 'Not yet encoded',
     groups: ['Not yet encoded'],

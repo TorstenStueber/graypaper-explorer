@@ -297,20 +297,4 @@ export const overview: Def[] = [
     group: G.basics,
     source: { section: 'Index of Notation', file: 'text/definitions.tex' },
   },
-  {
-    id: 'fn.Psi',
-    kind: 'function',
-    sym: String.raw`\Psi`,
-    name: String.raw`\mathit{runPvm}`,
-    nameSource: 'ours',
-    type: lines(
-      String.raw`\tuple{\R{set.B}, \R{set.reg}, \R{set.gas}, \R{set.bool}, \sequence[13]{\R{set.reg}}, \R{ram}}`,
-      String.raw`\to \tuple{\R{set.exitReason}, \R{set.reg}, \R{set.gas}, \R{set.bool}, \sequence[13]{\R{set.reg}}, \R{ram}}`,
-    ),
-    pending: 'Appendix A, the PVM (pvm.tex).',
-    summary: 'Run a PVM program from a start state, within a gas limit: gives why it stopped, and the final state.',
-    notes: ['Its running time must be roughly proportional to the gas given, whatever the other arguments.'],
-    group: G.pvm,
-    source: s('4.7 The Virtual Machine and Gas'),
-  },
 ]
