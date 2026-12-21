@@ -78,7 +78,7 @@ index as their definition site (proposed).
 
 | Sweep | Sites checked | New findings | Notable |
 |-------|---------------|--------------|---------|
-| C1 tuples | 643 tuple sites, 37 records, 26 signatures | 3 (possible) | **C1-2 (verified):** β_H pattern in merklization.tex:28 binds by name in a different order than the record; positional vs named reading gives different state roots |
+| C1 tuples | 643 tuple sites, 37 records, 26 signatures | 3 (possible) | **C1-2 withdrawn:** the β_H encoding binds fields by name; the "different state roots" only arise under a positional reading, which is our modelling choice, not the paper's |
 | C2 hash/encode | 41 hashes, 19 signing, 128 ℰ_n, 36 ℰ⁻¹ | 3 | **C2-2 (verified):** report hash is 𝓗(ℰ(𝐫)) in guaranteeing:25 but 𝓗(𝐫) at 7 sites; **C2-1:** same for header hash. No 𝓗(x) := 𝓗(ℰ(x)) convention exists |
 | C3/C4 partiality | ~300 | 4 | **C3C4-6 (verified site):** ω^↺[m − i] with i up to E−1, needs mod on negatives (ties to C6-2); **C3C4-7:** ∅ (none) vs {} (empty set) conflated at pvm.tex:1104 |
 | C5 arithmetic | 160 lines, all derived constants recomputed (all hold) | 3 | **C5-5:** neg_add_imm_32 may take mod of a negative value; C5-2: `% 0` in erasure-coding range |

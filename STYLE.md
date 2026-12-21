@@ -122,3 +122,21 @@ subscript. Functions are camelCase (alt_bn128_add becomes altBn128Add);
 constants keep UPPER_SNAKE with escaped underscores (`WORD\_BYTES`).
 Helpers that build names must escape. `npm run check` rejects an unescaped
 `_` followed by a word in any name or symbol.
+
+## Gray Paper: two pages for paper defects
+
+Every deviation and every unresolved problem is recorded, on one of two
+pages:
+
+1. **Corrections** (as in the YP app): obvious typos and inconsistencies
+   whose resolution is clear from the paper itself (wrong arity in a pattern,
+   prose contradicting its formula, 𝓗(x) for 𝓗(ℰ(x))). The body states the
+   intended meaning; a remark "Corrected:" quotes the paper.
+2. **Open issues**: errors or inconsistencies whose resolution is not
+   obvious. Each records the paper text, the candidate readings, which one
+   the app encodes and why. Definitions that
+   depend on an open issue carry a visible tag, so a reader knows that part
+   of the app rests on our choice.
+
+Unstated conventions (lazy bindings, mod on negatives, 𝓗 of structured
+values) are stated once on the notation page, not listed as defects.

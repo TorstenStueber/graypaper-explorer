@@ -297,3 +297,9 @@ concrete mistake, listed with it.
 - **Recheck a sweep's "undefined" claims against LaTeX itself:** `\bmod` is
   standard LaTeX; the real defect was two glyphs for one operation with no
   stated behaviour on negatives.
+- **Calibrate defect claims.** A heavily reviewed paper has few real errors.
+  Separate (a) literal textual errors with obvious intent, (b) unstated
+  conventions, (c) genuinely unclear semantics. Only (c) needs outside
+  evidence, and agents' "definitely wrong" usually means (a) or (b).
+- **Test vectors may not be independent of the implementation.** Check who
+  generates them before counting them as a second witness.
