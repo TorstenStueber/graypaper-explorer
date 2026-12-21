@@ -5,10 +5,11 @@ import { headerEncoding } from './headerEncoding'
 import { history } from './history'
 import { merkle } from './merkle'
 import { notation, notationGroups } from './notation'
+import { overview, overviewGroups } from './overview'
 import { safrole, safroleCompletions, safroleGroups } from './safrole'
 import { pendingStubs } from './stubs'
 
-const raw: Def[] = [...notation, ...header, ...headerEncoding, ...safrole, ...history, ...authorization, ...merkle, ...pendingStubs]
+const raw: Def[] = [...overview, ...notation, ...header, ...headerEncoding, ...safrole, ...history, ...authorization, ...merkle, ...pendingStubs]
 
 /** Later sections complete definitions that earlier ones only declared. */
 const completions: Record<string, Partial<Def>> = { ...safroleCompletions }
@@ -16,4 +17,4 @@ const completions: Record<string, Partial<Def>> = { ...safroleCompletions }
 export const defs: Def[] = raw.map((d) => (completions[d.id] ? { ...d, ...completions[d.id] } : d))
 
 /** Group order for the index, following the paper. */
-export const groups = [...notationGroups, 'Header', ...safroleGroups, 'Recent history', 'Authorization', 'Merkle mountain ranges', 'Not yet encoded']
+export const groups = [...overviewGroups, ...notationGroups, 'Header', ...safroleGroups, 'Recent history', 'Authorization', 'Merkle mountain ranges', 'Not yet encoded']

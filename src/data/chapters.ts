@@ -17,6 +17,16 @@ export interface Chapter {
 
 export const chapters: Chapter[] = [
   {
+    slug: 'overview',
+    title: 'Overview',
+    groups: ['Block and state', 'Time, tokens and gas', 'The PVM in brief'],
+    intro: String.raw`A blockchain is an initial state and a state-transition function $\R{fn.Upsilon}$: given the prior state $\R{state.sigma}$ and a block $\R{block}$, it gives the posterior state $\R{state.sigma}'$. The rest of the paper defines $\R{fn.Upsilon}$, one state component at a time; the Timeline shows in which order the components can be computed.
+
+A block is a header and five kinds of extrinsic data. The state has seventeen components: about services, validators, cores, and recent history.
+
+This chapter also fixes the basic types used everywhere: time, balances, gas, and the PVM's registers and memory. The PVM itself is defined in an appendix.`,
+  },
+  {
     slug: 'notation',
     title: 'Notation',
     groups: ['Functions and sets', 'Numbers', 'Dictionaries', 'Tuples and sequences', 'Bits and octets', 'Cryptography'],

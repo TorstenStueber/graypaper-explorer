@@ -16,7 +16,7 @@ export function Home() {
         readable names.
       </p>
       <p className="mt-2 text-sm text-slate-500">
-        Encoded so far: the notation (§3), the header, Safrole (§6), recent history, authorization and Merkle mountain ranges. Symbols
+        Encoded so far: the overview (§4), the notation (§3), the header, Safrole (§6), recent history, authorization and Merkle mountain ranges. Symbols
         from later sections are marked pending. Definitions from outside the paper (Blake2b, Keccak, …) are marked{' '}
         <span className="font-mono">ext</span> and point to their specification. Obvious slips in the paper are fixed and
         listed under <Link to="/issues?kind=correction" className="underline">Corrections</Link>; places where the right reading is
