@@ -251,14 +251,14 @@ export const header: Def[] = [
   },
   {
     id: 'set.ancestors',
-    kind: 'set',
+    kind: 'function',
     sym: String.raw`\ancestors`,
     name: String.raw`\mathit{ancestors}`,
     nameSource: 'macro',
     macro: 'ancestors',
-    type: String.raw`\{\R{header}\}`,
+    type: String.raw`\R{header} \to \R{fn.powerset}(\R{header})`,
     typeInferred: true,
-    body: String.raw`h \in \R{set.ancestors} \Leftrightarrow h = \H \vee (\exists i \in \R{set.ancestors} : h = \R{fn.parent}(i))`,
+    body: lines(String.raw`h \in \R{set.ancestors}(\H) \Leftrightarrow h = \H`, String.raw`\quad \vee\ \exists i \in \R{set.ancestors}(\H) : h = \R{fn.parent}(i)`),
     paper: String.raw`h \in \ancestors \Leftrightarrow h = \header \vee (\exists i \in \ancestors : h = \getparent{i})`,
     summary: 'The ancestor headers of the header under consideration, including itself.',
     notes: [
@@ -266,6 +266,7 @@ export const header: Def[] = [
       'Implementations need only keep the ancestors authored within the last $\\R{const.L}$ timeslots of any block they validate.',
     ],
     remarks: [
+      'The paper defines $\\ancestors$ for "the header under consideration" without an argument, and §19 applies it to other headers ($\\ancestors(\\H^\\flat)$, $\\ancestors^\\flat$). Written here as a function of the header (Q-BC-1).',
       '$\\ancestors$ depends on the header $\\H$ under consideration but is written without it. Elsewhere (§19, best chain) the paper applies it as a function, $\\mathbf{A}(\\H)$.',
     ],
     group,

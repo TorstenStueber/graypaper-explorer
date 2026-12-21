@@ -38,11 +38,13 @@ A few conventions the paper uses without stating them (how $\rem$ treats negativ
   },
   {
     slug: 'header',
-    title: 'The header',
-    groups: ['Header'],
+    title: 'The header and the best chain',
+    groups: ['Header', 'Best chain'],
     intro: String.raw`Every block has a header $\R{header}$. It commits to the parent block, to the state before the block (not after it, unlike Ethereum), and to the block's extrinsic data; it names its timeslot and author; and it carries three markers announcing changes to the validator set and its sealing keys.
 
-The serialization of the header is given in the appendix but placed here, since the header's hash, and so the whole chain, depends on it. Note that it orders the fields differently from the header's definition.`,
+The serialization of the header is given in the appendix but placed here, since the header's hash, and so the whole chain, depends on it. Note that it orders the fields differently from the header's definition.
+
+Headers form a tree, and a node must pick one head to build on. That choice, from §19 at the end of the paper, is placed here too: among the heads that extend the finalized block, are audited, and contain no equivocation, the best is the one with the most blocks sealed with a ticket.`,
   },
   {
     slug: 'safrole',

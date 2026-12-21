@@ -18,6 +18,7 @@ const stubs: Stub[] = [
   ['state.pi', 'state', String.raw`\activity`, String.raw`\mathit{statistics}`, 'Validator, core and service activity statistics.', '§13 Statistics (statistics.tex)', 'text/statistics.tex'],
   ['state.omega', 'state', String.raw`\ready`, String.raw`\mathit{readyQueue}`, 'Work-reports ready to be accumulated, with their dependencies.', '§12 Accumulation (accumulation.tex)', 'text/accumulation.tex'],
   ['state.xi', 'state', String.raw`\accumulated`, String.raw`\mathit{accumulatedHistory}`, 'The work-packages accumulated in recent epochs.', '§12 Accumulation (accumulation.tex)', 'text/accumulation.tex'],
+  ['pred.audited', 'predicate', String.raw`\isaudited`, String.raw`\mathit{isAudited}`, 'Whether a block is audited: all work-reports it made available are judged audited.', '§17 Auditing (auditing.tex)', 'text/auditing.tex'],
   ['state.psi', 'state', String.raw`\disputes`, String.raw`\mathit{disputes}`, 'The judgments so far: good, bad and wonky reports, and the offending validators $\\psi_O$.', '§10 Disputes (judgments.tex)', 'text/judgments.tex'],
   ['state.theta', 'state', String.raw`\lastaccout`, String.raw`\mathit{lastAccumulationOutputs}`, 'The accumulation outputs of the most recent block: pairs of service and hash.', '§12 Accumulation (accumulation.tex)', 'text/accumulation.tex'],
   ['fn.merklizeState', 'function', String.raw`\fnmerklizestate`, String.raw`\mathit{merklizeState}`, 'State Merklization: the 32-octet commitment to a state.', 'Appendix D (merklization.tex)', 'text/merklization.tex'],
