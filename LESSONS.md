@@ -303,3 +303,11 @@ concrete mistake, listed with it.
   evidence, and agents' "definitely wrong" usually means (a) or (b).
 - **Test vectors may not be independent of the implementation.** Check who
   generates them before counting them as a second witness.
+- **Triage against an implementation cuts the problem list by an order of
+  magnitude.** Of ~267 items, 32 are corrections and 32 open issues; only
+  four are consensus-relevant. Most "defects" were presentation or
+  unstated conventions.
+- **Parallel triage passes label the same issue differently** (θ′ order:
+  "divergent" vs "resolved"). Merge with one definition per label: divergent
+  means the implementation contradicts what the paper says, not that it
+  fills a gap the paper leaves.
