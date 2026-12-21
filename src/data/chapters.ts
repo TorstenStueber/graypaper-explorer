@@ -158,8 +158,10 @@ Two binary Merkle trees commit to sequences: the well-balanced $\R{fn.merklizeWB
   {
     slug: 'appendix-pvm',
     title: 'Appendix: the PVM',
-    groups: ['PVM programs', 'PVM single step', 'PVM integers and jumps'],
-    intro: String.raw`The Polkadot Virtual Machine $\R{fn.Psi}$ runs a program blob step by step. $\R{fn.deblob}$ splits the blob into code, opcode bitmask and jump table; the code is divided into basic blocks, each paid for in gas before it runs. A step either continues, or stops with a halt, a panic, a lack of gas, a page fault or a host call.`,
+    groups: ['PVM programs', 'PVM single step', 'PVM integers and jumps', 'PVM host calls and invocation'],
+    intro: String.raw`The Polkadot Virtual Machine $\R{fn.Psi}$ runs a program blob step by step. $\R{fn.deblob}$ splits the blob into code, opcode bitmask and jump table; the code is divided into basic blocks, each paid for in gas before it runs. A step either continues, or stops with a halt, a panic, a lack of gas, a page fault or a host call.
+
+Host calls are handled by $\R{fn.PsiH}$ with a handler for the calling context; $\R{fn.programInit}$ lays out a JAM program's RAM and registers, and $\R{fn.PsiM}$ runs it on arguments and returns its output.`,
   },
   {
     slug: 'appendix-pvm-instructions',
