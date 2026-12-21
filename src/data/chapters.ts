@@ -141,6 +141,14 @@ Each validator also audits a random selection of the reports that become availab
     intro: String.raw`The codec $\R{fn.encode}$ turns values into octets, for hashing, signing, the state trie and the PVM. It is chosen by type: naturals in one to nine octets or in a fixed width, sequences with or without a length prefix, optionals with a presence octet, bits packed eight to an octet. Blocks and the records they carry each have an explicit layout.`,
   },
   {
+    slug: 'appendix-merklization',
+    title: 'Appendix: Merklization',
+    groups: ['State serialization', 'State trie', 'Binary Merkle trees'],
+    intro: String.raw`The state root $\R{fn.merklizeState}$ commits to the whole state. The state is first serialized into a dictionary from 31-octet keys to octets, then placed in a binary Patricia trie of fixed-size 64-octet nodes.
+
+Two binary Merkle trees commit to sequences: the well-balanced $\R{fn.merklizeWB}$, for short items, and the constant-depth $\R{fn.merklizeCD}$, whose aligned pages can be justified on their own. The Merkle mountain ranges of the recent history are in their own chapter.`,
+  },
+  {
     slug: 'not-yet-encoded',
     title: 'Not yet encoded',
     groups: ['Not yet encoded'],
