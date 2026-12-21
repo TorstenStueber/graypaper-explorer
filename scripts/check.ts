@@ -15,6 +15,11 @@ for (const d of defs)
   for (const [field, s] of [['name', d.name], ['sym', d.sym], ['ref', d.ref ?? '']] as const)
     if (/(?<!\\)_[A-Za-z]{2}/.test(s)) problems.push(`${d.id}: unescaped underscore in ${field}: ${s}`)
 
+// The app explains the paper, not an implementation.
+for (const d of defs)
+  for (const s of [d.summary, d.paperNote ?? '', d.elementNote ?? '', d.external ?? '', d.pending ?? '', ...(d.notes ?? []), ...(d.remarks ?? [])])
+    if (/test vector|\.rs\b|crates\//i.test(s)) problems.push(`${d.id}: mentions an implementation: ${s.slice(0, 60)}…`)
+
 // A name derived from a macro says which macro.
 for (const d of defs)
   if ((d.nameSource === 'macro' || d.nameSource === 'macro+edited') && !d.macro)

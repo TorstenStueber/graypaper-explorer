@@ -140,3 +140,12 @@ pages:
 
 Unstated conventions (lazy bindings, mod on negatives, 𝓗 of structured
 values) are stated once on the notation page, not listed as defects.
+
+## The app explains the paper, not an implementation
+
+Implementations and the test vectors are tools for us, never content of
+the app. Use them to understand a passage, or to see which reading an
+implementation took where the paper is ambiguous, inconsistent, confusing
+or wrong; they may be wrong themselves. The app then records the defect
+(Corrections or Open issues) and the reading chosen, argued from the paper.
+`npm run check` rejects implementation references in definitions.

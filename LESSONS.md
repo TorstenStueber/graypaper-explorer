@@ -329,3 +329,6 @@ concrete mistake, listed with it.
 - **A check catches a modelling slip on day one.** The C2 check flagged
   that our own body hashed a work-report without encoding it; the paper's
   𝓗(𝐫) had been copied without applying the 𝓗∘ℰ convention.
+- **Evidence is not content.** The first slice cited an implementation in
+  remarks and on the Open issues page, as if the app documented it. The app states the defect
+  and the chosen reading in terms of the paper (STYLE.md; checked).

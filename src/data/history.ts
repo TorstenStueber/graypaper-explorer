@@ -151,7 +151,7 @@ export const history: Def[] = [
       'Also used by accumulation, which runs between this step and $\\R{state.recentHistory.next}$.',
     ],
     remarks: [
-      'Open issue: [Q-HIS-1] The paper does not say what happens when $\\R{state.recentHistory}$ is empty (at genesis): index $|\\recenthistory| - 1 = -1$ does not exist. We read it as leaving the empty sequence unchanged, the first case of the body.',
+      'Open issue: [Q-HIS-1] The paper does not say what happens when $\\R{state.recentHistory}$ is empty (at genesis): index $|\\recenthistory| - 1 = -1$ does not exist. We read it as leaving the empty sequence unchanged, the first case of the body: there is no earlier block whose state root could be filled in.',
       'Corrected: [Q-HIS-3] The prose after eq. (recenthistorydef) refers to this value as $\\beta^\\dagger$ and to the next state as $\\beta\'$; only $\\recenthistorypostparentstaterootupdate$ and $\\recenthistory\'$ are defined.',
     ],
     group,
@@ -241,7 +241,7 @@ export const history: Def[] = [
     summary: 'The leaves: each accumulation output as its service index (4 octets) followed by its hash.',
     notes: ['Bound: $s$ is a service index, below $2^{32}$.'],
     remarks: [
-      'Open issue: [Q-HIS-4] The order of $\\R{state.theta}\'$ determines this Merkle root, but accumulation.tex:401 builds $\\lastaccout\'$ from a set, without an order. We sort by service index, then hash.',
+      'Open issue: [Q-HIS-4] The order of $\\R{state.theta}\'$ determines this Merkle root, but accumulation.tex:401 builds $\\lastaccout\'$ from a set, without stating an order. We read it as the set\'s elements in ascending order, by service index and then by hash; as a set, it has no duplicates.',
     ],
     group,
     source: sec,

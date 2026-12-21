@@ -59,7 +59,7 @@ export const headerEncoding: Def[] = [
     summary: 'The serialization of a header without its seal; this is what the seal signs.',
     remarks: [
       'Paper reorders: the offenders marker $\\F{header.offendersMark}{\\H}$ comes last here, after the author index and the VRF signature; in the header\'s definition it comes before them.',
-      'Corrected: [Q-SER-1] serialization.tex:127 says the header is serialized "in regular order, as implied in" the header\'s definition, which contradicts this formula. The formula is authoritative. Only the prose is wrong.',
+      'Corrected: [Q-SER-1] serialization.tex:127 says the header is serialized "in regular order, as implied in" the header\'s definition, which contradicts this formula. The formula is the precise statement and is taken as authoritative; only the prose is wrong.',
     ],
     group,
     source: sec,

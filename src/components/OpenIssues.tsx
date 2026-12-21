@@ -6,7 +6,7 @@ import { Primary, Prose, Secondary } from './Tex'
 /**
  * Places where the paper is unclear or wrong and the fix is not obvious from
  * the paper itself. Each definition here encodes one reading; the remark says
- * which, why, and on what grounds.
+ * which and why, argued from the paper.
  */
 export function OpenIssues() {
   const list = defs.filter((d) => openIssues(d).length > 0)
@@ -15,7 +15,7 @@ export function OpenIssues() {
       <h1 className="text-3xl">Open issues</h1>
       <p className="mt-2 text-slate-700">
         Places where the paper is ambiguous, incomplete or inconsistent and the intended meaning cannot be read off the
-        paper alone. The definition encodes the reading stated in each entry. Obvious typos with a clear fix are on the <Link to="/corrections" className="underline">Corrections</Link> page instead.
+        paper alone. The definition encodes the reading stated in each entry, with the reason for choosing it. Obvious typos with a clear fix are on the <Link to="/corrections" className="underline">Corrections</Link> page instead.
       </p>
       <ul className="mt-6 space-y-4">
         {list.map((d) => (
