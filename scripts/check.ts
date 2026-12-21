@@ -117,6 +117,43 @@ for (const d of defs)
     else if (m && !triage.includes(`| ${m[2]} |`)) problems.push(`${d.id}: triage id ${m[2]} not found in triage/`)
   }
 
+/** Drop braces around a whole formula: {{x_l}} → x_l. */
+function unbrace(t: string): string {
+  t = t.trim()
+  while (t.startsWith('{') && t.endsWith('}')) {
+    let depth = 0, whole = true
+    for (let i = 0; i < t.length; i++) {
+      if (t[i] === '\\') { i++; continue }
+      if (t[i] === '{') depth++
+      else if (t[i] === '}' && --depth === 0 && i < t.length - 1) { whole = false; break }
+    }
+    if (!whole) break
+    t = t.slice(1, -1).trim()
+  }
+  return t
+}
+
+// A reference typesets its symbol in braces, so \R{id}_k under a symbol that
+// already has a subscript (A_n, 𝓔_l) shows two subscripts side by side.
+// Such definitions need a bare `ref` (A, 𝓔) for use with a subscript.
+{
+  const subscripted = new Set(
+    defs
+      .filter((d) => d.kind !== 'record' && d.kind !== 'field')
+      .filter((d) => {
+        try { katex.renderToString(unbrace(paperTex(d.ref ?? d.sym).replace(/[_^]\{\}/g, '')) + '_{x}', { throwOnError: true, strict: false }); return false }
+        catch (e) { return /Double subscript/.test((e as Error).message) }
+      })
+      .map((d) => d.id),
+  )
+  for (const d of defs) {
+    const texts = [d.body ?? '', d.type ?? '', d.summary, ...(d.notes ?? []), ...(d.remarks ?? [])]
+    for (const t of texts)
+      for (const m of t.matchAll(/\\R\{([^}]+)\}_/g))
+        if (subscripted.has(m[1])) problems.push(`${d.id}: \\R{${m[1]}}_ adds a second subscript to its symbol; give ${m[1]} a bare ref`)
+  }
+}
+
 // Every LaTeX string must render in both notation modes.
 const opts = { throwOnError: true, strict: false, trust: true } as const
 for (const d of defs) {

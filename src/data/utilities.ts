@@ -35,6 +35,7 @@ export const utilities: Def[] = [
     id: 'fn.seqFromHash',
     kind: 'function',
     sym: String.raw`\fnseqfromhash{l}`,
+    ref: String.raw`\mathcal{Q}`,
     name: String.raw`\mathit{numbersFromHash}`,
     nameSource: 'ours',
     macro: 'fnseqfromhash',

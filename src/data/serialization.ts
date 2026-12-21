@@ -191,6 +191,7 @@ const raw: Def[] = [
     id: 'fn.encodeFixed',
     kind: 'function',
     sym: String.raw`\fnencode[l]`,
+    ref: String.raw`\mathcal{E}`,
     name: String.raw`\mathit{encodeFixed}`,
     nameSource: 'ours',
     type: String.raw`\R{set.N}_{2^{8l}} \to \R{set.B}_l`,

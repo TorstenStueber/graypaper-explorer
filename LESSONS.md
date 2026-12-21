@@ -374,3 +374,10 @@ the definition.
   their `parts`, and a reference to a part counts as a reference to the
   value. A value's own posterior defined from its parts' posteriors reads
   through their `.next` definitions.
+- **A subscripted symbol needs a bare `ref`.** A reference typesets the
+  symbol in braces, so `\R{fn.announced}_{n-1}` under the symbol `A_n`
+  showed A with two subscripts, and `\R{fn.encodeFixed}_4` showed 𝓔_l 4.
+  KaTeX raises no error for `{A_n}_k`, so nothing caught it. A check now
+  tries each symbol with an extra subscript, braces stripped, and flags
+  every `\R{id}_` whose symbol already has one; such definitions carry a
+  bare `ref` (A, 𝓔). Eleven definitions were affected.
