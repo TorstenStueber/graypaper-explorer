@@ -121,6 +121,14 @@ A report whose dependencies are not yet accumulated waits in the ready queue $\R
     intro: String.raw`The chain does not pay validators itself; it records what they did, for a staking system to act on. The statistics $\R{state.pi}$ count each validator's blocks, tickets, preimages, guarantees and assurances over the current and the previous epoch, and each core's and service's activity in the latest block.`,
   },
   {
+    slug: 'off-chain',
+    title: 'Guaranteeing, availability, auditing and BEEFY',
+    groups: ['Guaranteeing', 'Audit selection', 'Audit judgments', 'BEEFY'],
+    intro: String.raw`These are the validators' duties off the chain. Guarantors compute work-reports and sign them. Every validator holds its erasure-coded chunks of the pending reports' bundles until they are audited, and of their exported segments for 28 days, and says so in its assurances.
+
+Each validator also audits a random selection of the reports that become available, chosen by its own VRF so that others can check the choice. If auditors announce and do not show up, or someone judges a report invalid, more validators are drawn in, tranche by tranche. A block is audited, $\R{pred.audited}$, when all its reports are; only then does a validator vote to finalize it. Validators also sign each finalized block's accumulation commitment with BLS, for BEEFY.`,
+  },
+  {
     slug: 'not-yet-encoded',
     title: 'Not yet encoded',
     groups: ['Not yet encoded'],

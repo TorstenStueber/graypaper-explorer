@@ -15,8 +15,9 @@ import { reporting, reportingGroups } from './reporting'
 import { accumulation, accumulationGroups } from './accumulation'
 import { statistics, statisticsGroups } from './statistics'
 import { disputes, disputesCompletions, disputesGroups } from './disputes'
+import { auditing, auditingGroups } from './auditing'
 
-const raw: Def[] = [...overview, ...notation, ...header, ...headerEncoding, ...safrole, ...history, ...authorization, ...merkle, ...accounts, ...work, ...disputes, ...reporting, ...accumulation, ...statistics, ...bestChain, ...pendingStubs]
+const raw: Def[] = [...overview, ...notation, ...header, ...headerEncoding, ...safrole, ...history, ...authorization, ...merkle, ...accounts, ...work, ...disputes, ...reporting, ...accumulation, ...statistics, ...auditing, ...bestChain, ...pendingStubs]
 
 /** Later sections complete definitions that earlier ones only declared. */
 const completions: Record<string, Partial<Def>> = { ...safroleCompletions, ...disputesCompletions }
@@ -24,4 +25,4 @@ const completions: Record<string, Partial<Def>> = { ...safroleCompletions, ...di
 export const defs: Def[] = raw.map((d) => (completions[d.id] ? { ...d, ...completions[d.id] } : d))
 
 /** Group order for the index, following the paper. */
-export const groups = [...overviewGroups, ...notationGroups, 'Header', ...safroleGroups, 'Recent history', 'Authorization', 'Merkle mountain ranges', ...accountsGroups, ...workGroups, ...disputesGroups, ...reportingGroups, ...accumulationGroups, ...statisticsGroups, 'Best chain', 'Not yet encoded']
+export const groups = [...overviewGroups, ...notationGroups, 'Header', ...safroleGroups, 'Recent history', 'Authorization', 'Merkle mountain ranges', ...accountsGroups, ...workGroups, ...disputesGroups, ...reportingGroups, ...accumulationGroups, ...statisticsGroups, ...auditingGroups, 'Best chain', 'Not yet encoded']
