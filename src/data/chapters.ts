@@ -91,6 +91,14 @@ Work-packages pass data to each other through segments in a long-term data lake:
 The function $\R{fn.computeReport}$ defines the report of a package, deterministically, so that auditors can recompute it.`,
   },
   {
+    slug: 'reporting',
+    title: 'Reporting and assurance',
+    groups: ['Assurances', 'Guarantor assignments', 'Guarantees', 'Validity of reports'],
+    intro: String.raw`A work-report reaches the chain in two steps. First, guarantors assigned to its core sign it, and a block includes it in the guarantees extrinsic $\R{xt.guarantees}$; it then waits, one per core, in $\R{state.rho}$. Then validators assure that they hold their chunks of its data; once more than two thirds do, it is available, $\R{derived.available}$, and goes on to accumulation. A report that is not made available within $\R{const.U}$ slots is dropped.
+
+Validators are assigned to cores three at a time, shuffled once per epoch and rotated every $\R{const.R}$ slots. Since the package itself never reaches the chain, a block checks only what it can: the signatures, the limits, and that the report's context names recent blocks and new work.`,
+  },
+  {
     slug: 'not-yet-encoded',
     title: 'Not yet encoded',
     groups: ['Not yet encoded'],

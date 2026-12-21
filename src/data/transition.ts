@@ -46,8 +46,8 @@ export const nodes: Record<string, TNode> = {
   theta: { sym: String.raw`\lastaccout`, kind: 'prior', def: 'state.theta' },
   // Intermediate values.
   'beta_H+': { sym: String.raw`\recenthistorypostparentstaterootupdate`, kind: 'intermediate', def: 'state.recentHistory.dagger' },
-  'rho+': { sym: String.raw`\availassignmentspostjudgment`, kind: 'intermediate' },
-  'rho++': { sym: String.raw`\availassignmentspostassurances`, kind: 'intermediate' },
+  'rho+': { sym: String.raw`\availassignmentspostjudgment`, kind: 'intermediate', def: 'state.rho.dagger' },
+  'rho++': { sym: String.raw`\availassignmentspostassurances`, kind: 'intermediate', def: 'state.rho.ddagger' },
   'R*': { sym: String.raw`\justbecameavailable^*`, kind: 'intermediate' },
   'delta++': { sym: String.raw`\accountspostxfer`, kind: 'intermediate' },
   S: { sym: String.raw`\accumulationstatistics`, kind: 'intermediate' },
@@ -58,7 +58,7 @@ export const nodes: Record<string, TNode> = {
   "kappa'": { sym: String.raw`\activeset'`, kind: 'posterior', def: 'state.kappa.next' },
   "lambda'": { sym: String.raw`\previousset'`, kind: 'posterior', def: 'state.lambda.next' },
   "psi'": { sym: String.raw`\disputes'`, kind: 'posterior' },
-  "rho'": { sym: String.raw`\availassignments'`, kind: 'posterior' },
+  "rho'": { sym: String.raw`\availassignments'`, kind: 'posterior', def: 'state.rho.next' },
   "omega'": { sym: String.raw`\ready'`, kind: 'posterior' },
   "xi'": { sym: String.raw`\accumulated'`, kind: 'posterior' },
   "chi'": { sym: String.raw`\privileges'`, kind: 'posterior' },
@@ -120,4 +120,14 @@ export const acknowledged: { out: string; extra?: string[]; missing?: string[]; 
   { out: "kappa'", extra: ["tau'"], missing: ['H'], why: String.raw`$\activeset'$: the epoch indices $e'$ and $m'$ are computed from $\thetime'$, which is $\H_\¬timeslot$; the paper's line lists $\theheader$ for it.` },
   { out: "lambda'", extra: ["tau'"], missing: ['H'], why: String.raw`$\previousset'$: the epoch indices $e'$ and $m'$ are computed from $\thetime'$, which is $\H_\¬timeslot$; the paper's line lists $\theheader$ for it.` },
   { out: "eta'", extra: ["tau'"], why: String.raw`$\entropy'$: the epoch indices $e'$ and $m'$ are computed from $\thetime'$, which is $\H_\¬timeslot$; the paper's line lists $\theheader$ for it.` },
+  {
+    out: 'rho++',
+    extra: ['H', 'kappa', "kappa'"],
+    why: String.raw`$\availassignmentspostassurances$ drops reports that time out, against $\H_\¬timeslot$, and all reports when $|\activeset| \ne |\activeset'|$; and $\justbecameavailable$ counts assurances against $|\activeset|$. The paper's line lists only $\xtassurances$ and $\availassignmentspostjudgment$ (triage Q-REP-14).`,
+  },
+  {
+    out: "rho'",
+    missing: ['kappa'],
+    why: String.raw`$\availassignments'$ itself reads only $\xtguarantees$, $\availassignmentspostassurances$ and $\thetime'$. The validators enter through the validity of the guarantees, which reads $\activeset'$, not $\activeset$.`,
+  },
 ]

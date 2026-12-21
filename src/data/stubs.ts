@@ -28,8 +28,7 @@ const stubs: Stub[] = [
   ['fn.merklizeState', 'function', String.raw`\fnmerklizestate`, String.raw`\mathit{merklizeState}`, 'State Merklization: the 32-octet commitment to a state.', 'Appendix D (merklization.tex)', 'text/merklization.tex'],
   ['fn.merklizeWB', 'function', String.raw`\fnmerklizewb`, String.raw`\mathit{merklizeWellBalanced}`, 'The well-balanced binary Merkle root of a sequence of blobs, under a given hash function.', 'Appendix E.1.1 (merklization.tex)', 'text/merklization.tex'],
   ['xt.preimages', 'local', String.raw`\xtpreimages`, String.raw`\mathit{preimagesExtrinsic}`, 'The preimages extrinsic: pairs of service and data.', '§12.7 Preimage integration (accumulation.tex)', 'text/accumulation.tex'],
-  ['xt.guarantees', 'local', String.raw`\xtguarantees`, String.raw`\mathit{guaranteesExtrinsic}`, 'The guarantees extrinsic: guaranteed work-reports with timeslot and credentials.', '§11.4 Guarantees extrinsic (reporting_assurance.tex)', 'text/reporting_assurance.tex'],
-  ['xt.assurances', 'local', String.raw`\xtassurances`, String.raw`\mathit{assurancesExtrinsic}`, 'The assurances extrinsic.', '§11.2 Assurances extrinsic (reporting_assurance.tex)', 'text/reporting_assurance.tex'],
+  ['state.rho.dagger', 'intermediate', String.raw`\availassignmentspostjudgment`, String.raw`\mathit{pendingReports}^\dagger`, 'The pending reports after judgments: reports judged bad are removed.', '§10 Disputes (judgments.tex)', 'text/judgments.tex'],
   ['xt.disputes', 'local', String.raw`\xtdisputes`, String.raw`\mathit{disputesExtrinsic}`, 'The disputes extrinsic.', '§10.2 Extrinsic (judgments.tex)', 'text/judgments.tex'],
   ['fn.encodeTickets', 'function', String.raw`\fnencode[T]`, String.raw`\mathit{encodeTickets}`, 'Serialization of the tickets extrinsic.', 'Appendix C (serialization.tex)', 'text/serialization.tex'],
   ['fn.encodeAssurances', 'function', String.raw`\fnencode[A]`, String.raw`\mathit{encodeAssurances}`, 'Serialization of the assurances extrinsic.', 'Appendix C (serialization.tex)', 'text/serialization.tex'],
@@ -55,11 +54,6 @@ const stubDefs: Def[] = stubs.map(([id, kind, sym, name, summary, where, file]) 
 type RecordStub = [id: string, sym: string, name: string, summary: string, where: string, file: string, fields: [sub: string, name: string, summary: string, type?: string][]]
 
 const recordStubs: RecordStub[] = [
-  ['guarantee', 'g', String.raw`\mathbf{Guarantee}`, 'A guarantee: a work-report with the timeslot and the guarantors\' signatures.', '§11.4 Guarantees (reporting_assurance.tex)', 'text/reporting_assurance.tex', [
-    [String.raw`\g¬workreport`, 'report', 'The guaranteed work-report.'],
-    [String.raw`\g¬timeslot`, 'slot', 'The timeslot of the guarantee.', String.raw`\R{set.T}`],
-    [String.raw`\g¬credential`, 'signatures', 'The guarantors\' credential.'],
-  ]],
 ]
 
 const fieldId = (rec: string, name: string) => `${rec}.${name}`
