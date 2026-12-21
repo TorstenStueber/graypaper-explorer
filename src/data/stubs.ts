@@ -8,6 +8,8 @@ import type { Def } from '../model/types'
 type Stub = [id: string, kind: Def['kind'], sym: string, name: string, summary: string, where: string, file: string]
 
 const stubs: Stub[] = [
+  ['fn.encode', 'function', String.raw`\fnencode`, String.raw`\mathit{encode}`, 'The serialization codec: turns any value of the paper into an octet sequence. A subscript fixes the octet length.', 'Appendix C (serialization.tex)', 'text/serialization.tex'],
+  ['fn.shuffle', 'function', String.raw`\fnfyshuffle`, String.raw`\mathit{shuffle}`, 'Fisher-Yates shuffle of a sequence, driven by entropy (a sequence of naturals or a hash).', 'Appendix F, Shuffling (utilities.tex)', 'text/utilities.tex'],
   ['const.P', 'constant', String.raw`\Cslotseconds`, String.raw`\mathrm{SLOT\_PERIOD}`, 'The slot period: 6 seconds.', 'Index of Notation (definitions.tex:280)', 'text/definitions.tex'],
   ['const.E', 'constant', String.raw`\Cepochlen`, String.raw`\mathrm{EPOCH\_LENGTH}`, 'The length of an epoch: 600 timeslots.', 'Index of Notation (definitions.tex:263)', 'text/definitions.tex'],
   ['const.C', 'constant', String.raw`\Ccorecount`, String.raw`\mathrm{CORE\_COUNT}`, 'The number of cores: 341.', 'Index of Notation (definitions.tex:261)', 'text/definitions.tex'],
@@ -18,11 +20,7 @@ const stubs: Stub[] = [
   ['state.theta', 'state', String.raw`\lastaccout`, String.raw`\mathit{lastAccumulationOutputs}`, 'The accumulation outputs of the most recent block: pairs of service and hash.', '§12 Accumulation (accumulation.tex)', 'text/accumulation.tex'],
   ['fn.merklizeState', 'function', String.raw`\fnmerklizestate`, String.raw`\mathit{merklizeState}`, 'State Merklization: the 32-octet commitment to a state.', 'Appendix D (merklization.tex)', 'text/merklization.tex'],
   ['fn.merklizeWB', 'function', String.raw`\fnmerklizewb`, String.raw`\mathit{merklizeWellBalanced}`, 'The well-balanced binary Merkle root of a sequence of blobs, under a given hash function.', 'Appendix E.1.1 (merklization.tex)', 'text/merklization.tex'],
-  ['fn.blakeMany', 'function', String.raw`\fnblake^\#`, String.raw`\mathit{blake2bEach}`, 'Blake2b applied to each element of a sequence.', '§3.8.1 Hashing (notation.tex)', 'text/notation.tex'],
   ['set.ticket', 'set', String.raw`\safroleticket`, String.raw`\safroleticket`, 'Seal-key tickets.', '§6 Safrole (safrole.tex)', 'text/safrole.tex'],
-  ['set.edKey', 'set', String.raw`\edkey`, String.raw`\edkey`, 'Ed25519 public keys.', '§3.8.2 Signing (notation.tex)', 'text/notation.tex'],
-  ['set.bsKey', 'set', String.raw`\bskey`, String.raw`\bskey`, 'Bandersnatch public keys.', '§3.8.2 Signing (notation.tex)', 'text/notation.tex'],
-  ['set.bsSignature', 'set', String.raw`\bssignaturebase`, String.raw`\bssignaturebase`, 'Bandersnatch signatures.', '§3.8.2 Signing and Appendix G (notation.tex, bandersnatch.tex)', 'text/notation.tex'],
   ['set.valCount', 'set', String.raw`\valcount`, String.raw`\valcount`, 'Validator key-set sizes.', '§6 Safrole (safrole.tex)', 'text/safrole.tex'],
   ['xt.tickets', 'local', String.raw`\xttickets`, String.raw`\mathit{ticketsExtrinsic}`, 'The tickets extrinsic.', '§6.7 Tickets extrinsic (safrole.tex)', 'text/safrole.tex'],
   ['xt.preimages', 'local', String.raw`\xtpreimages`, String.raw`\mathit{preimagesExtrinsic}`, 'The preimages extrinsic: pairs of service and data.', '§12.7 Preimage integration (accumulation.tex)', 'text/accumulation.tex'],

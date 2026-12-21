@@ -25,7 +25,7 @@ export interface Issue {
   text: string
 }
 
-const ISSUE = /^(Corrected|Open issue): \[([A-Z][A-Z0-9-]*\d)\]\s*/
+const ISSUE = /^(Corrected|Open issue): \[([A-Z][A-Z0-9-]*\d[a-z]?)\]\s*/
 
 /** The issue a remark records, or undefined for a presentation remark. */
 export function parseIssue(def: Def, remark: string): Issue | undefined {

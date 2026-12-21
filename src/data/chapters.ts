@@ -18,9 +18,13 @@ export interface Chapter {
 export const chapters: Chapter[] = [
   {
     slug: 'notation',
-    title: 'Notation used so far',
-    groups: ['Notation'],
-    intro: String.raw`The few sets and primitives the first chapters need: naturals, blobs, hashes, timeslots, and the two hash functions. The paper's whole notation chapter (§3) will be encoded later; until then, unencoded symbols are marked pending.`,
+    title: 'Notation',
+    groups: ['Functions and sets', 'Numbers', 'Dictionaries', 'Tuples and sequences', 'Bits and octets', 'Cryptography'],
+    intro: String.raw`The paper's §3 fixes the notation used everywhere else: sets and optional values, numbers and ranges, dictionaries, tuples and sequences with their many operators, bits and octets, and the cryptographic primitives. Much of it is standard; the parts worth reading closely are those where the paper's notation is its own.
+
+Three things to note. A dictionary lookup of a missing key gives $\R{const.none}$, not an error. Sequence comprehensions use $\orderedin$ when order matters and $\in$ when it does not. And $\R{op.append}$ appends one element, while $\R{op.concat}$ concatenates two sequences.
+
+A few conventions the paper uses without stating them (how $\rem$ treats negative numbers, what a range $\N_{a\dots b}$ is) are collected on the Conventions page.`,
   },
   {
     slug: 'header',

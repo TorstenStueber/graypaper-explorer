@@ -4,6 +4,7 @@ import { defs } from '../src/data'
 import { check, get } from '../src/model/graph'
 import { expand, paperTex, type Mode } from '../src/model/expand'
 import { chapters } from '../src/data/chapters'
+import { conventions } from '../src/data/conventions'
 import { unsafeMathml } from '../src/model/mathmlSafe'
 import { checkReading } from '../src/model/reading'
 import { unacknowledged } from '../src/model/transition'
@@ -16,10 +17,16 @@ for (const d of defs)
   for (const [field, s] of [['name', d.name], ['sym', d.sym], ['ref', d.ref ?? '']] as const)
     if (/(?<!\\)_[A-Za-z]{2}/.test(s)) problems.push(`${d.id}: unescaped underscore in ${field}: ${s}`)
 
+const IMPL = /test vector|\.rs\b|crates\//i
+
 // The app explains the paper, not an implementation.
 for (const d of defs)
   for (const s of [d.summary, d.paperNote ?? '', d.elementNote ?? '', d.external ?? '', d.pending ?? '', ...(d.notes ?? []), ...(d.remarks ?? [])])
-    if (/test vector|\.rs\b|crates\//i.test(s)) problems.push(`${d.id}: mentions an implementation: ${s.slice(0, 60)}…`)
+    if (IMPL.test(s)) problems.push(`${d.id}: mentions an implementation: ${s.slice(0, 60)}…`)
+
+// The same for the conventions page and the chapter intros.
+for (const c of conventions) if (IMPL.test(c.text)) problems.push(`convention ${c.id}: mentions an implementation`)
+for (const c of chapters) if (IMPL.test(c.intro)) problems.push(`chapter ${c.slug}: mentions an implementation`)
 
 // A name derived from a macro says which macro.
 for (const d of defs)
@@ -97,10 +104,15 @@ for (const d of defs) {
 // Every "Corrected:" or "Open issue:" remark cites a triage entry that
 // exists, so the Corrections and Open issues pages stay in step with triage/.
 const triage = readdirSync('triage').filter((f) => f.endsWith('.md')).map((f) => readFileSync(`triage/${f}`, 'utf8')).join('\n')
+// Conventions: links resolve, triage ids exist.
+for (const c of conventions) {
+  for (const m of c.text.matchAll(/\\[RF]\{([^}]+)\}/g)) if (!get(m[1])) problems.push(`convention ${c.id}: unknown reference ${m[1]}`)
+  for (const t of c.triage) if (!triage.includes(`| ${t} |`)) problems.push(`convention ${c.id}: triage id ${t} not found`)
+}
 for (const d of defs)
   for (const r of d.remarks ?? []) {
-    const m = /^(Corrected|Open issue): \[([A-Z][A-Z0-9-]*\d)\]/.exec(r)
-    if (/^(Corrected|Open issue):/.test(r) && !m) problems.push(`${d.id}: "${r.slice(0, 30)}…" must cite a triage id, as "[Q-XXX-n]"`)
+    const m = /^(Corrected|Open issue): \[([A-Z][A-Z0-9-]*\d)[a-z]?\]/.exec(r)
+    if (/^(Corrected|Open issue):/.test(r) && !m) problems.push(`${d.id}: "${r.slice(0, 30)}…" must cite a triage id, as "[Q-XXX-n]" or, for one part of an entry, "[Q-XXX-na]"`)
     else if (m && !triage.includes(`| ${m[2]} |`)) problems.push(`${d.id}: triage id ${m[2]} not found in triage/`)
   }
 

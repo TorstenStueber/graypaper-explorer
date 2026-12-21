@@ -163,7 +163,7 @@ export const history: Def[] = [
     nameSource: 'macro+edited',
     macro: 'recenthistory',
     type: String.raw`\sequence[:\R{const.H}]{\R{blockInfo}}`,
-    body: lines(String.raw`\R{state.recentHistory}' \equiv \overleftarrow{\R{state.recentHistory.dagger} \append \sq{\mathbf{e}}}^{\R{const.H}}`, ...block(String.raw`\quad \text{where } \mathbf{e} = `, [String.raw`\quad \R{fn.blake2b}(\R{fn.encodeHeader}(\H))`, String.raw`\quad \R{const.zeroHash}`, String.raw`\quad \R{fn.mmrSuperPeak}(\R{state.accOutLog}')`, String.raw`\quad \F{header.timeslot}{\H}`, String.raw`\quad \R{state.recentHistory.next.p}`], String.raw`\big(`, String.raw`\quad \big)`)),
+    body: lines(String.raw`\R{state.recentHistory}' \equiv \overleftarrow{\R{state.recentHistory.dagger} \R{op.append} \mathbf{e}}^{\R{const.H}}`, ...block(String.raw`\quad \text{where } \mathbf{e} = `, [String.raw`\quad \R{fn.blake2b}(\R{fn.encodeHeader}(\H))`, String.raw`\quad \R{const.zeroHash}`, String.raw`\quad \R{fn.mmrSuperPeak}(\R{state.accOutLog}')`, String.raw`\quad \F{header.timeslot}{\H}`, String.raw`\quad \R{state.recentHistory.next.p}`], String.raw`\big(`, String.raw`\quad \big)`)),
     paper: paperNext,
     paperNote: 'The first line. $\\overleftarrow{x}^n$ is the last $n$ elements of $x$.',
     steps: ['state.recentHistory.dagger', 'state.recentHistory.next.p'],

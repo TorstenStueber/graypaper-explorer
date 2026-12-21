@@ -341,3 +341,12 @@ concrete mistake, listed with it.
   first run also found two mistakes in the derivation itself (a step that is
   itself a graph value counted as part of the body; an unmapped θ′):
   verify a new check against a known answer before trusting its silence.
+- **Encode the notation chapter first, not with the first slice.** The
+  first slice read ⧺ as concatenation (prior knowledge) and "corrected" the
+  paper twice for appending single elements. §3 defines ⧺ as appending one
+  element (notation.tex:132); the paper was right and the remarks were
+  wrong. Before writing a remark that the paper misuses a symbol, look the
+  symbol up in §3.
+- **Checks need their own inputs checked.** The conventions page cited
+  triage ids that did not exist; only the new id check on that page found
+  it.

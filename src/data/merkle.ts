@@ -66,13 +66,12 @@ export const merkle: Def[] = [
     name: String.raw`\mathit{carry}`,
     nameSource: 'ours',
     type: String.raw`\tuple{${MMR}, \R{set.H}, \R{set.N}, ${HASHFN}} \to ${MMR}`,
-    body: lines(cases(String.raw`\R{fn.mmrAppend.P}(\mathbf{r}, l, n, H)`, [[String.raw`\mathbf{r} \append \sq{l}`, String.raw`\text{if } n \ge |\mathbf{r}|`], [String.raw`\R{fn.mmrAppend.R}(\mathbf{r}, n, l)`, String.raw`\text{if } n < |\mathbf{r}| \wedge \mathbf{r}_n = \none`], [String.raw`\R{fn.mmrAppend.P}\big(\R{fn.mmrAppend.R}(\mathbf{r}, n, \none),\ H(\mathbf{r}_n \concat l),\ n + 1,\ H\big)`, String.raw`\text{otherwise}`]])),
+    body: lines(cases(String.raw`\R{fn.mmrAppend.P}(\mathbf{r}, l, n, H)`, [[String.raw`\mathbf{r} \R{op.append} l`, String.raw`\text{if } n \ge |\mathbf{r}|`], [String.raw`\R{fn.mmrAppend.R}(\mathbf{r}, n, l)`, String.raw`\text{if } n < |\mathbf{r}| \wedge \mathbf{r}_n = \none`], [String.raw`\R{fn.mmrAppend.P}\big(\R{fn.mmrAppend.R}(\mathbf{r}, n, \none),\ H(\mathbf{r}_n \concat l),\ n + 1,\ H\big)`, String.raw`\text{otherwise}`]])),
     paper: paperAppend,
     paperNote: 'The second function.',
     summary: 'Place hash $l$ at peak $n$: in an empty slot, past the end, or merged with the occupant and carried to the next peak, like binary addition.',
     remarks: [
       'Name ours: the paper calls it $P$, overloading the parent function and the slot period.',
-      'The paper writes $\\mathbf{r} \\append l$, appending an element where $\\append$ concatenates sequences; this is the usual shorthand for $\\mathbf{r} \\append \\sq{l}$.',
     ],
     group,
     source: sec,
@@ -101,7 +100,7 @@ export const merkle: Def[] = [
     nameSource: 'ours',
     macro: 'fnmmrencode',
     type: String.raw`${MMR} \to \R{set.B}`,
-    body: String.raw`\R{fn.mmrEncode}(\mathbf{b}) \equiv \R{fn.encode}\big(\R{fn.encodeLength}\sq{\build{\R{fn.encodeOptional}(x)}{x \orderedin \mathbf{b}}}\big)`,
+    body: lines(call(String.raw`\R{fn.mmrEncode}(\mathbf{b}) \equiv \R{fn.encode}`, [String.raw`\R{fn.encodeLength}\sq{\build{\R{fn.encodeOptional}(x)}{x \orderedin \mathbf{b}}}`])),
     paper: String.raw`\fnmmrencode\colon\deffunc{
     \sequence{\optional{\hash}} &\to \blob \\
     \mathbf{b} &\mapsto \encode{\var{\sq{\build{\maybe{x}}{x \orderedin \mathbf{b}}}}}
