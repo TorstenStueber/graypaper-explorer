@@ -381,3 +381,11 @@ the definition.
   tries each symbol with an extra subscript, braces stripped, and flags
   every `\R{id}_` whose symbol already has one; such definitions carry a
   bare `ref` (A, 𝓔). Eleven definitions were affected.
+- **Hand-copied tables get a check against the source.** The Cantor basis
+  of the erasure code is 16 polynomials typed in by hand. A check parses
+  the paper's table and compares it term by term; it was shown to fail on
+  a one-exponent change before being trusted.
+- **Write data files with a quoted heredoc.** An unquoted `<<EOF` let the
+  shell expand `${T}` in TypeScript templates to nothing, silently
+  dropping the transpositions from two bodies; the type checker's
+  unused-variable error was the only sign.

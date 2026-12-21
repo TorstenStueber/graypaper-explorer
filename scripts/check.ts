@@ -154,6 +154,24 @@ function unbrace(t: string): string {
   }
 }
 
+// The Cantor basis is a table of 16 polynomials in α, copied by hand. Compare
+// it with the paper's table (erasure_coding.tex) term by term (Q-EC-7).
+{
+  const exps = (row: string) =>
+    row.split('+').map((t) => t.trim()).map((t) => (t === '1' ? 0 : Number(/\^\{?(\d+)\}?$/.exec(t)?.[1] ?? 1)))
+  try {
+    const tex = readFileSync('../graypaper/text/erasure_coding.tex', 'utf8')
+    const tab = tex.slice(tex.indexOf('\\begin{tabular}'), tex.indexOf('\\end{tabular}'))
+    const paper = [...tab.matchAll(/\$v_\{?(\d+)\}?\$\s*&\s*\$([\s\S]*?)\$\\\\/g)].map((m) => exps(m[2].replace(/\\authpool/g, 'a')).join(','))
+    const body = get('const.cantorBasis')?.body ?? ''
+    const ours = [...body.matchAll(/v_\{(\d+)\} = ([^&\\]*(?:\\alpha[^&\\]*)*)/g)].map((m) => exps(m[2].replace(/\\alpha/g, 'a')).join(','))
+    if (paper.length !== 16 || ours.length !== 16 || paper.some((p, i) => p !== ours[i]))
+      problems.push(`const.cantorBasis differs from the paper's table (${ours.length} rows here, ${paper.length} in the paper)`)
+  } catch {
+    problems.push('const.cantorBasis: cannot read ../graypaper/text/erasure_coding.tex to compare')
+  }
+}
+
 // Every LaTeX string must render in both notation modes.
 const opts = { throwOnError: true, strict: false, trust: true } as const
 for (const d of defs) {

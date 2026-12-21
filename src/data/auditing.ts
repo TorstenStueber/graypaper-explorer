@@ -276,9 +276,10 @@ export const auditing: Def[] = [
     nameSource: 'ours',
     type: String.raw`\R{workReport} \to \R{set.B}`,
     body: lines(
-      String.raw`\R{fn.candidateBundle}(${r}) \equiv \text{the bundle recovered with } \R{fn.ecRecover}_{v}`,
+      String.raw`\R{fn.candidateBundle}(${r}) \equiv \text{the bundle recovered with } \R{fn.ecRecover}^{v}_{k}`,
       String.raw`\qquad \text{from the chunks of a third of the validators}`,
       String.raw`\text{where } v = \F{avspec.shardCount}{\F{workReport.packageSpec}{${r}}}`,
+      String.raw`\quad k = \lceil \F{avspec.bundleLength}{\F{workReport.packageSpec}{${r}}} \div (2\R{fn.ecOriginal}(v)) \rceil`,
     ),
     summary: 'The audit bundle of a report, recovered from erasure-coded chunks, each checked against the report\'s erasure root.',
     notes: [

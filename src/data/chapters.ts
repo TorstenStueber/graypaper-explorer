@@ -149,6 +149,12 @@ Each validator also audits a random selection of the reports that become availab
 Two binary Merkle trees commit to sequences: the well-balanced $\R{fn.merklizeWB}$, for short items, and the constant-depth $\R{fn.merklizeCD}$, whose aligned pages can be justified on their own. The Merkle mountain ranges of the recent history are in their own chapter.`,
   },
   {
+    slug: 'appendix-erasure',
+    title: 'Appendix: erasure coding',
+    groups: ['Erasure coding', 'Code words'],
+    intro: String.raw`Data availability rests on a systematic Reed-Solomon code over $\R{set.gf16}$: any $\R{fn.ecOriginal}(v)$ of the $v$ chunks recover the data. Blobs are cut into pieces of octet pairs, each piece coded word by word, and the coded words regrouped into one chunk per validator.`,
+  },
+  {
     slug: 'not-yet-encoded',
     title: 'Not yet encoded',
     groups: ['Not yet encoded'],

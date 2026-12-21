@@ -19,8 +19,9 @@ import { auditing, auditingGroups } from './auditing'
 import { utilities, utilitiesGroups } from './utilities'
 import { serialization, serializationGroups } from './serialization'
 import { merklization, merklizationGroups } from './merklization'
+import { erasure, erasureGroups } from './erasure'
 
-const raw: Def[] = [...overview, ...notation, ...header, ...headerEncoding, ...safrole, ...history, ...authorization, ...merkle, ...accounts, ...work, ...disputes, ...reporting, ...accumulation, ...statistics, ...auditing, ...bestChain, ...utilities, ...serialization, ...merklization, ...pendingStubs]
+const raw: Def[] = [...overview, ...notation, ...header, ...headerEncoding, ...safrole, ...history, ...authorization, ...merkle, ...accounts, ...work, ...disputes, ...reporting, ...accumulation, ...statistics, ...auditing, ...bestChain, ...utilities, ...serialization, ...merklization, ...erasure, ...pendingStubs]
 
 /** Later sections complete definitions that earlier ones only declared. */
 const completions: Record<string, Partial<Def>> = { ...safroleCompletions, ...disputesCompletions }
@@ -28,4 +29,4 @@ const completions: Record<string, Partial<Def>> = { ...safroleCompletions, ...di
 export const defs: Def[] = raw.map((d) => (completions[d.id] ? { ...d, ...completions[d.id] } : d))
 
 /** Group order for the index, following the paper. */
-export const groups = [...overviewGroups, ...notationGroups, 'Header', ...safroleGroups, 'Recent history', 'Authorization', 'Merkle mountain ranges', ...accountsGroups, ...workGroups, ...disputesGroups, ...reportingGroups, ...accumulationGroups, ...statisticsGroups, ...auditingGroups, 'Best chain', ...utilitiesGroups, ...serializationGroups, ...merklizationGroups, 'Not yet encoded']
+export const groups = [...overviewGroups, ...notationGroups, 'Header', ...safroleGroups, 'Recent history', 'Authorization', 'Merkle mountain ranges', ...accountsGroups, ...workGroups, ...disputesGroups, ...reportingGroups, ...accumulationGroups, ...statisticsGroups, ...auditingGroups, 'Best chain', ...utilitiesGroups, ...serializationGroups, ...merklizationGroups, ...erasureGroups, 'Not yet encoded']
