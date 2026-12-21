@@ -1,0 +1,293 @@
+# Lessons for the Gray Paper
+
+The Yellow Paper encoding is a practice run for the JAM Gray Paper. This file
+collects what we learned, so the second run starts from it. Conventions that
+follow from these lessons are in [STYLE.md](STYLE.md); the step-by-step
+recipe is [BUILDING.md](BUILDING.md).
+
+## Fundamental principles
+
+The individual lessons below come down to these. Each was learned from a
+concrete mistake, listed with it.
+
+1. **Every problem is a class of problems. Fix the class, then add a check.**
+   When something is wrong in one place, find every place with the same
+   cause, fix them all, and add an automated check so the class cannot come
+   back. Fixing one instance is not done.
+   *Cases:* one unlinked-looking `toBeBytes` turned out to be KaTeX boxes
+   blocking hundreds of hidden links, plus a scrollbar blocking 12 more.
+   The probe over all 4161 links is the check. `WORD_BYTES` typesetting
+   with a subscript was one helper failing 11 names; the check now rejects
+   any unescaped `_word`. "Is every definition in a chapter?" turned out to
+   be "is everything shown?", which was false for 159 nested definitions.
+2. **Verify what the reader experiences, not what the data says.**
+   - A reference in the data is not a link the reader can use.
+   - A definition in a chapter is not a definition shown in full.
+   - A name in the code is not a name that typesets correctly.
+   Test the rendered result, mechanically where possible: DOM probes,
+   rendering every formula in both notations.
+   *Cases:* hidden links, dropped where-clauses, subscripted names.
+3. **Be suspicious of your own exclusions.** A check that excludes a case
+   "because it is obviously fine" is where bugs hide. *Case:* the
+   underscore scan excluded all-uppercase names, which were exactly the
+   broken ones.
+4. **Precision means saying exactly what is true.** Use the tightest
+   simple type, and make clear what is a type, what is an element and what
+   is a projection.
+   *Cases:* 𝔹 → 𝔹₃₂ for hash outputs; "Account ∋ σ[a]" rather than σ[a]
+   as a name; `Account.nonce` as a projection rather than a free-standing
+   "nonce".
+5. **Every deviation from the paper is visible and justified.**
+   - Corrections are marked "Corrected:", appear on their own page, and
+     quote the paper and give the reason.
+   - Tightened types say "Type tightened:".
+   - Invented names say "Name ours".
+   The reader can always reconstruct the paper.
+6. **A reference is not a textbook.** Being navigable is not enough to make
+   a paper learnable. That takes an order (the reading path) and context
+   (intros), planned from the start.
+7. **Notation must be unambiguous on its own.** Every label should make
+   clear what kind of thing it denotes and what it depends on, without the
+   reader knowing the paper's conventions. Where the paper's notation
+   hides this (σ[a] looks like a name but contains two variables), the app
+   says so explicitly.
+
+## Goal and the rules that came out of it
+
+- **Goal:** make the paper digestible and navigable without losing any
+  precision. The app is a reading aid next to the paper, not a replacement:
+  every definition shows the paper's verbatim LaTeX beside our restructured
+  version, so every restructuring can be checked.
+- **Completeness rule:** everything the paper defines must appear in full;
+  things defined elsewhere (Keccak, ECDSA, BLAKE2, the Beacon Chain) only get a
+  pointer to their specification (`external`). `pending` is allowed while
+  working but must be zero at the end, and `npm run check` enforces that every
+  definition has exactly one of body / external / pending. Make this a check
+  from day one; it is what guarantees "nothing lost".
+- **Include historical and appendix material** (Ethash, genesis, anomalies):
+  if the paper defines it, encode it, and mark it historical.
+
+## Process
+
+- **Do one vertical slice first** (here: block header, header validity, base
+  fee), refine the UI on it with the user, then encode the rest without
+  per-section approval. One checkpoint after the first big section was enough.
+- **Commit per part of the paper**; each commit should build on its own.
+- **Read the reference implementation alongside** (here the Python execution
+  specs). It settles ambiguities, supplies readable names, and exposes paper
+  errors (e.g. EIP-197's pairing check, Ethash details). For JAM, find the
+  equivalent (reference implementations / test vectors) before starting.
+- **Generate large regular tables** (the 144 opcodes) from the paper's LaTeX
+  with a script that converts paper notation to link macros, then hand-fix
+  the irregular rows in the script. Keep the generator in the repo and edit
+  it, never the output. The Gray Paper's PVM instruction set is the obvious
+  candidate.
+- **Check rendering mechanically**: render every formula (body, type,
+  verbatim paper text, prose math) in both notations in a script. KaTeX gaps
+  found: `\textsc` (use `\textsf`), `\begin{array}[t]`, `\ceil`, custom paper
+  macros. Expect the Gray Paper's macro file to need a KaTeX shim or a
+  conversion pass; inventory its macros first.
+
+## Modelling
+
+- **One definition per concept, as a graph.** Kinds that turned out to be
+  needed: set, record, field, function, predicate, constant, local (scoped to
+  a definition), parameter (of a function), instruction. Add kinds when the
+  paper has a genuinely different kind of thing; it pays off in the UI.
+- **Link macros instead of plain LaTeX:** `\R{id}` for a reference and
+  `\F{field}{expr}` for a projection. Everything else (both notations, links,
+  hover, dependency graph, unknown-id errors) is derived from these.
+- **Procedures:** the paper's chains of intermediate states (σ₀, σ*, σ′, …)
+  are best shown as numbered steps, each a local definition.
+- **Where-clauses and prose-defined values** (CALL's result x, SSTORE's v₀, v,
+  v′) must be written out as formulas; the paper often defines them only in
+  words. Same for things defined by substitution ("as CALL except …") and for
+  elided ranges ("⋮"): spell them out and say so in a remark.
+- **Completions:** some symbols are declared in one section and defined in an
+  appendix (C, δ, α, S). Keep the declaration where the paper introduces it
+  and merge the body in from the later section (`completions` in
+  `src/data/index.ts`), rather than duplicating.
+- **Dependencies come from type and body only.** Counting mentions in notes
+  as dependencies made the local graphs nonsensical.
+
+## Notation (the most important lessons)
+
+- **Two notations, one toggle.** Paper notation and readable names. Readable
+  names come from the reference implementation, camel-cased for LaTeX;
+  constants UPPER_SNAKE; invented names marked "Name ours". Don't show both
+  notations as one label; the toggle must visibly swap them (primary +
+  muted secondary).
+- **Sets keep the paper's notation** in both modes (ℕ, 𝔹₃₂): it is standard.
+- **Records are types; the paper's letter is a typical element.** The paper
+  writes σ[a], H, T for *an* account/header/transaction; σ and a are
+  variables. Showing σ[a] as if it named the type was misleading. Records are
+  labelled by their type name (**Account**) in both modes, with the paper's
+  element notation beside it ("Account ∋ σ[a]") and explained on the page.
+- **Fields are projections.** Label them `Account.nonce` in readable names
+  (qualified by the type), σ[a]ₙ in paper notation, with signature
+  Account → ℕ₂₅₆. In formulas they are applied to actual values:
+  σ[S(T)].nonce. The Gray Paper uses subscripts for fields and components even
+  more heavily; apply this from the start.
+- **Overloaded letters are everywhere** (L, H, M, P, R, δ, …). Every
+  definition gets a unique id; overloads are listed on each page. Flag each
+  overload in a remark.
+- **Nested subscripts:** KaTeX flattens {x_a}_b; lower outer subscripts
+  explicitly (done in `expand`/`paperTex`).
+
+## Paper errors and gaps
+
+- Keep two categories apart:
+  - **Corrections** (the paper contradicts itself or the specification it
+    encodes, or is incomplete): the body states the intended meaning, a
+    remark starting "Corrected:" quotes the paper, the definition gets a
+    `fix` tag, and it appears on the Corrections page.
+  - **Presentational issues** (overloading, missing arguments, implicit
+    types, prose-only definitions): flagged in remarks, meaning unchanged.
+- Typical Yellow Paper defects worth looking for in the Gray Paper too:
+  conditions with no solution at a boundary (BE(0)), functions defined but
+  never applied (the trie's nibble conversion), undefined cases (empty
+  block, invalid signature), swapped tuple positions (genesis), half-open vs
+  inclusive ranges mixed, notation used once and never defined (𝐏₂₅₆),
+  typos in names (Ξ_BN_PRE), wrong constants vs. the EIP (pairing check).
+- Mark inferred types ("inferred") when the paper never states a type.
+- **Make types as tight as is still simple.** The paper often types values
+  as 𝔹 or ℕ where they always have a fixed length or range: KEC outputs are
+  𝔹₃₂, storage values ℕ₂₅₆, a status {0, 1}, precompile outputs 𝔹₃₂ ∪ 𝔹₀
+  (empty on failure). Tight types tell the reader much more. Where the paper
+  states the looser type itself, say so in a remark ("Type tightened: …").
+  Keep the loose type where the tight one would be complicated (lengths that
+  depend on arguments, gas bounded only by the input gas). Do this during
+  encoding, not as a later pass: derive each type from the body.
+
+- **Type-check applications, not just definitions.** Once records are
+  modelled as records (not tuples), every place the paper encodes or hashes
+  one directly is a type error: `rlpEncode` takes sequences, so a header
+  must go through `headerFields` (L_H) first. The paper elides this in
+  parentBlock. Rule: a record is never an argument to a serialisation
+  function; `npm run check` flags `rlpEncode` applied to a record-typed
+  field.
+
+- **Check partial functions at every use, and check *which* value is meant.**
+  `ℓ` (last element) is undefined on the empty sequence, and the paper
+  applies it to block receipts that can be empty (first transaction, empty
+  block). Worse, in the transaction validity it takes the receipts of the
+  *whole* block, where the gas used *before* the transaction is meant, which
+  also makes the definition circular. Rule: for every partial function
+  (`ℓ`, indexing, division, `P(H)`), ask at each use whether the argument
+  can be outside the domain; for every quantity over "the block", ask
+  whether it means the whole block or the prefix processed so far.
+
+- **Destructuring binds names that need their own definitions.** The paper
+  writes `(σ**, g**, A**, o) ≡ Ξ(…)` and then uses `o` on its own. If only
+  the tuple is a definition, every later `o` is an unlinked symbol and looks
+  undefined. Rule: a tuple-valued step gets one local per component, defined
+  by projection (`o ≡ π₄(initResult)`), and later uses refer to those locals.
+  Watch for id clashes: in Λ and Θ, `o` was already the *origin* parameter
+  (hence the output's id `out`).
+
+- **Say which state a condition reads.** Λ has σ (before), σ* (after the
+  transfer) and σ** (after the init code). The collision check in
+  creationFailed reads σ, but next to σ*'s "nonce 1" it looks contradictory.
+  Rule: whenever a step reads an earlier state than its neighbours, add a
+  note saying so and why.
+- **Records stay records in every expression.** A record value written as
+  a positional tuple (`(1, v + v', TRIE(∅), KEC(()))` for an account) undoes
+  the record notation. Write it with the record's fields; `npm run check`
+  flags positional account tuples.
+
+## Reading path (learning the paper from the app alone)
+
+- **A definition graph is a reference, not a textbook.** Each definition was
+  precise, but reading them in sidebar order missed the paper's narrative:
+  the motivation, how the pieces connect (Υ → Λ/Θ → Ξ → O), and the notation
+  conventions of the paper's §3. Plan the reading path from the start, not as
+  an afterthought.
+- **Chapters with intros** (`src/data/chapters.ts`): each chapter takes the
+  definition groups in learning order and opens with an intro written in our
+  own words (motivation, how things fit, what to watch for). Intros are where
+  the paper's prose goes; keep definition summaries short.
+- **Learning order is not paper order:** big picture and conventions first,
+  the data (state, transactions, blocks), then execution, then block-level
+  validation, encodings and signatures last (as black boxes until then),
+  history and obsolete parts at the end.
+- **Within a chapter, sort topologically** (each definition after what it
+  uses in the chapter), counting uses through fields, steps and locals of a
+  definition: Υ's use of Λ and Θ is in its procedure steps.
+- **Forward references are unavoidable; mark them.** Each card says which
+  definitions it uses that come later; hovering gives their summary. Measure
+  their number when reordering chapters: moving the instruction set before
+  the gas costs looked natural but increased them (26 → 35).
+- **"Every definition appears" has two levels.** Top-level definitions get a
+  chapter; nested ones (fields, steps, locals, parameters) are shown inside
+  their parent's card, and the check must verify that too. Showing them
+  only as one-line links silently dropped where-clause formulas, step notes
+  and field remarks from the reader; nested definitions must show everything
+  they carry. Verbatim paper text shared by several steps (one paper
+  equation block, split into steps) is shown once, not per step.
+- **Check it:** every top-level definition in exactly one chapter, every
+  nested one shown in its parent's card, every
+  intro reference resolves (unknown `\R` ids only render red, so check them
+  explicitly), unique chapter slugs.
+- For the Gray Paper: its structure (state, block, the many state components,
+  PVM, erasure coding, appendices) will need the same treatment; draft the
+  chapter list and intros early, alongside the first slice.
+
+## UI
+- **A link in the DOM is not a link the user can use.** KaTeX's layout boxes
+  for stacked material (cases, fractions, sub/superscripts) overlap
+  neighbouring rows and swallowed hover and click on links underneath
+  (`toBeBytes` in rlpEncode's `cases`). The horizontal scrollbar of a wide
+  formula likewise covered its last row. Fixes in `src/index.css`: layout
+  boxes get `pointer-events: none`, links `auto !important`, and scrolling
+  formulas get room below for the scrollbar. Test it mechanically: probe
+  `document.elementFromPoint` at the centre of every `[data-ref]` on every
+  reader chapter and require it to hit that link (4161 links here).
+
+- A "Read in order" entry point on the home page and in the header; each
+  definition page links to its place in the reading path.
+- Main column up to 1400px wide: formulas need the room; narrow the window
+  to read prose.
+- Most useful features: hover tooltips on every symbol, the paper's
+  verbatim text (below the definition), local dependency graph, reading order (prerequisites first), "used
+  by", overloads, the tags `ext` / `todo` / `fix`, a table page for the
+  instruction set, a Corrections page.
+- The paper's verbatim text goes *below* our definition, never beside it.
+  Side by side halves the width, so long definitions wrap into tall columns
+  and wide formulas scroll; the comparison is not worth that. A definition
+  should be readable at one glance; the paper text is for checking.
+- **Navigation must behave like a normal website.** A single-page app keeps
+  the scroll position across "page" changes unless told otherwise: a new page
+  must start at its top, and Back/Forward must return to the saved position
+  (saved per history entry; here `<main>` scrolls, not the window). Test with
+  a random walk: click random visible links, then go Back through all of
+  them, and check that each click pushes exactly one history entry and each
+  Back restores both page and position. That walk found the real bug: a
+  formula inside a link (the "used by" lists) navigated twice, once for the
+  symbol and once for the link, so Back went to an unrelated page. Rule: a
+  symbol inside a link is not a separate link.
+  Second bug, which the random walk missed because it scrolled only short
+  distances: the position was saved from scroll events, and when the new
+  page is shorter the browser clamps the scroll position, firing a scroll
+  event that overwrote the old entry's position. Save the old entry's
+  position synchronously when the route changes (a layout effect), never
+  from scroll events alone. The test must scroll beyond the height of the
+  page that is clicked to (the user's case: far down a reader chapter).
+
+## Gray Paper, phase 1 (inventory)
+
+- **Inventory first, in parallel, with one shared format.** Seven section
+  passes against a common FORMAT.md produced ~780 entries and 245 questions.
+  Then merge their defects into classes (questions/00-cross-cutting.md):
+  the same defect turned up in several passes independently (tuple arity in
+  C, Ψ_M; unguarded ρ[c]), which is the signal for a class.
+- **Verify a pass's top claims at the source before reporting them.** One
+  pass treated missing-key lookups as undefined; notation.tex defines them as
+  ∅, which turns the class into "projection of a possibly-∅ value".
+- **The macro file is the name source.** The Gray Paper has no executable
+  spec, but its 660 macros are semantic and its field macros carry the
+  record as a `¬` prefix (see NAMING.md).
+- **Generalise the YP's serialisation rule to hashing:** 𝓗 is applied to
+  structured values in several places; a hash or encoder argument must be
+  a blob.
+- **The Index of Notation is a definition site.** Most constants have their
+  value only there.

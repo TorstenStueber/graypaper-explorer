@@ -1,0 +1,124 @@
+# Encoding style guide
+
+How Yellow Paper content is turned into definitions in `src/data/*.ts`.
+`npm run check` enforces the mechanical parts; this file covers the rest.
+
+## Scope
+
+- The Shanghai version of the Yellow Paper (`ethereum/yellowpaper`, `Paper.tex`).
+- Every equation or normative statement the paper defines becomes a definition with a full `body`.
+  Things defined outside the paper get `external` (where they are specified). Parts of the paper
+  not encoded yet get `pending` (the section). The end state has no `pending`.
+- Prose-only rules that are normative (e.g. "extraData must be at most 32 bytes") are encoded
+  as formulas too, with a remark saying the paper only states them in prose.
+
+## One definition per concept
+
+| Paper construct                           | Kind        | Notes |
+|-------------------------------------------|-------------|-------|
+| tuple type with subscripted components    | `record` + `field`s | fields listed in serialisation order |
+| set ($\mathbb{N}_{256}$, $\mathbb{B}$)    | `set`       | same notation in both modes |
+| function / predicate                      | `function` / `predicate` | predicates return `set.Bool` |
+| named numeric constant                    | `constant`  | |
+| where-clause helper                       | `local` with `scope` | unless it is really global: then promote it and add a remark |
+| chain of intermediate states (σ₀, σ*, σ′) | `procedure`: the owning definition lists its steps (locals) in `steps` | see below |
+
+## Ids
+
+`<prefix>.<camelName>`. Prefixes: `set.`, `const.`, `fn.`, `pred.`, `proc.`;
+records use the bare record name (`header`, `tx`, `account`); fields are `<record>.<fieldName>`;
+locals are `<owner-id-without-prefix>.<localName>` (e.g. `upsilon.sigma0`).
+Ids never change once committed; names may.
+
+## Readable names
+
+1. Take the name from `ethereum/execution-specs`, fork `shanghai`, converted to camelCase:
+   `calculate_base_fee_per_gas` → `calculateBaseFeePerGas`, header field `receipt_root` → `receiptRoot`.
+2. Constants keep the spec's UPPER_SNAKE_CASE (`ELASTICITY_MULTIPLIER`).
+3. If the spec has no counterpart (the paper slices things differently), invent a short,
+   descriptive camelCase name and say so in a remark ("Name ours; no counterpart in the
+   execution specs.").
+
+## Fonts (readable-names mode)
+
+| Kind | Font | Example |
+|------|------|---------|
+| set | blackboard, paper notation | $\mathbb{N}_{256}$ |
+| record type | `\mathbf` | **Header** |
+| field | `\mathsf` | $\mathsf{gasLimit}$ |
+| function, predicate, local, procedure step | `\mathit` | *calculateBaseFeePerGas* |
+| constant | `\mathrm` UPPER_SNAKE | $\mathrm{ELASTICITY\_MULTIPLIER}$ |
+
+Paper mode always shows the paper's own symbol (`sym`, `ref`).
+
+## Bodies
+
+- Written with `\R{id}` for references and `\F{field}{expr}` for projections: no bare symbols
+  for anything that has a definition.
+- Faithful to the paper's meaning, not its layout: split long conjunctions into named parts,
+  name unnamed relations, reference instead of repeating. Any change of structure must be
+  visible by comparing with `paper`.
+- `paper` holds the paper's LaTeX verbatim (only `eqnarray` → `aligned`, hyperlinks stripped).
+  If the definition is one piece of a larger paper equation, `paper` is the whole equation and
+  `paperNote` says which part.
+- Types: always give one; set `typeInferred` when the paper doesn't state it.
+
+## Procedures
+
+The paper's state chains (σ → σ₀ → σ_P → σ* → σ′) become a definition with `steps`: an ordered
+list of local definitions, one per intermediate value, each with a readable name
+(e.g. `checkpointState`), its paper symbol, and its body. The procedure page shows the steps
+numbered in order; each step is still its own linkable definition.
+Tuple-valued functions read through superscripts (Υᵍ, Υˡ, Υᶻ) become separate functions
+with a remark linking them.
+
+## Remarks
+
+`remarks` (orange box) are only about the paper's presentation: overloaded letters, hidden
+dependencies, types never stated, rules restated, prose-only rules, typos. Keep each to one or
+two sentences and factual. `notes` carry explanatory or normative facts.
+
+## Instructions
+
+Each EVM opcode is a definition of kind `instruction` with id `op.MNEMONIC` and
+an `op` record (opcode, δ, α). Their bodies are generated from Appendix H's
+table by `scripts/gen-instructions.py <path to Paper.tex>`, which writes
+`src/data/instructions.ts`; prose-defined parts and the instructions the paper
+describes by substitution (CALLCODE, DELEGATECALL, STATICCALL, CREATE2) and
+the elided ranges (PUSH, DUP, SWAP, LOG) are filled in by the generator's
+hand fixes, each with a remark. Edit the generator, not the output.
+
+## Corrections
+
+Where the paper is wrong against its own prose or the specification it
+encodes (e.g. `BE(0)`, the SNARKV pairing check, the genesis gas fields,
+`E_prime`), the body states the intended meaning and a remark beginning
+"Corrected:" quotes what the paper says. Defects that are only presentational
+are flagged in remarks and left in the body's structure.
+
+## Records and fields
+
+A record is a type (a set of tuples) and is always labelled by its type name
+(**Account**, **Header**), in both notations. The paper has no symbol for
+these types; its `sym` is the paper's notation for a typical element
+(σ[a], H, T, …), shown as "Account ∋ σ[a]", and `elementNote` says what the
+variables in it stand for. A field is a projection with signature
+Account → ℕ_256. Its label is Account.nonce in readable names (qualified by
+the type, as in the execution specs) and σ[a]_n in paper notation, which has
+no type names. In formulas a field is applied to an actual value: σ[S(T)].nonce.
+
+Dependencies come from a definition's type and body only. Mentions in notes
+and remarks are cross-references, not dependencies.
+
+## Types
+
+Types are as tight as is still simple: a fixed length (𝔹₃₂ rather than 𝔹),
+a bounded range (ℕ₂₅₆, {0, 1}), and ∪ 𝔹₀ or ∪ {∅} for failure cases. When
+the paper states a looser type, the remark "Type tightened: …" says so and
+why the tighter type holds. Lengths that depend on arguments stay 𝔹.
+
+Readable names never contain a bare underscore, which would typeset as a
+subscript. Functions are camelCase (alt_bn128_add becomes altBn128Add);
+constants keep UPPER_SNAKE with escaped underscores (`WORD\_BYTES`).
+Helpers that build names must escape. `npm run check` rejects an unescaped
+`_` followed by a word in any name or symbol.
