@@ -99,6 +99,14 @@ The function $\R{fn.computeReport}$ defines the report of a package, determinist
 Validators are assigned to cores three at a time, shuffled once per epoch and rotated every $\R{const.R}$ slots. Since the package itself never reaches the chain, a block checks only what it can: the signatures, the limits, and that the report's context names recent blocks and new work.`,
   },
   {
+    slug: 'accumulation',
+    title: 'Accumulation',
+    groups: ['History and queuing', 'Accumulation values', 'Accumulation execution', 'Final state integration', 'Preimage integration'],
+    intro: String.raw`Once a work-report is available, the services it names run their Accumulate code on its results, on-chain. This is where services change state: storage, balances, new services, and the privileged parts of the state such as the next validators and the authorizer queues.
+
+A report whose dependencies are not yet accumulated waits in the ready queue $\R{state.omega}$; the history $\R{state.xi}$ records what was accumulated over the last epoch. The reports that can go, $\R{derived.accumulatable}$, are accumulated in rounds by $\R{fn.accSeq}$ within a gas budget. Within a round, $\R{fn.accPar}$ runs each service once, on its own, and combines the results; services may send each other deferred transfers, which the receivers process in a later round.`,
+  },
+  {
     slug: 'not-yet-encoded',
     title: 'Not yet encoded',
     groups: ['Not yet encoded'],
