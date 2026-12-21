@@ -1,4 +1,5 @@
 import type { Def } from '../model/types'
+import { call, cases, lines } from './layout'
 
 const file = 'text/merklization.tex'
 const sec = { section: 'E.2 Merkle Mountain Ranges and Belts', file }
@@ -65,11 +66,7 @@ export const merkle: Def[] = [
     name: String.raw`\mathit{carry}`,
     nameSource: 'ours',
     type: String.raw`\tuple{${MMR}, \R{set.H}, \R{set.N}, ${HASHFN}} \to ${MMR}`,
-    body: String.raw`\R{fn.mmrAppend.P}(\mathbf{r}, l, n, H) \equiv \begin{cases}
-      \mathbf{r} \append \sq{l} & \text{if } n \ge |\mathbf{r}| \\
-      \R{fn.mmrAppend.R}(\mathbf{r}, n, l) & \text{if } n < |\mathbf{r}| \wedge \mathbf{r}_n = \none \\
-      \R{fn.mmrAppend.P}\big(\R{fn.mmrAppend.R}(\mathbf{r}, n, \none),\ H(\mathbf{r}_n \concat l),\ n + 1,\ H\big) & \text{otherwise}
-    \end{cases}`,
+    body: lines(cases(String.raw`\R{fn.mmrAppend.P}(\mathbf{r}, l, n, H)`, [[String.raw`\mathbf{r} \append \sq{l}`, String.raw`\text{if } n \ge |\mathbf{r}|`], [String.raw`\R{fn.mmrAppend.R}(\mathbf{r}, n, l)`, String.raw`\text{if } n < |\mathbf{r}| \wedge \mathbf{r}_n = \none`], [String.raw`\R{fn.mmrAppend.P}\big(\R{fn.mmrAppend.R}(\mathbf{r}, n, \none),\ H(\mathbf{r}_n \concat l),\ n + 1,\ H\big)`, String.raw`\text{otherwise}`]])),
     paper: paperAppend,
     paperNote: 'The second function.',
     summary: 'Place hash $l$ at peak $n$: in an empty slot, past the end, or merged with the occupant and carried to the next peak, like binary addition.',
@@ -104,7 +101,7 @@ export const merkle: Def[] = [
     nameSource: 'ours',
     macro: 'fnmmrencode',
     type: String.raw`${MMR} \to \R{set.B}`,
-    body: String.raw`\R{fn.mmrEncode}(\mathbf{b}) \equiv \R{fn.encode}\big(\R{fn.encodeLength}\sq{\build{\R{fn.encodeOptional}x}{x \orderedin \mathbf{b}}}\big)`,
+    body: String.raw`\R{fn.mmrEncode}(\mathbf{b}) \equiv \R{fn.encode}\big(\R{fn.encodeLength}\sq{\build{\R{fn.encodeOptional}(x)}{x \orderedin \mathbf{b}}}\big)`,
     paper: String.raw`\fnmmrencode\colon\deffunc{
     \sequence{\optional{\hash}} &\to \blob \\
     \mathbf{b} &\mapsto \encode{\var{\sq{\build{\maybe{x}}{x \orderedin \mathbf{b}}}}}
@@ -121,11 +118,7 @@ export const merkle: Def[] = [
     nameSource: 'ours',
     macro: 'fnmmrsuperpeak',
     type: String.raw`${MMR} \to \R{set.H}`,
-    body: String.raw`\R{fn.mmrSuperPeak}(\mathbf{b}) \equiv \begin{cases}
-      \R{const.zeroHash} & \text{if } |\R{fn.mmrSuperPeak.h}| = 0 \\
-      \R{fn.mmrSuperPeak.h}_0 & \text{if } |\R{fn.mmrSuperPeak.h}| = 1 \\
-      \R{fn.keccak}\big(\token{\$peak} \concat \R{fn.mmrSuperPeak}(\R{fn.mmrSuperPeak.h}_{\dots|\R{fn.mmrSuperPeak.h}|-1}) \concat \R{fn.mmrSuperPeak.h}_{|\R{fn.mmrSuperPeak.h}|-1}\big) & \text{otherwise}
-    \end{cases}`,
+    body: lines(cases(String.raw`\R{fn.mmrSuperPeak}(\mathbf{b})`, [[String.raw`\R{const.zeroHash}`, String.raw`\text{if } |\R{fn.mmrSuperPeak.h}| = 0`], [String.raw`\R{fn.mmrSuperPeak.h}_0`, String.raw`\text{if } |\R{fn.mmrSuperPeak.h}| = 1`], [lines(call(String.raw`\R{fn.keccak}`, [String.raw`\token{\$peak}`, String.raw`\concat \R{fn.mmrSuperPeak}(\R{fn.mmrSuperPeak.h}_{\dots|\R{fn.mmrSuperPeak.h}|-1})`, String.raw`\concat \R{fn.mmrSuperPeak.h}_{|\R{fn.mmrSuperPeak.h}|-1}`])), String.raw`\text{otherwise}`]])),
     paper: String.raw`\fnmmrsuperpeak\colon\deffunc{
     \sequence{\optional{\hash}} &\to \hash \\
     \mathbf{b} &\mapsto \begin{cases}

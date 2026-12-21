@@ -5,9 +5,11 @@ import { get } from './model/graph'
 import { DefPage } from './components/DefPage'
 import { Home } from './components/Home'
 import { GraphPage } from './components/DepGraph'
-import { Corrections } from './components/Corrections'
-import { OpenIssues } from './components/OpenIssues'
+import { Issues, IssueTheme } from './components/Issues'
+import { issues } from './model/graph'
 import { Notation } from './components/Notation'
+import { WidthCheck } from './components/WidthCheck'
+import { Timeline } from './components/Timeline'
 import { ReaderChapter, ReaderContents } from './components/Reader'
 import { KindBadge } from './components/KindBadge'
 import { SymbolIndex } from './components/SymbolIndex'
@@ -122,11 +124,11 @@ function Shell() {
  <Link to="/read" className="text-sm font-semibold text-slate-800 hover:text-slate-900">
               Read in order
             </Link>
-          <Link to="/corrections" className="text-sm text-slate-600 hover:text-slate-900">
-            Corrections
+          <Link to="/timeline" className="text-sm text-slate-600 hover:text-slate-900">
+            Timeline
           </Link>
-          <Link to="/open-issues" className="text-sm text-slate-600 hover:text-slate-900">
-            Open issues
+          <Link to="/issues" className="text-sm text-slate-600 hover:text-slate-900">
+            Issues <span className="text-slate-400">({issues.length})</span>
           </Link>
           <Link to="/notation" className="text-sm text-slate-600 hover:text-slate-900">
             Conventions
@@ -158,9 +160,11 @@ function Shell() {
               <Route path="/" element={<Home />} />
               <Route path="/def/:id" element={<DefPage />} />
               <Route path="/graph" element={<GraphPage />} />
-              <Route path="/corrections" element={<Corrections />} />
-              <Route path="/open-issues" element={<OpenIssues />} />
+              <Route path="/issues" element={<Issues />} />
+              <Route path="/issues/:theme" element={<IssueTheme />} />
               <Route path="/notation" element={<Notation />} />
+              <Route path="/dev/widths" element={<WidthCheck />} />
+              <Route path="/timeline" element={<Timeline />} />
               <Route path="/read" element={<ReaderContents />} />
               <Route path="/read/:slug" element={<ReaderChapter />} />
             </Routes>

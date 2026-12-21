@@ -1,4 +1,5 @@
 import type { Def } from '../model/types'
+import { block, call, lines } from './layout'
 
 const file = 'text/recent_history.tex'
 const sec = { section: '7 Recent History', file }
@@ -140,7 +141,7 @@ export const history: Def[] = [
     nameSource: 'macro+edited',
     macro: 'recenthistorypostparentstaterootupdate',
     type: String.raw`\sequence[:\R{const.H}]{\R{blockInfo}}`,
-    body: String.raw`\R{state.recentHistory.dagger} \equiv \begin{cases} \R{state.recentHistory} & \text{if } \R{state.recentHistory} = \sq{} \\ \R{state.recentHistory} \exc \F{blockInfo.stateRoot}{\R{state.recentHistory.dagger}[|\R{state.recentHistory}| - 1]} = \F{header.priorStateRoot}{\H} & \text{otherwise} \end{cases}`,
+    body: lines(String.raw`\R{state.recentHistory.dagger} \equiv \R{state.recentHistory} \quad \text{if } \R{state.recentHistory} = \sq{}`, String.raw`\R{state.recentHistory.dagger} \equiv \R{state.recentHistory} \quad \text{otherwise, except}`, String.raw`\qquad \F{blockInfo.stateRoot}{\R{state.recentHistory.dagger}[|\R{state.recentHistory}| - 1]} = \F{header.priorStateRoot}{\H}`),
     paper: String.raw`\recenthistorypostparentstaterootupdate \equiv \recenthistory\quad\exc\quad\recenthistorypostparentstaterootupdate\subb{\len{\recenthistory} - 1}_\rh¬stateroot = \H_\¬priorstateroot`,
     summary: "The recent history with the parent block's state root filled in from this block's header.",
     notes: [
@@ -162,7 +163,7 @@ export const history: Def[] = [
     nameSource: 'macro+edited',
     macro: 'recenthistory',
     type: String.raw`\sequence[:\R{const.H}]{\R{blockInfo}}`,
-    body: String.raw`\R{state.recentHistory}' \equiv \overleftarrow{\R{state.recentHistory.dagger} \append \tup{\R{fn.blake2b}(\R{fn.encodeHeader}(\H)),\ \R{const.zeroHash},\ \R{fn.mmrSuperPeak}(\R{state.accOutLog}'),\ \F{header.timeslot}{\H},\ \R{state.recentHistory.next.p}}}^{\R{const.H}}`,
+    body: lines(String.raw`\R{state.recentHistory}' \equiv \overleftarrow{\R{state.recentHistory.dagger} \append \sq{\mathbf{e}}}^{\R{const.H}}`, ...block(String.raw`\quad \text{where } \mathbf{e} = `, [String.raw`\quad \R{fn.blake2b}(\R{fn.encodeHeader}(\H))`, String.raw`\quad \R{const.zeroHash}`, String.raw`\quad \R{fn.mmrSuperPeak}(\R{state.accOutLog}')`, String.raw`\quad \F{header.timeslot}{\H}`, String.raw`\quad \R{state.recentHistory.next.p}`], String.raw`\big(`, String.raw`\quad \big)`)),
     paper: paperNext,
     paperNote: 'The first line. $\\overleftarrow{x}^n$ is the last $n$ elements of $x$.',
     steps: ['state.recentHistory.dagger', 'state.recentHistory.next.p'],
@@ -183,7 +184,7 @@ export const history: Def[] = [
     nameSource: 'macro+edited',
     macro: 'rh¬reportedpackagehashes',
     type: String.raw`\dictionary{\R{set.H}}{\R{set.H}}`,
-    body: String.raw`\R{state.recentHistory.next.p} \equiv \set{\build{\F{avspec.hash}{\F{workReport.packageSpec}{\F{guarantee.report}{g}}} \mapsto \F{avspec.exportsRoot}{\F{workReport.packageSpec}{\F{guarantee.report}{g}}}}{g \in \R{xt.guarantees}}}`,
+    body: lines(block(String.raw`\R{state.recentHistory.next.p} \equiv `, [[String.raw`\F{avspec.hash}{\F{workReport.packageSpec}{\F{guarantee.report}{g}}}`, String.raw`\quad \mapsto \F{avspec.exportsRoot}{\F{workReport.packageSpec}{\F{guarantee.report}{g}}}`, String.raw`\;\big\vert\; g \in \R{xt.guarantees}`]], String.raw`\big\{`, String.raw`\big\}`)),
     paper: paperNext,
     paperNote: 'The second line.',
     summary: 'The work-packages reported in this block, from the guarantees extrinsic: package hash to exported-segments root.',
@@ -213,7 +214,7 @@ export const history: Def[] = [
     nameSource: 'macro+edited',
     macro: 'accoutbelt',
     type: String.raw`\R{set.mmr}`,
-    body: String.raw`\R{state.accOutLog}' \equiv \R{fn.mmrAppend}\big(\R{state.accOutLog},\ \R{fn.merklizeWB}(\R{state.accOutLog.next.s}, \R{fn.keccak}),\ \R{fn.keccak}\big)`,
+    body: lines(call(String.raw`\R{state.accOutLog}' \equiv \R{fn.mmrAppend}`, [String.raw`\R{state.accOutLog}`, String.raw`\R{fn.merklizeWB}(\R{state.accOutLog.next.s}, \R{fn.keccak})`, String.raw`\R{fn.keccak}`])),
     paper: paperBelt,
     paperNote: 'The second line.',
     steps: ['state.accOutLog.next.s'],
@@ -231,7 +232,7 @@ export const history: Def[] = [
     nameSource: 'ours',
     type: String.raw`\sequence{\R{set.B}}`,
     typeInferred: true,
-    body: String.raw`\R{state.accOutLog.next.s} \equiv \sq{\build{\R{fn.encodeFixed}_4(s) \concat \R{fn.encode}(h)}{\tup{s, h} \orderedin \R{state.theta}'}}`,
+    body: lines(block(String.raw`\R{state.accOutLog.next.s} \equiv `, [[String.raw`\R{fn.encodeFixed}_4(s) \concat \R{fn.encode}(h)`, String.raw`\;\big\vert\; \tup{s, h} \orderedin \R{state.theta}'`]], String.raw`\big[`, String.raw`\big]`)),
     paper: paperBelt,
     paperNote: 'The first line.',
     summary: 'The leaves: each accumulation output as its service index (4 octets) followed by its hash.',

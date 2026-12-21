@@ -1,4 +1,5 @@
 import type { Def } from '../model/types'
+import { call, lines } from './layout'
 
 const file = 'text/serialization.tex'
 const sec = { section: 'C.2 Block Serialization', file }
@@ -53,7 +54,7 @@ export const headerEncoding: Def[] = [
     nameSource: 'ours',
     macro: 'fnencodeunsignedheader',
     type: String.raw`\R{header} \to \R{set.B}`,
-    body: String.raw`\R{fn.encodeUnsignedHeader}(\H) \equiv \R{fn.encode}\big(\F{header.parent}{\H},\ \F{header.priorStateRoot}{\H},\ \F{header.extrinsicHash}{\H},\ \R{fn.encodeFixed}_4(\F{header.timeslot}{\H}),\ \R{fn.encodeEpochMark}(\F{header.epochMark}{\H}),\ \R{fn.encodeOptional}\F{header.winnersMark}{\H},\ \R{fn.encodeFixed}_2(\F{header.authorIndex}{\H}),\ \F{header.vrfSignature}{\H},\ \R{fn.encodeLength}\F{header.offendersMark}{\H}\big)`,
+    body: lines(call(String.raw`\R{fn.encodeUnsignedHeader}(\H) \equiv \R{fn.encode}`, [String.raw`\F{header.parent}{\H}`, String.raw`\F{header.priorStateRoot}{\H}`, String.raw`\F{header.extrinsicHash}{\H}`, String.raw`\R{fn.encodeFixed}_4(\F{header.timeslot}{\H})`, String.raw`\R{fn.encodeEpochMark}(\F{header.epochMark}{\H})`, String.raw`\R{fn.encodeOptional}(\F{header.winnersMark}{\H})`, String.raw`\R{fn.encodeFixed}_2(\F{header.authorIndex}{\H})`, String.raw`\F{header.vrfSignature}{\H}`, String.raw`\R{fn.encodeLength}(\F{header.offendersMark}{\H})`])),
     paper: paperHeaderEncoding,
     paperNote: 'The second line.',
     summary: 'The serialization of a header without its seal; this is what the seal signs.',
@@ -71,7 +72,7 @@ export const headerEncoding: Def[] = [
     name: String.raw`\mathit{encodeEpochMark}`,
     nameSource: 'ours',
     type: String.raw`\optional{\tuple{\R{set.H}, \R{set.H}, \sequence[\R{set.valCount}]{\tuple{\R{set.bsKey}, \R{set.edKey}}}}} \to \R{set.B}`,
-    body: String.raw`\R{fn.encodeEpochMark}(x) \equiv \begin{cases} \R{fn.encode}(0) & \text{if } x = \none \\ \R{fn.encode}(1, \eta_0, \eta_1, \R{fn.encodeLength}\mathbf{k}) & \text{if } x = \tup{\eta_0, \eta_1, \mathbf{k}} \end{cases}`,
+    body: lines(String.raw`\R{fn.encodeEpochMark}(\none) \equiv \R{fn.encode}(0)`, call(String.raw`\R{fn.encodeEpochMark}(\tup{\eta_0, \eta_1, \mathbf{k}}) \equiv \R{fn.encode}`, [String.raw`1`, String.raw`\eta_0`, String.raw`\eta_1`, String.raw`\R{fn.encodeLength}(\mathbf{k})`])),
     paper: paperHeaderEncoding,
     paperNote: 'The last two lines.',
     summary: 'The serialization of the optional epoch marker: a discriminator, then the two entropies and the length-prefixed key sequence.',

@@ -33,7 +33,7 @@ const stubs: Stub[] = [
   ['fn.encodeAssurances', 'function', String.raw`\fnencode[A]`, String.raw`\mathit{encodeAssurances}`, 'Serialization of the assurances extrinsic.', 'Appendix C (serialization.tex)', 'text/serialization.tex'],
   ['fn.encodeDisputes', 'function', String.raw`\fnencode[D]`, String.raw`\mathit{encodeDisputes}`, 'Serialization of the disputes extrinsic.', 'Appendix C (serialization.tex)', 'text/serialization.tex'],
   ['fn.encodeCredentials', 'function', String.raw`\fnencode[C]`, String.raw`\mathit{encodeCredentials}`, 'Serialization of guarantee credentials.', 'Appendix C (serialization.tex)', 'text/serialization.tex'],
-  ['fn.encodeFixed', 'function', String.raw`\fnencode[n]`, String.raw`\mathit{encodeFixed}_n`, 'Fixed-width little-endian encoding of a natural below $2^{8n}$ into $n$ octets.', 'Appendix C (serialization.tex)', 'text/serialization.tex'],
+  ['fn.encodeFixed', 'function', String.raw`\fnencode[n]`, String.raw`\mathit{encodeFixed}`, 'Fixed-width little-endian encoding of a natural below $2^{8n}$ into $n$ octets.', 'Appendix C (serialization.tex)', 'text/serialization.tex'],
   ['fn.encodeOptional', 'function', String.raw`\maybe{x}`, String.raw`\mathit{encodeOptional}`, 'Serialization of an optional value: a discriminator octet, then the value if present.', 'Appendix C (serialization.tex)', 'text/serialization.tex'],
   ['fn.encodeLength', 'function', String.raw`\var{x}`, String.raw`\mathit{encodeWithLength}`, 'Serialization of a sequence prefixed with its length.', 'Appendix C (serialization.tex)', 'text/serialization.tex'],
 ]

@@ -332,3 +332,12 @@ concrete mistake, listed with it.
 - **Evidence is not content.** The first slice cited an implementation in
   remarks and on the Open issues page, as if the app documented it. The app states the defect
   and the chosen reading in terms of the paper (STYLE.md; checked).
+- **Width is a property of both notations.** Bodies that fit as symbols
+  were up to 4× too wide as readable names. Measure in the browser
+  (`#/dev/widths`), not by counting characters.
+- **The paper's dependency graph is checkable.** Deriving each value's
+  inputs from the bodies and comparing them with overview.tex's graph found
+  the omission triage had predicted (β_B′, Q-NOT-20) and nothing else. The
+  first run also found two mistakes in the derivation itself (a step that is
+  itself a graph value counted as part of the body; an unmapped θ′):
+  verify a new check against a known answer before trusting its silence.

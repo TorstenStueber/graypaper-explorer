@@ -6,8 +6,9 @@ import { expand, paperTex, type Mode } from '../src/model/expand'
 import { chapters } from '../src/data/chapters'
 import { unsafeMathml } from '../src/model/mathmlSafe'
 import { checkReading } from '../src/model/reading'
+import { unacknowledged } from '../src/model/transition'
 
-const problems = [...check(), ...checkReading()]
+const problems = [...check(), ...checkReading(), ...unacknowledged()]
 
 // A bare underscore before a word typesets the word's first letter as a
 // subscript (WORD_BYTES → WORD with subscript B). Names must escape it (\_).

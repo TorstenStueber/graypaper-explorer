@@ -1,0 +1,119 @@
+/**
+ * The block's state transition, as the paper's dependency graph states it
+ * (overview.tex:48–66, eq. transitionfunctioncomposition): each line says
+ * which values a posterior or intermediate value is computed from. The
+ * Timeline page lays these out in stages; scripts/check.ts compares them
+ * with the dependencies the encoded definitions actually have.
+ */
+
+export type NodeKind = 'input' | 'prior' | 'intermediate' | 'posterior'
+
+export interface TNode {
+  /** The paper's symbol, paper macros allowed. */
+  sym: string
+  kind: NodeKind
+  /** The definition, once encoded. Missing means not yet encoded. */
+  def?: string
+}
+
+/** Every value that appears in the graph, keyed by a short name of ours. */
+export const nodes: Record<string, TNode> = {
+  // Inputs: the block.
+  H: { sym: String.raw`\theheader`, kind: 'input', def: 'header' },
+  E_T: { sym: String.raw`\xttickets`, kind: 'input', def: 'xt.tickets' },
+  E_D: { sym: String.raw`\xtdisputes`, kind: 'input', def: 'xt.disputes' },
+  E_A: { sym: String.raw`\xtassurances`, kind: 'input', def: 'xt.assurances' },
+  E_G: { sym: String.raw`\xtguarantees`, kind: 'input', def: 'xt.guarantees' },
+  E_P: { sym: String.raw`\xtpreimages`, kind: 'input', def: 'xt.preimages' },
+  // Prior state.
+  tau: { sym: String.raw`\thetime`, kind: 'prior' },
+  beta_H: { sym: String.raw`\recenthistory`, kind: 'prior', def: 'state.recentHistory' },
+  beta_B: { sym: String.raw`\accoutbelt`, kind: 'prior', def: 'state.accOutLog' },
+  gamma: { sym: String.raw`\safrole`, kind: 'prior' },
+  eta: { sym: String.raw`\entropy`, kind: 'prior' },
+  iota: { sym: String.raw`\stagingset`, kind: 'prior' },
+  kappa: { sym: String.raw`\activeset`, kind: 'prior', def: 'state.kappa' },
+  lambda: { sym: String.raw`\previousset`, kind: 'prior' },
+  psi: { sym: String.raw`\disputes`, kind: 'prior' },
+  rho: { sym: String.raw`\availassignments`, kind: 'prior' },
+  omega: { sym: String.raw`\ready`, kind: 'prior' },
+  xi: { sym: String.raw`\accumulated`, kind: 'prior' },
+  delta: { sym: String.raw`\accountspre`, kind: 'prior' },
+  chi: { sym: String.raw`\privileges`, kind: 'prior' },
+  phi: { sym: String.raw`\authqueue`, kind: 'prior', def: 'state.authQueue' },
+  alpha: { sym: String.raw`\authpool`, kind: 'prior', def: 'state.authPool' },
+  pi: { sym: String.raw`\activity`, kind: 'prior' },
+  theta: { sym: String.raw`\lastaccout`, kind: 'prior', def: 'state.theta' },
+  // Intermediate values.
+  'beta_H+': { sym: String.raw`\recenthistorypostparentstaterootupdate`, kind: 'intermediate', def: 'state.recentHistory.dagger' },
+  'rho+': { sym: String.raw`\availassignmentspostjudgment`, kind: 'intermediate' },
+  'rho++': { sym: String.raw`\availassignmentspostassurances`, kind: 'intermediate' },
+  'R*': { sym: String.raw`\justbecameavailable^*`, kind: 'intermediate' },
+  'delta++': { sym: String.raw`\accountspostxfer`, kind: 'intermediate' },
+  S: { sym: String.raw`\accumulationstatistics`, kind: 'intermediate' },
+  // Posterior state.
+  "tau'": { sym: String.raw`\thetime'`, kind: 'posterior' },
+  "gamma'": { sym: String.raw`\safrole'`, kind: 'posterior' },
+  "eta'": { sym: String.raw`\entropy'`, kind: 'posterior' },
+  "kappa'": { sym: String.raw`\activeset'`, kind: 'posterior' },
+  "lambda'": { sym: String.raw`\previousset'`, kind: 'posterior' },
+  "psi'": { sym: String.raw`\disputes'`, kind: 'posterior' },
+  "rho'": { sym: String.raw`\availassignments'`, kind: 'posterior' },
+  "omega'": { sym: String.raw`\ready'`, kind: 'posterior' },
+  "xi'": { sym: String.raw`\accumulated'`, kind: 'posterior' },
+  "chi'": { sym: String.raw`\privileges'`, kind: 'posterior' },
+  "iota'": { sym: String.raw`\stagingset'`, kind: 'posterior' },
+  "phi'": { sym: String.raw`\authqueue'`, kind: 'posterior' },
+  "theta'": { sym: String.raw`\lastaccout'`, kind: 'posterior' },
+  "beta_H'": { sym: String.raw`\recenthistory'`, kind: 'posterior', def: 'state.recentHistory.next' },
+  "beta_B'": { sym: String.raw`\accoutbelt'`, kind: 'posterior', def: 'state.accOutLog.next' },
+  "delta'": { sym: String.raw`\accountspostpreimage`, kind: 'posterior' },
+  "alpha'": { sym: String.raw`\authpool'`, kind: 'posterior', def: 'state.authPool.next' },
+  "pi'": { sym: String.raw`\activity'`, kind: 'posterior' },
+}
+
+export interface Edge {
+  /** What is computed (one line of the paper may compute several values). */
+  out: string[]
+  /** What it is computed from. */
+  from: string[]
+  /** Set for a line that is not in the paper's graph: why it is added. */
+  added?: string
+}
+
+/** The paper's lines, in its order, plus our additions (marked). */
+export const edges: Edge[] = [
+  { out: ["tau'"], from: ['H'] },
+  { out: ['beta_H+'], from: ['H', 'beta_H'] },
+  { out: ["gamma'"], from: ['H', 'tau', 'E_T', 'gamma', 'iota', "eta'", "kappa'", "psi'"] },
+  { out: ["eta'"], from: ['H', 'tau', 'eta'] },
+  { out: ["kappa'"], from: ['H', 'tau', 'kappa', 'gamma'] },
+  { out: ["lambda'"], from: ['H', 'tau', 'lambda', 'kappa'] },
+  { out: ["psi'"], from: ['E_D', 'psi'] },
+  { out: ['rho+'], from: ['E_D', 'rho'] },
+  { out: ['rho++'], from: ['E_A', 'rho+'] },
+  { out: ["rho'"], from: ['E_G', 'rho++', 'kappa', "tau'"] },
+  { out: ['R*'], from: ['E_A', 'rho+'] },
+  { out: ["omega'", "xi'", 'delta++', "chi'", "iota'", "phi'", "theta'", 'S'], from: ['R*', 'omega', 'xi', 'delta', 'chi', 'iota', 'phi', 'tau', "tau'"] },
+  { out: ["beta_H'"], from: ['H', 'E_G', 'beta_H+', "theta'"] },
+  {
+    out: ["beta_B'"],
+    from: ['beta_B', "theta'"],
+    added: String.raw`The paper's graph has no line for $\accoutbelt'$, which recent_history.tex:32 computes from $\accoutbelt$ and $\lastaccout'$ (triage Q-NOT-20).`,
+  },
+  { out: ["delta'"], from: ['E_P', 'delta++', "tau'"] },
+  { out: ["alpha'"], from: ['H', 'E_G', "phi'", 'alpha'] },
+  { out: ["pi'"], from: ['E_G', 'E_P', 'E_A', 'E_T', 'tau', "kappa'", 'pi', 'H', 'S'] },
+]
+
+/**
+ * Known differences between a line of the paper's graph and what the
+ * definitions compute. scripts/check.ts fails on any other difference.
+ */
+export const acknowledged: { out: string; extra?: string[]; missing?: string[]; why: string }[] = [
+  {
+    out: "beta_H'",
+    extra: ['beta_B'],
+    why: String.raw`$\recenthistory'$ uses $\mathcal{M}_R(\accoutbelt')$, and $\accoutbelt'$ is computed from $\accoutbelt$, which the paper's line does not list (triage Q-NOT-20).`,
+  },
+]

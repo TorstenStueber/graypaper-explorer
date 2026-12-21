@@ -19,8 +19,8 @@ export function Home() {
         Encoded so far: the header, recent history, authorization and Merkle mountain ranges (the first slice). Symbols
         from later sections are marked pending. Definitions from outside the paper (Blake2b, Keccak, …) are marked{' '}
         <span className="font-mono">ext</span> and point to their specification. Obvious slips in the paper are fixed and
-        listed under <Link to="/corrections" className="underline">Corrections</Link>; places where the right reading is
-        not obvious are listed under <Link to="/open-issues" className="underline">Open issues</Link>, with the reading
+        listed under <Link to="/issues?kind=correction" className="underline">Corrections</Link>; places where the right reading is
+        not obvious are listed under <Link to="/issues?kind=open" className="underline">Open issues</Link>, with the reading
         chosen and the evidence for it.
       </p>
 

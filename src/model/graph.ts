@@ -11,6 +11,37 @@ export const corrections = (d: Def) => (d.remarks ?? []).filter((r) => r.startsW
 /** Remarks recording a reading we chose where the paper is unclear (they start with "Open issue:"). */
 export const openIssues = (d: Def) => (d.remarks ?? []).filter((r) => r.startsWith('Open issue:'))
 
+/**
+ * A defect of the paper, recorded as a remark on the definition it affects:
+ *   "Corrected: [Q-XXX-n] text"   obvious slip, fixed here (Corrections);
+ *   "Open issue: [Q-XXX-n] text"  not obvious; a reading was chosen.
+ */
+export interface Issue {
+  kind: 'correction' | 'open'
+  /** Triage id, e.g. Q-SER-1. */
+  tid: string
+  def: Def
+  /** The remark without its prefix and id. */
+  text: string
+}
+
+const ISSUE = /^(Corrected|Open issue): \[([A-Z][A-Z0-9-]*\d)\]\s*/
+
+/** The issue a remark records, or undefined for a presentation remark. */
+export function parseIssue(def: Def, remark: string): Issue | undefined {
+  const m = ISSUE.exec(remark)
+  if (!m) return undefined
+  return { kind: m[1] === 'Corrected' ? 'correction' : 'open', tid: m[2], def, text: remark.slice(m[0].length) }
+}
+
+export const issuesOf = (d: Def): Issue[] => (d.remarks ?? []).flatMap((r) => parseIssue(d, r) ?? [])
+
+/** Remarks about presentation only (not corrections or open issues). */
+export const presentationRemarks = (d: Def) => (d.remarks ?? []).filter((r) => !parseIssue(d, r))
+
+/** Every issue, in definition order. */
+export const issues: Issue[] = defs.flatMap(issuesOf)
+
 /** Direct dependencies: everything referenced in type, body, ref and notes. */
 function computeUses(d: Def): string[] {
   const ids = [

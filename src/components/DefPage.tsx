@@ -4,8 +4,10 @@ import { home, position } from '../model/reading'
 import { chapters } from '../data/chapters'
 import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { corrections, get, openIssues, locals, overloads, readingOrder, usedBy, uses } from '../model/graph'
+import { corrections, get, issuesOf, openIssues, presentationRemarks, locals, overloads, readingOrder, usedBy, uses } from '../model/graph'
 import type { Def } from '../model/types'
+import { IssueBoxes } from './IssueBoxes'
+import { stage, timelineKey } from '../model/transition'
 import { KindBadge } from './KindBadge'
 import { paperTex } from '../model/expand'
 import { LocalGraph } from './DepGraph'
@@ -120,7 +122,8 @@ function NestedDetail({ d, body = true, showPaper = true }: { d: Def; body?: boo
           <Prose text={n} />
         </p>
       ))}
-      {d.remarks?.map((n, i) => (
+      <IssueBoxes d={d} compact />
+      {presentationRemarks(d).map((n, i) => (
         <p key={`r${i}`} className="mt-1 rounded bg-orange-50 px-2 py-1 text-sm text-orange-950">
           <Prose text={n} />
         </p>
@@ -162,12 +165,12 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
       <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
         <KindBadge kind={d.kind} />
         {corrections(d).length > 0 && (
-          <Link to="/corrections" className="rounded bg-red-100 px-1.5 py-0.5 uppercase tracking-wide text-red-800" title="This definition deliberately differs from the paper; see Remarks.">
+          <Link to="/issues" className="rounded bg-red-100 px-1.5 py-0.5 uppercase tracking-wide text-red-800" title="This definition deliberately differs from the paper; see Remarks.">
             corrected
           </Link>
         )}
         {openIssues(d).length > 0 && (
-          <Link to="/open-issues" className="rounded bg-amber-100 px-1.5 py-0.5 uppercase tracking-wide text-amber-800" title="The paper is unclear here; this definition encodes a chosen reading. See Remarks.">
+          <Link to="/issues" className="rounded bg-amber-100 px-1.5 py-0.5 uppercase tracking-wide text-amber-800" title="The paper is unclear here; this definition encodes a chosen reading. See Remarks.">
             open issue
           </Link>
         )}
@@ -408,10 +411,16 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
         </Section>
       )}
 
-      {d.remarks && (
+      {issuesOf(d).length > 0 && (
+        <Section title="Defects in the paper">
+          <IssueBoxes d={d} />
+        </Section>
+      )}
+
+      {presentationRemarks(d).length > 0 && (
         <Section title="On the paper's presentation">
           <ul className="space-y-1 rounded-lg border border-orange-200 bg-orange-50 px-4 py-2 text-sm text-orange-950">
-            {d.remarks.map((n, i) => (
+            {presentationRemarks(d).map((n, i) => (
               <li key={i}>
                 <Prose text={n} />
               </li>
@@ -443,6 +452,14 @@ export function DefPage() {
             Show in the reading path
           </Link>{' '}
           (chapter {position.get(home(d).id)!.chapter + 1}: {chapters[position.get(home(d).id)!.chapter].title})
+        </p>
+      )}
+      {timelineKey(d.id) && (
+        <p className="mt-1 text-xs text-slate-500">
+          <Link to={`/timeline#${encodeURIComponent(timelineKey(d.id)!)}`} className="text-blue-700 hover:underline">
+            Show in the timeline
+          </Link>{' '}
+          (stage {stage(timelineKey(d.id)!)} of the block's state transition)
         </p>
       )}
 

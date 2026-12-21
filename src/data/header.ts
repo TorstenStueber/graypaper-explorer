@@ -1,4 +1,5 @@
 import type { Def } from '../model/types'
+import { block, call, lines } from './layout'
 
 const file = 'text/header.tex'
 const sec = { section: '5 The Header', file }
@@ -163,7 +164,7 @@ export const header: Def[] = [
     nameSource: 'ours',
     type: String.raw`\sequence[5]{\R{set.B}}`,
     typeInferred: true,
-    body: String.raw`\R{header.extrinsicHash.a} \equiv \sq{\R{fn.encodeTickets}(\R{xt.tickets}),\ \R{header.extrinsicHash.p},\ \R{header.extrinsicHash.g},\ \R{fn.encodeAssurances}(\R{xt.assurances}),\ \R{fn.encodeDisputes}(\R{xt.disputes})}`,
+    body: lines(block(String.raw`\R{header.extrinsicHash.a} \equiv `, [String.raw`\R{fn.encodeTickets}(\R{xt.tickets})`, String.raw`\R{header.extrinsicHash.p}`, String.raw`\R{header.extrinsicHash.g}`, String.raw`\R{fn.encodeAssurances}(\R{xt.assurances})`, String.raw`\R{fn.encodeDisputes}(\R{xt.disputes})`], String.raw`\big[`, String.raw`\big]`)),
     paper: String.raw`\begin{aligned}
   \H_\¬extrinsichash &\in \hash \ ,\quad
   \H_\¬extrinsichash \equiv \blake{\encode{\blakemany{\mathbf{a}}}} \\
@@ -199,7 +200,7 @@ export const header: Def[] = [
     nameSource: 'ours',
     type: String.raw`\R{set.B}`,
     typeInferred: true,
-    body: String.raw`\R{header.extrinsicHash.p} \equiv \R{fn.encode}\Big(\R{fn.encodeLength}\sq{\build{\tup{\R{fn.encodeFixed}_4(s), \R{fn.blake2b}(\mathbf{d})}}{\tup{s, \mathbf{d}} \orderedin \R{xt.preimages}}}\Big)`,
+    body: lines(call(String.raw`\R{header.extrinsicHash.p} \equiv \R{fn.encode}`, [block(String.raw`\R{fn.encodeLength}`, [[String.raw`\tup{\R{fn.encodeFixed}_4(s), \R{fn.blake2b}(\mathbf{d})}`, String.raw`\;\big\vert\; \tup{s, \mathbf{d}} \orderedin \R{xt.preimages}`]], String.raw`\big[`, String.raw`\big]`)])),
     summary: 'The preimages extrinsic with each preimage replaced by its hash, so that each one can be proven included on its own.',
     notes: [
       'Blob argument: $\\mathbf{d}$ is the preimage data, a blob.',
@@ -217,7 +218,7 @@ export const header: Def[] = [
     nameSource: 'ours',
     type: String.raw`\R{set.B}`,
     typeInferred: true,
-    body: String.raw`\R{header.extrinsicHash.g} \equiv \R{fn.encode}\Big(\R{fn.encodeLength}\sq{\build{\tup{\R{fn.blake2b}(\R{fn.encode}(\F{guarantee.report}{g})), \R{fn.encodeFixed}_4(\F{guarantee.slot}{g}), \R{fn.encodeCredentials}(\F{guarantee.signatures}{g})}}{g \orderedin \R{xt.guarantees}}}\Big)`,
+    body: lines(call(String.raw`\R{header.extrinsicHash.g} \equiv \R{fn.encode}`, [block(String.raw`\R{fn.encodeLength}`, [[...block(String.raw``, [String.raw`\R{fn.blake2b}(\R{fn.encode}(\F{guarantee.report}{g}))`, String.raw`\R{fn.encodeFixed}_4(\F{guarantee.slot}{g})`, String.raw`\R{fn.encodeCredentials}(\F{guarantee.signatures}{g})`]), String.raw`\;\big\vert\; g \orderedin \R{xt.guarantees}`]], String.raw`\big[`, String.raw`\big]`)])),
     summary: 'The guarantees extrinsic with each work-report replaced by its hash, so that each report can be proven included on its own.',
     remarks: [
       'The paper hashes the work-report itself, $\\mathcal{H}(\\mathbf{r})$; by the hash-of-encoding convention this is the hash of its encoding, written out here.',
@@ -295,7 +296,7 @@ export const header: Def[] = [
     name: String.raw`\mathit{timeslotValid}`,
     nameSource: 'ours',
     type: String.raw`\R{header} \to \{\top, \bot\}`,
-    body: String.raw`\R{pred.timeslotValid}(\H) \equiv \F{header.timeslot}{\R{fn.parent}(\H)} < \F{header.timeslot}{\H} \ \wedge\ \F{header.timeslot}{\H} \cdot \R{const.P} \le \R{fn.wallclock}`,
+    body: lines(String.raw`\R{pred.timeslotValid}(\H) \equiv \F{header.timeslot}{\R{fn.parent}(\H)} < \F{header.timeslot}{\H}`, String.raw`\quad \wedge\ \F{header.timeslot}{\H} \cdot \R{const.P} \le \R{fn.wallclock}`),
     paper: String.raw`\H_\¬timeslot \in \timeslot \,,\quad
   \getparent{\H}_\¬timeslot < \H_\¬timeslot\ \wedge\ \H_\¬timeslot\cdot\Cslotseconds \leq \wallclock`,
     summary: "A block is valid only once its timeslot has begun, and its timeslot is strictly later than its parent's.",
@@ -312,7 +313,7 @@ export const header: Def[] = [
     nameSource: 'ours',
     macro: '¬authorbskey',
     type: String.raw`\R{header} \to \R{set.bsKey}`,
-    body: String.raw`\R{fn.authorKey}(\H) \equiv \F{validatorKey.bandersnatch}{\R{state.kappa}'[\F{header.authorIndex}{\H}]}`,
+    body: lines(String.raw`\R{fn.authorKey}(\H) \equiv`, String.raw`\quad \F{validatorKey.bandersnatch}{\R{state.kappa}'[\F{header.authorIndex}{\H}]}`),
     paper: String.raw`\H_\¬authorindex \in \Nmax{\len{\activeset'}} \,,\quad \H_\¬authorbskey \equiv \activeset'[\H_\¬authorindex]_\vk¬bs`,
     summary: "The block author's Bandersnatch key, looked up from the author index.",
     notes: ['Not a header field and not serialized: an abbreviation the paper writes like a field.'],

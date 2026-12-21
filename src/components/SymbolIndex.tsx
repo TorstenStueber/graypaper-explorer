@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { defs, groups } from '../data'
-import { corrections } from '../model/graph'
+import { corrections, openIssues } from '../model/graph'
 import type { Kind } from '../model/types'
 import { Primary, Secondary } from './Tex'
 import { kindColor, kindLabel, plain } from './meta'
@@ -74,8 +74,13 @@ export function SymbolIndex() {
                     </span>
                   )}
                   {corrections(d).length > 0 && (
-                    <span className="ml-auto shrink-0 text-[10px] text-red-600" title="Deliberately differs from the paper; see Remarks.">
+                    <span className="ml-auto shrink-0 text-[10px] text-red-600" title="The paper has a slip here, corrected in this definition.">
                       fix
+                    </span>
+                  )}
+                  {openIssues(d).length > 0 && (
+                    <span className="ml-auto shrink-0 text-[10px] text-amber-600" title="The paper is unclear here; this definition uses a chosen reading.">
+                      open
                     </span>
                   )}
                   {d.external && (

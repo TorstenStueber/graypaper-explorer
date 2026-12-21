@@ -149,3 +149,33 @@ implementation took where the paper is ambiguous, inconsistent, confusing
 or wrong; they may be wrong themselves. The app then records the defect
 (Corrections or Open issues) and the reading chosen, argued from the paper.
 `npm run check` rejects implementation references in definitions.
+
+## Long formulas break like source code
+
+A body must fit the definition box (600 px) in both notations; readable
+names are much wider than symbols, so check both. Break it the way code is
+broken: a big call gets one argument per line, a big sequence or set one
+element per line, each indented under its head; a long case distinction
+puts the definiendum on its own line. Use the helpers in
+`src/data/layout.ts` (`lines`, `call`, `block`, `cases`). A long
+subexpression may move into a `where` line. The paper's verbatim text is
+never re-broken. Check: open `#/dev/widths` (KaTeX widths cannot be
+measured in Node), which must say "All bodies fit".
+
+## Defects of the paper are not presentation remarks
+
+A remark "Corrected: [id] …" or "Open issue: [id] …" is a defect. It shows
+in its own box on the definition page (red for corrections, amber for open
+issues), separate from presentation remarks, and on the Issues page:
+everything on one page, one line per issue, grouped by theme (the
+definition's group), with a page per theme for the full text.
+
+## Steps and the timeline
+
+A transition is defined the mathematical way, as intermediate steps
+(β_H†, then β_H′). The Timeline page adds the overview: the paper's own
+dependency graph (overview.tex:48–66) in stages, in `src/data/transition.ts`.
+When a definition is encoded, set `def` on its node. `npm run check` reads
+the dependencies off the bodies and fails on any difference from the
+paper's line that is not acknowledged (with its triage id) in that file.
+A line the paper's graph lacks is added with `added:` and its reason.

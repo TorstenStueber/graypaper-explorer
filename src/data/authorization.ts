@@ -1,4 +1,5 @@
 import type { Def } from '../model/types'
+import { lines } from './layout'
 
 const file = 'text/authorization.tex'
 const sec = { section: '8.2 Pool and Queue', file }
@@ -76,7 +77,7 @@ export const authorization: Def[] = [
     nameSource: 'macro+edited',
     macro: 'authpool',
     type: String.raw`\sequence[\R{const.C}]{\sequence[:\R{const.O}]{\R{set.H}}}`,
-    body: String.raw`\forall c \in \R{set.coreIndex} : \R{state.authPool}'[c] \equiv \overleftarrow{\R{fn.authPoolUsed}(c) \append \sq{\R{state.authQueue}'[c][\F{header.timeslot}{\H}]^{\circlearrowleft}}}^{\R{const.O}}`,
+    body: lines(String.raw`\forall c \in \R{set.coreIndex} :`, String.raw`\quad \R{state.authPool}'[c] \equiv \overleftarrow{\R{fn.authPoolUsed}(c) \append \sq{q}}^{\R{const.O}}`, String.raw`\qquad \text{where } q = \R{state.authQueue}'[c][\F{header.timeslot}{\H}]^{\circlearrowleft}`),
     paper: paperTransition,
     paperNote: 'The first line. $\\overleftarrow{x}^n$ keeps the last $n$ elements; $x^\\circlearrowleft$ makes the index wrap around.',
     steps: ['fn.authPoolUsed'],
@@ -96,7 +97,7 @@ export const authorization: Def[] = [
     name: String.raw`\mathit{poolWithoutUsed}`,
     nameSource: 'ours',
     type: String.raw`\R{set.coreIndex} \to \sequence[:\R{const.O}]{\R{set.H}}`,
-    body: String.raw`\R{fn.authPoolUsed}(c) \equiv \begin{cases} \R{state.authPool}[c] \seqminusl \set{\F{workReport.authorizerHash}{\F{guarantee.report}{g}}} & \text{if } \exists g \in \R{xt.guarantees} : \F{workReport.coreIndex}{\F{guarantee.report}{g}} = c \\ \R{state.authPool}[c] & \text{otherwise} \end{cases}`,
+    body: lines(String.raw`\R{fn.authPoolUsed}(c) \equiv \R{state.authPool}[c] \seqminusl \set{\F{workReport.authorizerHash}{\F{guarantee.report}{g}}}`, String.raw`\qquad \text{if } \exists g \in \R{xt.guarantees} : \F{workReport.coreIndex}{\F{guarantee.report}{g}} = c`, String.raw`\R{fn.authPoolUsed}(c) \equiv \R{state.authPool}[c] \quad \text{otherwise}`),
     paper: paperTransition,
     paperNote: 'The second line.',
     summary: "A core's pool with the authorizer of this block's guaranteed report for that core removed.",
