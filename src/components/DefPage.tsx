@@ -209,7 +209,6 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
             {d.nameSource === 'ours'
               ? 'Name ours'
               : `name from the paper's macro${d.macro ? ` \\${d.macro}` : ''}${d.nameSource === 'macro+edited' ? ', edited' : ''}`}
-            {d.aliases?.length ? ` · ${d.aliases.join(' · ')}` : ''}
           </span>
         )}
         {d.type && (

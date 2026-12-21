@@ -41,17 +41,17 @@ const paperBelt = String.raw`\begin{aligned}
   \accoutbelt' &\equiv \mmrappend{\accoutbelt, \merklizewb{\mathbf{s}, \fnkeccak}, \fnkeccak}
 \end{aligned}`
 
-type FieldSpec = [macro: string, name: string, alias: string, type: string, summary: string]
+type FieldSpec = [macro: string, name: string, type: string, summary: string]
 
 const blockInfoFields: FieldSpec[] = [
-  ['rh¬headerhash', 'headerHash', 'header_hash', String.raw`\R{set.H}`, 'The hash of the block\'s header.'],
-  ['rh¬stateroot', 'stateRoot', 'state_root', String.raw`\R{set.H}`, 'The root of the block\'s posterior state; $\\R{const.zeroHash}$ until the next block fills it in (see $\\R{state.recentHistory.dagger}$).'],
-  ['rh¬accoutlogsuperpeak', 'accOutLogSuperPeak', 'beefy_root', String.raw`\R{set.H}`, 'The super-peak of the Accumulation Output Log after the block, $\\R{fn.mmrSuperPeak}(\\R{state.accOutLog}\')$.'],
-  ['rh¬timeslot', 'timeslot', '(none)', String.raw`\R{set.T}`, 'The block\'s timeslot.'],
-  ['rh¬reportedpackagehashes', 'reportedPackages', 'reported', String.raw`\dictionary{\R{set.H}}{\R{set.H}}`, 'The work-packages reported in the block: a map from each package hash to its exported-segments root.'],
+  ['rh¬headerhash', 'headerHash', String.raw`\R{set.H}`, 'The hash of the block\'s header.'],
+  ['rh¬stateroot', 'stateRoot', String.raw`\R{set.H}`, 'The root of the block\'s posterior state; $\\R{const.zeroHash}$ until the next block fills it in (see $\\R{state.recentHistory.dagger}$).'],
+  ['rh¬accoutlogsuperpeak', 'accOutLogSuperPeak', String.raw`\R{set.H}`, 'The super-peak of the Accumulation Output Log after the block, $\\R{fn.mmrSuperPeak}(\\R{state.accOutLog}\')$.'],
+  ['rh¬timeslot', 'timeslot', String.raw`\R{set.T}`, 'The block\'s timeslot.'],
+  ['rh¬reportedpackagehashes', 'reportedPackages', String.raw`\dictionary{\R{set.H}}{\R{set.H}}`, 'The work-packages reported in the block: a map from each package hash to its exported-segments root.'],
 ]
 
-const blockInfoFieldDefs: Def[] = blockInfoFields.map(([macro, name, alias, type, summary]) => ({
+const blockInfoFieldDefs: Def[] = blockInfoFields.map(([macro, name, type, summary]) => ({
   id: `blockInfo.${name}`,
   kind: 'field',
   of: 'blockInfo',
@@ -60,7 +60,7 @@ const blockInfoFieldDefs: Def[] = blockInfoFields.map(([macro, name, alias, type
   name: String.raw`\mathsf{${name}}`,
   nameSource: 'macro+edited',
   macro,
-  aliases: alias === '(none)' ? undefined : [`ASN.1: ${alias}`],
+
   type,
   summary,
   paper: paperSpec,
@@ -77,7 +77,6 @@ export const history: Def[] = [
     name: String.raw`\mathit{recent}`,
     nameSource: 'macro',
     macro: 'recent',
-    aliases: ['ASN.1: RecentBlocks'],
     type: String.raw`\tuple{\sequence[:\R{const.H}]{\R{blockInfo}},\ \R{set.mmr}}`,
     body: String.raw`\R{state.recent} \equiv \tup{\R{state.recentHistory}, \R{state.accOutLog}}`,
     paper: paperSpec,
@@ -92,14 +91,13 @@ export const history: Def[] = [
     sym: String.raw`\mathbf{BlockInfo}`,
     name: String.raw`\mathbf{BlockInfo}`,
     nameSource: 'ours',
-    aliases: ['ASN.1: BlockInfo'],
     glyph: 'x',
     elementNote: 'The paper names no variable for an element; $x$ is ours.',
     fields: blockInfoFieldDefs.map((f) => f.id),
     paper: paperSpec,
     paperNote: 'The element type of $\\recenthistory$, written inline.',
     summary: 'What the state retains about one recent block.',
-    remarks: ['Name ours: the paper writes the tuple type inline and gives it no name. "BlockInfo" is the test vectors\' name.'],
+    remarks: ['Name ours: the paper writes the tuple type inline and gives it no name.'],
     group,
     source: sec,
   },
@@ -125,7 +123,6 @@ export const history: Def[] = [
     name: String.raw`\mathit{recentHistory}`,
     nameSource: 'macro',
     macro: 'recenthistory',
-    aliases: ['ASN.1: RecentBlocks.history'],
     type: String.raw`\sequence[:\R{const.H}]{\R{blockInfo}}`,
     paper: paperSpec,
     paperNote: 'The second line.',
@@ -201,7 +198,6 @@ export const history: Def[] = [
     name: String.raw`\mathit{accOutLog}`,
     nameSource: 'macro+edited',
     macro: 'accoutbelt',
-    aliases: ['ASN.1: RecentBlocks.mmr'],
     type: String.raw`\R{set.mmr}`,
     paper: paperSpec,
     paperNote: 'The third line.',

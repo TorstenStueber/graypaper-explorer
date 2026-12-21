@@ -8,7 +8,6 @@ const group = 'Header'
 type FieldSpec = {
   macro: string
   name: string
-  aliases?: string[]
   type: string
   summary: string
   body?: string
@@ -29,7 +28,6 @@ const headerFields: FieldSpec[] = [
   {
     macro: '¬parent',
     name: 'parent',
-    aliases: ['ASN.1: parent'],
     type: String.raw`\R{set.H}`,
     summary: "The hash of the parent block's header.",
     body: String.raw`\F{header.parent}{\H} \equiv \R{fn.blake2b}(\R{fn.encode}(\R{fn.parent}(\H)))`,
@@ -38,7 +36,6 @@ const headerFields: FieldSpec[] = [
   {
     macro: '¬priorstateroot',
     name: 'priorStateRoot',
-    aliases: ['ASN.1: parent_state_root'],
     type: String.raw`\R{set.H}`,
     summary: "The Merkle root of the state before this block, i.e. the parent block's posterior state.",
     body: String.raw`\F{header.priorStateRoot}{\H} \equiv \R{fn.merklizeState}(\R{state.sigma})`,
@@ -51,7 +48,6 @@ const headerFields: FieldSpec[] = [
   {
     macro: '¬extrinsichash',
     name: 'extrinsicHash',
-    aliases: ['ASN.1: extrinsic_hash'],
     type: String.raw`\R{set.H}`,
     summary: "A Merkle commitment to the block's extrinsic data, built so that individual reports and preimages can be proven included.",
     body: String.raw`\F{header.extrinsicHash}{\H} \equiv \R{fn.blake2b}(\R{fn.encode}(\R{fn.blakeMany}(\R{header.extrinsicHash.a})))`,
@@ -61,7 +57,6 @@ const headerFields: FieldSpec[] = [
   {
     macro: '¬timeslot',
     name: 'timeslot',
-    aliases: ['ASN.1: slot'],
     type: String.raw`\R{set.T}`,
     summary: 'The index of the timeslot in which the block was authored.',
     notes: ['Constrained by $\\R{pred.timeslotValid}$.'],
@@ -69,7 +64,6 @@ const headerFields: FieldSpec[] = [
   {
     macro: '¬epochmark',
     name: 'epochMark',
-    aliases: ['ASN.1: epoch_mark'],
     type: String.raw`\optional{\tuple{\R{set.H}, \R{set.H}, \sequence[\R{set.valCount}]{\tuple{\R{set.bsKey}, \R{set.edKey}}}}}`,
     summary: 'If not $\\none$: entropy and the validator keys for the next epoch, in case the ticket contest does not complete.',
     paper: markersPaper,
@@ -79,7 +73,6 @@ const headerFields: FieldSpec[] = [
   {
     macro: '¬winnersmark',
     name: 'winnersMark',
-    aliases: ['ASN.1: tickets_mark'],
     type: String.raw`\optional{\sequence[\R{const.E}]{\R{set.ticket}}}`,
     summary: 'If not $\\none$: the sequence of slot-sealing tickets for the next epoch.',
     paper: markersPaper,
@@ -89,7 +82,6 @@ const headerFields: FieldSpec[] = [
   {
     macro: '¬offendersmark',
     name: 'offendersMark',
-    aliases: ['ASN.1: offenders_mark'],
     type: String.raw`\sequence{\R{set.edKey}}`,
     summary: 'The Ed25519 keys of validators newly found to have misbehaved.',
     paper: markersPaper,
@@ -99,7 +91,6 @@ const headerFields: FieldSpec[] = [
   {
     macro: '¬authorindex',
     name: 'authorIndex',
-    aliases: ['ASN.1: author_index'],
     type: String.raw`\R{set.N}_{|\R{state.kappa}'|}`,
     summary: 'The index of the block author in the posterior active validator set.',
     paper: String.raw`\H_\¬authorindex \in \Nmax{\len{\activeset'}} \,,\quad \H_\¬authorbskey \equiv \activeset'[\H_\¬authorindex]_\vk¬bs`,
@@ -107,7 +98,6 @@ const headerFields: FieldSpec[] = [
   {
     macro: '¬vrfsig',
     name: 'vrfSignature',
-    aliases: ['ASN.1: entropy_source'],
     type: String.raw`\R{set.bsSignature}`,
     summary: 'The entropy-yielding VRF signature of the author.',
     notes: [sigNote],
@@ -115,7 +105,6 @@ const headerFields: FieldSpec[] = [
   {
     macro: '¬sealsig',
     name: 'seal',
-    aliases: ['ASN.1: seal'],
     type: String.raw`\R{set.bsSignature}`,
     summary: "The block seal: the author's Bandersnatch signature over the unsigned header $\\R{fn.encodeUnsignedHeader}(\\H)$.",
     notes: [sigNote],
@@ -131,7 +120,7 @@ const fieldDefs: Def[] = headerFields.map((f) => ({
   name: String.raw`\mathsf{${f.name}}`,
   nameSource: f.name.toLowerCase() === f.macro.replace('¬', '') ? 'macro' : 'macro+edited',
   macro: f.macro,
-  aliases: f.aliases,
+
   type: f.type,
   body: f.body,
   paper: f.paper,
@@ -150,7 +139,6 @@ export const header: Def[] = [
     name: String.raw`\mathbf{Header}`,
     nameSource: 'ours',
     macro: 'theheader',
-    aliases: ['ASN.1: Header'],
     glyph: 'H',
     elementNote: '$\\H$ is a variable, usually the header of the block under consideration.',
     fields: fieldDefs.map((f) => f.id),

@@ -48,8 +48,6 @@ export interface Def {
   nameSource?: 'macro' | 'macro+edited' | 'ours'
   /** The paper's macro for this symbol, without backslash (e.g. "rh¬headerhash"). */
   macro?: string
-  /** Names for the same thing elsewhere, e.g. in the test vectors' ASN.1 ("ASN.1: BlockInfo"). */
-  aliases?: string[]
   /** The bare letter(s), to find overloads (e.g. "F" or "P"). */
   glyph?: string
   /** For fields: the record id and the subscript the paper uses. */

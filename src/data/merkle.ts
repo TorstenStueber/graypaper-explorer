@@ -33,7 +33,6 @@ export const merkle: Def[] = [
     sym: String.raw`\sequence{\optional{\hash}}`,
     name: String.raw`\mathbf{MMR}`,
     nameSource: 'ours',
-    aliases: ['ASN.1: Mmr'],
     body: String.raw`\R{set.mmr} \equiv \sequence{\optional{\R{set.H}}}`,
     summary: 'Merkle mountain ranges: sequences of peaks, where the peak at index $i$ is the root of a Merkle tree over $2^i$ items, or $\\none$ if there is no such tree.',
     remarks: ['Name ours: the paper uses the type $\\sequence{\\optional{\\hash}}$ directly and gives it no name.'],
