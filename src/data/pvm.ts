@@ -1,5 +1,6 @@
 import type { Def } from '../model/types'
 import { cases, lines } from './layout'
+import { opcodes } from './instructions.gen'
 
 /** Appendix A, the PVM (pvm.tex): basic definition, decoding, basic blocks, single step. */
 const src = (sub: string) => ({ section: `A.${sub}`, file: 'text/pvm.tex' })
@@ -168,9 +169,13 @@ export const pvm: Def[] = [
     sym: 'U',
     name: String.raw`\mathit{Opcodes}`,
     nameSource: 'ours',
-    body: String.raw`\R{set.opcodes} \equiv \text{the opcodes listed in the instruction tables}`,
-    summary: 'The valid opcodes. $\\R{set.terminators} \\subseteq \\R{set.opcodes}$.',
-    remarks: ['The paper defines $U$ only by reference to the instruction tables (Q-PVM-8).'],
+    body: lines(
+      ...Array.from({ length: Math.ceil(opcodes.length / 14) }, (_, i) => opcodes.slice(14 * i, 14 * i + 14).join(', ')).map((row, i, all) =>
+        (i === 0 ? String.raw`\R{set.opcodes} \equiv \{` : String.raw`\quad `) + row + (i === all.length - 1 ? String.raw`\}` : ','),
+      ),
+    ),
+    summary: 'The valid opcodes: those of the instruction tables, each the first octet of an instruction. $\\R{set.terminators} \\subseteq \\R{set.opcodes}$.',
+    remarks: ['Body stated by us: the paper defines $U$ only by reference to the instruction tables (Q-PVM-8); the list is taken from them.'],
     group: G.program,
     source: src('3 Basic Blocks and Termination Instructions'),
   },
@@ -458,6 +463,42 @@ export const pvm: Def[] = [
     ],
     group: G.ints,
     source: src('4 Single-Step State Transition'),
+  },
+  {
+    id: 'fn.smod',
+    kind: 'function',
+    sym: String.raw`\text{smod}`,
+    name: String.raw`\mathit{signedRem}`,
+    nameSource: 'macro',
+    macro: 'smod',
+    type: String.raw`\tuple{\R{set.Z}, \R{set.Z}} \to \R{set.Z}`,
+    body: lines(...cases(String.raw`\R{fn.smod}(a, b)`, [
+      ['a', String.raw`\text{if } b = 0`],
+      [String.raw`\operatorname{sgn}(a) \cdot (|a| \rem |b|)`, String.raw`\text{otherwise}`],
+    ])),
+    paper: String.raw`\smod\colon \tup{a, b} \mapsto \begin{cases} a &\when b = 0\\ \text{sgn}(a) \cdot (\len{a} \bmod \len{b}) &\otherwise \end{cases}`,
+    summary: 'The remainder of the signed remainder instructions: of the absolute values, with the sign of the dividend.',
+    notes: ['$|a|$ is the absolute value here (Q-PVM-28).'],
+    group: G.ints,
+    source: src('5 Instruction Tables'),
+  },
+  {
+    id: 'fn.rtz',
+    kind: 'function',
+    sym: String.raw`\text{rtz}`,
+    name: String.raw`\mathit{roundToZero}`,
+    nameSource: 'macro',
+    macro: 'rtz',
+    type: String.raw`\mathbb{Q} \to \R{set.Z}`,
+    body: lines(...cases(String.raw`\R{fn.rtz}(x)`, [
+      [String.raw`\lceil x \rceil`, String.raw`\text{if } x < 0`],
+      [String.raw`\lfloor x \rfloor`, String.raw`\text{otherwise}`],
+    ])),
+    paper: String.raw`\rtz\colon x \mapsto \begin{cases} \ceil{x} &\when x < 0\\ \floor{x} &\otherwise \end{cases}`,
+    summary: 'Rounding towards zero, as the signed division instructions do.',
+    remarks: ['Corrected: [Q-PVM-17] The paper types it $\\mathbb{Z} \\to \\mathbb{Z}$, but applies it to quotients $a \\div b$; its domain is the rationals.'],
+    group: G.ints,
+    source: src('5 Instruction Tables'),
   },
   {
     id: 'derived.ell',

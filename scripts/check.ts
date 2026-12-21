@@ -104,17 +104,18 @@ for (const d of defs) {
 
 // Every "Corrected:" or "Open issue:" remark cites a triage entry that
 // exists, so the Corrections and Open issues pages stay in step with triage/.
+const triageHas = (id: string) => triage.includes(`| ${id} |`) || triage.includes(`| ${id} / `)
 const triage = readdirSync('triage').filter((f) => f.endsWith('.md')).map((f) => readFileSync(`triage/${f}`, 'utf8')).join('\n')
 // Conventions: links resolve, triage ids exist.
 for (const c of conventions) {
   for (const m of c.text.matchAll(/\\[RF]\{([^}]+)\}/g)) if (!get(m[1])) problems.push(`convention ${c.id}: unknown reference ${m[1]}`)
-  for (const t of c.triage) if (!triage.includes(`| ${t} |`)) problems.push(`convention ${c.id}: triage id ${t} not found`)
+  for (const t of c.triage) if (!triageHas(t)) problems.push(`convention ${c.id}: triage id ${t} not found`)
 }
 for (const d of defs)
   for (const r of d.remarks ?? []) {
     const m = /^(Corrected|Open issue): \[([A-Z][A-Z0-9-]*\d)[a-z]?\]/.exec(r)
     if (/^(Corrected|Open issue):/.test(r) && !m) problems.push(`${d.id}: "${r.slice(0, 30)}…" must cite a triage id, as "[Q-XXX-n]" or, for one part of an entry, "[Q-XXX-na]"`)
-    else if (m && !triage.includes(`| ${m[2]} |`)) problems.push(`${d.id}: triage id ${m[2]} not found in triage/`)
+    else if (m && !triageHas(m[2])) problems.push(`${d.id}: triage id ${m[2]} not found in triage/`)
   }
 
 /** Drop braces around a whole formula: {{x_l}} → x_l. */

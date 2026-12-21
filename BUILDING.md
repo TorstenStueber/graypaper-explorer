@@ -170,3 +170,14 @@ rest sequentially, with one checkpoint after the first large section.
 - [ ] `npm run build` passes. Check the main pages in the browser in both
   notations and at narrow and wide widths.
 - [ ] LESSONS.md has the new lessons, and STYLE.md the new conventions.
+
+## Generated definitions
+
+Long regular tables are generated from the paper rather than typed in:
+
+- `scripts/gen-instructions.py` reads the PVM instruction tables
+  (pvm.tex, A.5) and writes `src/data/instructions.gen.ts`: one definition
+  per argument format and per instruction, the paper's LaTeX verbatim, and
+  a body with the file's local macros spelled out and linked. Corrections
+  are listed in the script with their triage ids. Rerun it after changing
+  the script or moving to a new paper version; never edit the output.

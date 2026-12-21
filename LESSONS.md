@@ -389,3 +389,8 @@ the definition.
   shell expand `${T}` in TypeScript templates to nothing, silently
   dropping the transpositions from two bodies; the type checker's
   unused-variable error was the only sign.
+- **Generate regular tables, and keep the corrections in the generator.**
+  The 139 PVM instructions were produced from the paper's tables by a
+  script that only spells out local macros and adds links. Typing them in
+  would have invited copy errors that no check can catch; the generator's
+  corrections are explicit, each with its triage id.

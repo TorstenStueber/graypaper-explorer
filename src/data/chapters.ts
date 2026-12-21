@@ -1,3 +1,4 @@
+import { instructionGroups } from './instructions.gen'
 /**
  * The reading path: the paper as chapters to be read in order. Each chapter
  * takes the top-level definitions of some groups (fields, locals and
@@ -159,6 +160,12 @@ Two binary Merkle trees commit to sequences: the well-balanced $\R{fn.merklizeWB
     title: 'Appendix: the PVM',
     groups: ['PVM programs', 'PVM single step', 'PVM integers and jumps'],
     intro: String.raw`The Polkadot Virtual Machine $\R{fn.Psi}$ runs a program blob step by step. $\R{fn.deblob}$ splits the blob into code, opcode bitmask and jump table; the code is divided into basic blocks, each paid for in gas before it runs. A step either continues, or stops with a halt, a panic, a lack of gas, a page fault or a host call.`,
+  },
+  {
+    slug: 'appendix-pvm-instructions',
+    title: 'Appendix: PVM instructions',
+    groups: instructionGroups,
+    intro: String.raw`Each instruction is an opcode octet followed by its arguments, decoded according to the instruction's class: register indices from the octets after the opcode, then immediates of up to four octets (eight for one instruction), sign-extended, or offsets relative to the instruction. Each instruction's entry lists only what it changes.`,
   },
   {
     slug: 'not-yet-encoded',
