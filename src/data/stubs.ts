@@ -8,8 +8,6 @@ import type { Def } from '../model/types'
 type Stub = [id: string, kind: Def['kind'], sym: string, name: string, summary: string, where: string, file: string]
 
 const stubs: Stub[] = [
-  ['const.C', 'constant', String.raw`\Ccorecount`, String.raw`\mathrm{CORE\_COUNT}`, 'The number of cores: 341.', 'Index of Notation (definitions.tex:261)', 'text/definitions.tex'],
-  ['set.coreIndex', 'set', String.raw`\coreindex`, String.raw`\coreindex`, 'Core indices $\\N_{\\mathsf{C}}$.', 'Index of Notation', 'text/definitions.tex'],
   ['fn.PsiI', 'function', String.raw`\Psi_I`, String.raw`\mathit{isAuthorized}`, 'The Is-Authorized invocation: runs a package\'s authorizer code; gives its trace or an error, and the gas used.', 'Appendix B.1 (pvm_invocations.tex)', 'text/pvm_invocations.tex'],
   ['fn.PsiA', 'function', String.raw`\Psi_A`, String.raw`\mathit{accumulate}`, 'The Accumulate invocation: runs a service\'s Accumulate code on its operands and transfers.', 'Appendix B.4 (pvm_invocations.tex)', 'text/pvm_invocations.tex'],
   ['fn.PsiR', 'function', String.raw`\Psi_R`, String.raw`\mathit{refine}`, 'The Refine invocation: runs a work-item\'s refine code; gives its result, exported segments and gas used.', 'Appendix B.2 (pvm_invocations.tex)', 'text/pvm_invocations.tex'],
