@@ -51,11 +51,19 @@ function family(id: string): string[] {
 export function derivedFrom(key: string): Set<string> {
   const def = nodes[key].def!
   const out = new Set<string>()
-  for (const id of family(def)) {
-    const body = get(id)?.body ?? ''
+  const todo = family(def)
+  const seen = new Set(todo)
+  while (todo.length) {
+    const body = get(todo.pop()!)?.body ?? ''
     for (const m of body.matchAll(/\\R\{([^}]+)\}('?)/g)) {
       const k = keyOf(m[1], m[2] === "'")
-      if (k && k !== key) out.add(k)
+      if (k) {
+        if (k !== key) out.add(k)
+      } else if (get(m[1])?.body && !get(m[1])?.scope && !seen.has(m[1])) {
+        // A definition outside the graph (the epoch index e', the function Φ): read through it.
+        seen.add(m[1])
+        todo.push(...family(m[1]))
+      }
     }
     if (/\\H(?![A-Za-z_])/.test(body)) out.add('H')
   }

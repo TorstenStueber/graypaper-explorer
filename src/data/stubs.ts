@@ -11,18 +11,14 @@ const stubs: Stub[] = [
   ['fn.encode', 'function', String.raw`\fnencode`, String.raw`\mathit{encode}`, 'The serialization codec: turns any value of the paper into an octet sequence. A subscript fixes the octet length.', 'Appendix C (serialization.tex)', 'text/serialization.tex'],
   ['fn.shuffle', 'function', String.raw`\fnfyshuffle`, String.raw`\mathit{shuffle}`, 'Fisher-Yates shuffle of a sequence, driven by entropy (a sequence of naturals or a hash).', 'Appendix F, Shuffling (utilities.tex)', 'text/utilities.tex'],
   ['const.P', 'constant', String.raw`\Cslotseconds`, String.raw`\mathrm{SLOT\_PERIOD}`, 'The slot period: 6 seconds.', 'Index of Notation (definitions.tex:280)', 'text/definitions.tex'],
-  ['const.E', 'constant', String.raw`\Cepochlen`, String.raw`\mathrm{EPOCH\_LENGTH}`, 'The length of an epoch: 600 timeslots.', 'Index of Notation (definitions.tex:263)', 'text/definitions.tex'],
   ['const.C', 'constant', String.raw`\Ccorecount`, String.raw`\mathrm{CORE\_COUNT}`, 'The number of cores: 341.', 'Index of Notation (definitions.tex:261)', 'text/definitions.tex'],
   ['set.coreIndex', 'set', String.raw`\coreindex`, String.raw`\coreindex`, 'Core indices $\\N_{\\mathsf{C}}$.', 'Index of Notation', 'text/definitions.tex'],
   ['fn.wallclock', 'function', String.raw`\wallclock`, String.raw`\mathit{now}`, 'The current time in seconds since the start of the JAM Common Era.', '§4.4 Time (overview.tex)', 'text/overview.tex'],
   ['state.sigma', 'state', String.raw`\thestate`, String.raw`\mathit{state}`, 'The state of the system.', '§4.2 The State (overview.tex)', 'text/overview.tex'],
-  ['state.kappa', 'state', String.raw`\activeset`, String.raw`\mathit{activeValidators}`, 'The validator keys active in the current epoch.', '§6 Safrole (safrole.tex)', 'text/safrole.tex'],
+  ['state.psi', 'state', String.raw`\disputes`, String.raw`\mathit{disputes}`, 'The judgments so far: good, bad and wonky reports, and the offending validators $\\psi_O$.', '§10 Disputes (judgments.tex)', 'text/judgments.tex'],
   ['state.theta', 'state', String.raw`\lastaccout`, String.raw`\mathit{lastAccumulationOutputs}`, 'The accumulation outputs of the most recent block: pairs of service and hash.', '§12 Accumulation (accumulation.tex)', 'text/accumulation.tex'],
   ['fn.merklizeState', 'function', String.raw`\fnmerklizestate`, String.raw`\mathit{merklizeState}`, 'State Merklization: the 32-octet commitment to a state.', 'Appendix D (merklization.tex)', 'text/merklization.tex'],
   ['fn.merklizeWB', 'function', String.raw`\fnmerklizewb`, String.raw`\mathit{merklizeWellBalanced}`, 'The well-balanced binary Merkle root of a sequence of blobs, under a given hash function.', 'Appendix E.1.1 (merklization.tex)', 'text/merklization.tex'],
-  ['set.ticket', 'set', String.raw`\safroleticket`, String.raw`\safroleticket`, 'Seal-key tickets.', '§6 Safrole (safrole.tex)', 'text/safrole.tex'],
-  ['set.valCount', 'set', String.raw`\valcount`, String.raw`\valcount`, 'Validator key-set sizes.', '§6 Safrole (safrole.tex)', 'text/safrole.tex'],
-  ['xt.tickets', 'local', String.raw`\xttickets`, String.raw`\mathit{ticketsExtrinsic}`, 'The tickets extrinsic.', '§6.7 Tickets extrinsic (safrole.tex)', 'text/safrole.tex'],
   ['xt.preimages', 'local', String.raw`\xtpreimages`, String.raw`\mathit{preimagesExtrinsic}`, 'The preimages extrinsic: pairs of service and data.', '§12.7 Preimage integration (accumulation.tex)', 'text/accumulation.tex'],
   ['xt.guarantees', 'local', String.raw`\xtguarantees`, String.raw`\mathit{guaranteesExtrinsic}`, 'The guarantees extrinsic: guaranteed work-reports with timeslot and credentials.', '§11.4 Guarantees extrinsic (reporting_assurance.tex)', 'text/reporting_assurance.tex'],
   ['xt.assurances', 'local', String.raw`\xtassurances`, String.raw`\mathit{assurancesExtrinsic}`, 'The assurances extrinsic.', '§11.2 Assurances extrinsic (reporting_assurance.tex)', 'text/reporting_assurance.tex'],
@@ -64,9 +60,6 @@ const recordStubs: RecordStub[] = [
   ['avspec', 's', String.raw`\mathbf{AvailabilitySpec}`, 'An availability specification of a work-package.', '§14 Work packages (work_packages_and_reports.tex)', 'text/work_packages_and_reports.tex', [
     [String.raw`\as¬packagehash`, 'hash', 'The work-package hash.'],
     [String.raw`\as¬segroot`, 'exportsRoot', 'The root of the exported segments.'],
-  ]],
-  ['validatorKey', 'k', String.raw`\mathbf{ValidatorKey}`, 'A validator key set.', '§6 Safrole (safrole.tex)', 'text/safrole.tex', [
-    [String.raw`\vk¬bs`, 'bandersnatch', 'The Bandersnatch key.'],
   ]],
 ]
 

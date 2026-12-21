@@ -35,6 +35,16 @@ A few conventions the paper uses without stating them (how $\rem$ treats negativ
 The serialization of the header is given in the appendix but placed here, since the header's hash, and so the whole chain, depends on it. Note that it orders the fields differently from the header's definition.`,
   },
   {
+    slug: 'safrole',
+    title: 'Block production: Safrole',
+    groups: ['Time and epochs', 'Safrole state', 'Validator keys', 'Sealing and entropy', 'Tickets'],
+    intro: String.raw`Safrole decides who may author the block in each six-second slot. Time is divided into epochs of $\R{const.E}$ slots. For each epoch there is a slot-sealer sequence $\R{state.gamma.sealer.next}$ with one entry per slot; the block of a slot must be sealed with the key behind that entry.
+
+Normally the entries are tickets. During an epoch, validators of the next epoch submit tickets with anonymous ring proofs; the $\R{const.E}$ tickets with the lowest identifiers are kept. If enough arrive before slot $\R{const.Y}$, they become the next epoch's sealers, ordered outside-in, and nobody can tell which validator holds which slot until it seals its block. Otherwise Safrole falls back to keys chosen from on-chain entropy.
+
+Each block also feeds a VRF output into the entropy accumulator $\R{state.eta}$, and at each epoch change the validator sets rotate: staged keys become pending, pending ones active, active ones previous.`,
+  },
+  {
     slug: 'recent-history',
     title: 'Recent history',
     groups: ['Recent history', 'Merkle mountain ranges'],

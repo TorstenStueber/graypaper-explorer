@@ -350,3 +350,8 @@ concrete mistake, listed with it.
 - **Checks need their own inputs checked.** The conventions page cited
   triage ids that did not exist; only the new id check on that page found
   it.
+- **The dependency check must read through helper definitions.** Safrole's
+  posterior values depend on the header only through e′ and m′, which are
+  not values of the paper's graph. At first the check saw no dependency at
+  all. It now follows references into any definition that is not itself a
+  graph value, and the remaining τ′-for-H difference is acknowledged.
