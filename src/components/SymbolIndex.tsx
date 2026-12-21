@@ -1,0 +1,95 @@
+import { useMemo, useState } from 'react'
+import { NavLink } from 'react-router-dom'
+import { defs, groups } from '../data'
+import { corrections } from '../model/graph'
+import type { Kind } from '../model/types'
+import { Primary, Secondary } from './Tex'
+import { kindColor, kindLabel, plain } from './meta'
+
+const kinds = (Object.keys(kindLabel) as Kind[]).filter((k) => defs.some((d) => d.kind === k))
+
+export function SymbolIndex() {
+  const [q, setQ] = useState('')
+  const [kind, setKind] = useState<Kind | null>(null)
+
+  const filtered = useMemo(() => {
+    const needle = q.trim().toLowerCase()
+    return defs.filter((d) => {
+      if (kind && d.kind !== kind) return false
+      if (!needle) return true
+      const hay = [d.id, plain(d.sym), plain(d.name), d.glyph ?? '', d.summary].join(' ').toLowerCase()
+      return hay.includes(needle)
+    })
+  }, [q, kind])
+
+  return (
+    <div className="flex h-full flex-col">
+      <div className="space-y-2 border-b border-slate-200 p-3">
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search symbol, name, meaning…"
+          className="w-full rounded border border-slate-300 px-2 py-1 text-sm outline-none focus:border-blue-500"
+        />
+        <div className="flex flex-wrap gap-1">
+          {kinds.map((k) => (
+            <button
+              key={k}
+              onClick={() => setKind(kind === k ? null : k)}
+              className={`rounded px-1.5 py-0.5 text-[10px] uppercase tracking-wide ${
+                kind === k ? kindColor[k] + ' ring-1 ring-current' : 'bg-white text-slate-500 hover:bg-slate-100'
+              }`}
+            >
+              {kindLabel[k]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <nav className="flex-1 overflow-y-auto p-2 text-sm">
+        {groups.map((g) => {
+          const items = filtered.filter((d) => d.group === g)
+          if (!items.length) return null
+          return (
+            <div key={g} className="mb-3">
+              <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{g}</div>
+              {items.map((d) => (
+                <NavLink
+                  key={d.id}
+                  to={`/def/${d.id}`}
+                  className={({ isActive }) =>
+                    `flex items-baseline gap-2 rounded px-2 py-1 ${isActive ? 'bg-blue-50 text-blue-900' : 'hover:bg-slate-100'} ${
+                      d.scope ? 'pl-5' : ''
+                    }`
+                  }
+                >
+                  <span className="pointer-events-none min-w-12 shrink-0">
+                    <Primary d={d} />
+                  </span>
+                  <span className="truncate text-slate-600">
+                    <Secondary d={d} />
+                  </span>
+                  {d.pending && (
+                    <span className="ml-auto shrink-0 text-[10px] text-amber-600" title={`Not yet encoded: ${d.pending}`}>
+                      todo
+                    </span>
+                  )}
+                  {corrections(d).length > 0 && (
+                    <span className="ml-auto shrink-0 text-[10px] text-red-600" title="Deliberately differs from the paper; see Remarks.">
+                      fix
+                    </span>
+                  )}
+                  {d.external && (
+                    <span className="ml-auto shrink-0 text-[10px] text-slate-400" title={`External: ${d.external}`}>
+                      ext
+                    </span>
+                  )}
+                </NavLink>
+              ))}
+            </div>
+          )
+        })}
+        {!filtered.length && <div className="p-2 text-slate-400">No matches.</div>}
+      </nav>
+    </div>
+  )
+}

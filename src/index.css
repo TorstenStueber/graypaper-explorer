@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+.formula [data-ref] {
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background-color 80ms;
+}
+.formula [data-ref]:hover {
+  background-color: rgb(253 230 138);
+}
+.formula.highlight-links [data-ref] {
+  color: rgb(29 78 216);
+}
+.katex-display {
+  margin: 0.25rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+  /* Room for the horizontal scrollbar of a wide formula, which would
+     otherwise cover (and block the links in) its last row. */
+  padding-bottom: 1rem;
+  scrollbar-gutter: stable;
+}
+
+/* KaTeX's layout boxes for stacked material (cases, arrays, fractions,
+   sub/superscripts) can overlap neighbouring rows and swallow the pointer, so
+   links underneath could be neither hovered nor clicked. Let layout boxes
+   ignore the pointer; links (and their contents) still receive it. */
+.formula .katex .vlist,
+.formula .katex .vlist-t,
+.formula .katex .vlist-r,
+.formula .katex .strut,
+.formula .katex .arraycolsep {
+  pointer-events: none;
+}
+.formula .katex [data-ref],
+.formula .katex [data-ref] * {
+  pointer-events: auto !important; /* beats the more specific .vlist rule above */
+}
+
+/* Stretchy accents (←, ⏜, wide hats) are SVGs drawn over their argument;
+   let clicks through to the links underneath. */
+.katex svg {
+  pointer-events: none;
+}

@@ -311,3 +311,21 @@ concrete mistake, listed with it.
   "divergent" vs "resolved"). Merge with one definition per label: divergent
   means the implementation contradicts what the paper says, not that it
   fills a gap the paper leaves.
+
+## From the first slice (GP)
+
+- **A formula that renders in Node can still vanish in the browser.** KaTeX
+  emitted `<mspace/>` (from `\mkern`) inside an `<mo>`. Browsers parse a
+  token element's contents as HTML, where `<mspace/>` never closes, so it
+  swallowed the visible formula and pushed it 6,000 px off-screen, with no
+  error anywhere. The ⧺ shim did this, so every paper formula with ⧺ was
+  affected. Now `src/model/mathmlSafe.ts` checks every rendered formula (in
+  `npm run check` and `npm run check:paper`). Rule: "renders" means
+  "renders in a browser", so a check needs to model the browser's parser too.
+- **Generated strings in Python need raw literals.** Writing TypeScript from
+  a Python heredoc turned `\a` and `\v` into control characters, which
+  KaTeX later reported as "Unexpected character". Use raw strings, or
+  write the file directly.
+- **A check catches a modelling slip on day one.** The C2 check flagged
+  that our own body hashed a work-report without encoding it; the paper's
+  𝓗(𝐫) had been copied without applying the 𝓗∘ℰ convention.

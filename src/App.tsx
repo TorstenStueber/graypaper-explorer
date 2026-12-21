@@ -1,0 +1,181 @@
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
+import { HashRouter, Link, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
+import type { Mode } from './model/expand'
+import { get } from './model/graph'
+import { DefPage } from './components/DefPage'
+import { Home } from './components/Home'
+import { GraphPage } from './components/DepGraph'
+import { Corrections } from './components/Corrections'
+import { OpenIssues } from './components/OpenIssues'
+import { Notation } from './components/Notation'
+import { ReaderChapter, ReaderContents } from './components/Reader'
+import { KindBadge } from './components/KindBadge'
+import { SymbolIndex } from './components/SymbolIndex'
+import { NotationContext, Prose, Tex, Primary, Secondary, signature } from './components/Tex'
+
+type Hover = { id: string; x: number; y: number }
+
+function Tooltip({ hover }: { hover: Hover | null }) {
+  if (!hover) return null
+  const d = get(hover.id)
+  if (!d) return null
+  const scope = d.scope ? get(d.scope) : undefined
+  return (
+    <div
+      className="pointer-events-none fixed z-50 max-w-sm rounded-lg border border-slate-200 bg-white p-3 text-sm shadow-lg"
+      style={{ left: Math.min(hover.x, window.innerWidth - 400), top: hover.y + 8 }}
+    >
+      <div className="flex items-baseline gap-2">
+        <Primary d={d} className="text-base" />
+        <Secondary d={d} className="text-slate-600" />
+        <KindBadge kind={d.kind} />
+      </div>
+      {d.type && (
+        <div className="mt-1 text-slate-700">
+          <Tex tex={`: ${signature(d)}`} />
+        </div>
+      )}
+      {scope && <div className="mt-1 text-xs text-slate-500">local to {scope.id}</div>}
+      <div className="mt-1 text-slate-600">
+        <Prose text={d.summary} />
+      </div>
+    </div>
+  )
+}
+
+function Shell() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const navType = useNavigationType()
+  const [mode, setModeState] = useState<Mode>(() => (localStorage.getItem('notation') as Mode) || 'paper')
+  const [hover, setHover] = useState<Hover | null>(null)
+
+  const setMode = (m: Mode) => {
+    setModeState(m)
+    localStorage.setItem('notation', m)
+  }
+
+  useEffect(() => setHover(null), [location.pathname])
+
+  // Remember the scroll position of every history entry, so Back and
+  // Forward return to it. The position is written for the *old* entry in a
+  // layout effect, i.e. synchronously during the commit of the new page.
+  // Writing it from scroll events instead is wrong: when the new page is
+  // shorter, the browser clamps the scroll position and the resulting
+  // scroll event can arrive before the key changes, overwriting the old
+  // entry's position with the clamped one.
+  const scrollPos = () => window.scrollY || document.querySelector('main')?.scrollTop || 0
+  const lastPos = useRef(0)
+  const lastKey = useRef(location.key)
+  useEffect(() => {
+    const track = () => {
+      if (lastKey.current === location.key) lastPos.current = scrollPos()
+    }
+    window.addEventListener('scroll', track, { capture: true, passive: true })
+    return () => window.removeEventListener('scroll', track, { capture: true })
+  }, [location.key])
+  useLayoutEffect(() => {
+    if (lastKey.current !== location.key) {
+      sessionStorage.setItem(`scroll:${lastKey.current}`, String(lastPos.current))
+      lastKey.current = location.key
+    }
+  }, [location.key])
+
+  useEffect(() => {
+    const scrollTo = (y: number) => {
+      window.scrollTo(0, y)
+      document.querySelector('main')?.scrollTo(0, y)
+    }
+    const saved = sessionStorage.getItem(`scroll:${location.key}`)
+    if (navType === 'POP' && saved !== null) {
+      const y = Number(saved)
+      scrollTo(y)
+      // Formulas may still be laying out; retry once the frame settles.
+      requestAnimationFrame(() => scrollTo(y))
+    } else if (!location.pathname.startsWith('/read')) scrollTo(0)
+  }, [location.key]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const refAt = (e: MouseEvent) => (e.target as HTMLElement).closest<HTMLElement>('.formula [data-ref]')
+
+  const onClick = (e: MouseEvent) => {
+    const el = refAt(e)
+    // A formula inside a link (e.g. a "used by" entry) belongs to that
+    // link: navigating here as well would push a second history entry.
+    if (!el || el.closest('a')) return
+    e.preventDefault()
+    navigate(`/def/${el.dataset.ref}`)
+  }
+  const onOver = (e: MouseEvent) => {
+    const el = refAt(e)
+    if (!el) return setHover(null)
+    const r = el.getBoundingClientRect()
+    if (hover?.id !== el.dataset.ref) setHover({ id: el.dataset.ref!, x: r.left, y: r.bottom })
+  }
+
+  return (
+    <NotationContext.Provider value={{ mode, setMode }}>
+      <div className="flex h-screen flex-col bg-slate-50 text-slate-900" onClick={onClick} onMouseOver={onOver}>
+        <header className="flex items-center gap-4 border-b border-slate-200 bg-white px-4 py-2">
+          <Link to="/" className="font-semibold">
+            Gray Paper Explorer
+          </Link>
+ <Link to="/read" className="text-sm font-semibold text-slate-800 hover:text-slate-900">
+              Read in order
+            </Link>
+          <Link to="/corrections" className="text-sm text-slate-600 hover:text-slate-900">
+            Corrections
+          </Link>
+          <Link to="/open-issues" className="text-sm text-slate-600 hover:text-slate-900">
+            Open issues
+          </Link>
+          <Link to="/notation" className="text-sm text-slate-600 hover:text-slate-900">
+            Conventions
+          </Link>
+          <Link to="/graph" className="text-sm text-slate-600 hover:text-slate-900">
+            Dependency graph
+          </Link>
+          <div className="ml-auto flex items-center gap-2 text-sm">
+            <span className="text-slate-500">Notation</span>
+            <div className="flex overflow-hidden rounded border border-slate-300">
+              {(['paper', 'names'] as Mode[]).map((m) => (
+                <button
+                  key={m}
+                  onClick={() => setMode(m)}
+                  className={`px-2 py-0.5 ${mode === m ? 'bg-slate-800 text-white' : 'bg-white hover:bg-slate-100'}`}
+                >
+                  {m === 'paper' ? 'Paper symbols' : 'Readable names'}
+                </button>
+              ))}
+            </div>
+          </div>
+        </header>
+        <div className="flex min-h-0 flex-1">
+          <aside className="w-80 shrink-0 border-r border-slate-200 bg-white">
+            <SymbolIndex />
+          </aside>
+          <main className="min-w-0 flex-1 overflow-y-auto">
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/def/:id" element={<DefPage />} />
+              <Route path="/graph" element={<GraphPage />} />
+              <Route path="/corrections" element={<Corrections />} />
+              <Route path="/open-issues" element={<OpenIssues />} />
+              <Route path="/notation" element={<Notation />} />
+              <Route path="/read" element={<ReaderContents />} />
+              <Route path="/read/:slug" element={<ReaderChapter />} />
+            </Routes>
+          </main>
+        </div>
+        <Tooltip hover={hover} />
+      </div>
+    </NotationContext.Provider>
+  )
+}
+
+export default function App() {
+  return (
+    <HashRouter>
+      <Shell />
+    </HashRouter>
+  )
+}

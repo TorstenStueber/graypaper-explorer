@@ -1,0 +1,136 @@
+import katex from 'katex'
+import { readdirSync, readFileSync } from 'node:fs'
+import { defs } from '../src/data'
+import { check, get } from '../src/model/graph'
+import { expand, paperTex, type Mode } from '../src/model/expand'
+import { chapters } from '../src/data/chapters'
+import { unsafeMathml } from '../src/model/mathmlSafe'
+import { checkReading } from '../src/model/reading'
+
+const problems = [...check(), ...checkReading()]
+
+// A bare underscore before a word typesets the word's first letter as a
+// subscript (WORD_BYTES → WORD with subscript B). Names must escape it (\_).
+for (const d of defs)
+  for (const [field, s] of [['name', d.name], ['sym', d.sym], ['ref', d.ref ?? '']] as const)
+    if (/(?<!\\)_[A-Za-z]{2}/.test(s)) problems.push(`${d.id}: unescaped underscore in ${field}: ${s}`)
+
+// A name derived from a macro says which macro.
+for (const d of defs)
+  if ((d.nameSource === 'macro' || d.nameSource === 'macro+edited') && !d.macro)
+    problems.push(`${d.id}: nameSource ${d.nameSource} but no macro`)
+
+// Fields are named after the paper's `¬` macros. All fields of one record
+// share the macro prefix before `¬` (`rh¬headerhash` → record of `rh`), so a
+// field filed under the wrong record shows up.
+for (const d of defs) {
+  if (d.kind !== 'record' || !d.fields) continue
+  const prefixes = new Set(d.fields.map((f) => get(f)?.macro?.split('¬')[0]).filter((x) => x !== undefined))
+  if (prefixes.size > 1) problems.push(`${d.id}: fields come from different macro families: ${[...prefixes].join(', ')}`)
+}
+
+/** Read the parenthesised argument starting at s[i] === '('. */
+function parenArg(s: string, i: number): string {
+  let depth = 0
+  for (let j = i; j < s.length; j++) {
+    if (s[j] === '\\') { j++; continue }
+    if (s[j] === '(' || s[j] === '{') depth++
+    else if ((s[j] === ')' || s[j] === '}') && --depth === 0) return s.slice(i + 1, j)
+  }
+  return s.slice(i + 1)
+}
+
+const hasNote = (d: (typeof defs)[number], prefix: string) =>
+  [...(d.notes ?? []), ...(d.remarks ?? [])].some((n) => n.startsWith(prefix))
+
+// C1 (questions/sweeps/C1-tuples.md): where a body lists three or more
+// fields of one record, they appear in the record's order, or the
+// definition says "Paper reorders:".
+for (const d of defs) {
+  const byRecord = new Map<string, number[]>()
+  for (const m of (d.body ?? '').matchAll(/\\F\{([^}]+)\}/g)) {
+    const f = get(m[1])
+    if (!f?.of) continue
+    const idx = get(f.of)!.fields!.indexOf(f.id)
+    const seen = byRecord.get(f.of) ?? []
+    if (!seen.includes(idx)) seen.push(idx)
+    byRecord.set(f.of, seen)
+  }
+  for (const [rec, idx] of byRecord)
+    if (idx.length >= 3 && idx.some((x, i) => i > 0 && x < idx[i - 1]) && !hasNote(d, 'Paper reorders:'))
+      problems.push(`${d.id}: lists fields of ${rec} out of order (C1); say "Paper reorders:" if the paper does`)
+}
+
+// C2 (questions/sweeps/C2-hash-encode.md): hash functions take blobs. An
+// argument must be an encoding, a concatenation, or blob-typed; a structured
+// value goes through \R{fn.encode} explicitly (the 𝓗 = 𝓗∘ℰ convention is
+// stated once, not used silently). "Blob argument:" notes justify the rest.
+const blobTyped = (arg: string) => {
+  const m = /^\s*\\R\{([^}]+)\}\s*$/.exec(arg) ?? /^\s*\\F\{([^}]+)\}\{[^}]*\}\s*$/.exec(arg)
+  const t = m && get(m[1])?.type
+  return !!t && /^\\R\{set\.B\}(_\{?\d+\}?)?$/.test(t.trim())
+}
+for (const d of defs) {
+  const body = d.body ?? ''
+  for (const m of body.matchAll(/\\R\{fn\.(blake2b|keccak)\}\(/g)) {
+    const arg = parenArg(body, m.index! + m[0].length - 1)
+    const ok = /^\s*\\R\{fn\.(encode|mmrEncode)/.test(arg) || /\\concat/.test(arg) || blobTyped(arg) || hasNote(d, 'Blob argument:')
+    if (!ok) problems.push(`${d.id}: ${m[1]} applied to ${arg.slice(0, 60)}, which is not a blob (C2); encode it first`)
+  }
+  // A fixed-width encoding needs an argument whose type bounds it.
+  for (const m of body.matchAll(/\\R\{fn\.encodeFixed\}_(\d+)\(/g)) {
+    const arg = parenArg(body, m.index! + m[0].length - 1)
+    const f = /^\s*\\F\{([^}]+)\}/.exec(arg)?.[1] ?? /^\s*\\R\{([^}]+)\}\s*$/.exec(arg)?.[1]
+    const t = (f && get(f)?.type) || ''
+    const bounded = /\\R\{set\.T\}|\\R\{set\.N\}_|\\R\{set\.serviceId\}/.test(t)
+    if (!bounded && !hasNote(d, 'Bound:'))
+      problems.push(`${d.id}: ℰ_${m[1]} of ${arg.slice(0, 40)} has no bounded type (C2); add a "Bound:" note`)
+  }
+}
+
+// Every "Corrected:" or "Open issue:" remark cites a triage entry that
+// exists, so the Corrections and Open issues pages stay in step with triage/.
+const triage = readdirSync('triage').filter((f) => f.endsWith('.md')).map((f) => readFileSync(`triage/${f}`, 'utf8')).join('\n')
+for (const d of defs)
+  for (const r of d.remarks ?? []) {
+    const m = /^(Corrected|Open issue): \[([A-Z][A-Z0-9-]*\d)\]/.exec(r)
+    if (/^(Corrected|Open issue):/.test(r) && !m) problems.push(`${d.id}: "${r.slice(0, 30)}…" must cite a triage id, as "[Q-XXX-n]"`)
+    else if (m && !triage.includes(`| ${m[2]} |`)) problems.push(`${d.id}: triage id ${m[2]} not found in triage/`)
+  }
+
+// Every LaTeX string must render in both notation modes.
+const opts = { throwOnError: true, strict: false, trust: true } as const
+for (const d of defs) {
+  const tex = [d.sym, d.ref, d.name, d.type, d.body, d.paper && paperTex(d.paper, d.source.file)].filter(Boolean) as string[]
+  const prose = [d.summary, d.paperNote ?? "", d.elementNote ?? "", ...(d.notes ?? []), ...(d.remarks ?? [])]
+  for (const s of prose) for (const m of s.matchAll(/\$([^$]+)\$/g)) tex.push(m[1])
+  for (const mode of ['paper', 'names'] as Mode[])
+    for (const t of tex) {
+      try {
+        const bad = unsafeMathml(katex.renderToString(expand(t, mode, get), opts))
+        if (bad) throw new Error(`MathML would break in the browser: ${bad}`)
+      } catch (e) {
+        problems.push(`${d.id} [${mode}]: ${(e as Error).message.split('\n')[0]}`)
+      }
+    }
+}
+
+// Chapter intros: every link resolves, every formula renders.
+for (const c of chapters) {
+  for (const m of c.intro.matchAll(/\\[RF]\{([^}]+)\}/g)) if (!get(m[1])) problems.push(`chapter ${c.slug}: unknown reference ${m[1]}`)
+  for (const m of c.intro.matchAll(/\$([^$]+)\$/g))
+    for (const mode of ['paper', 'names'] as Mode[]) {
+      try {
+        const bad = unsafeMathml(katex.renderToString(expand(m[1], mode, get), opts))
+        if (bad) throw new Error(`MathML would break in the browser: ${bad}`)
+      } catch (e) {
+        problems.push(`chapter ${c.slug} [${mode}]: ${(e as Error).message.split('\n')[0]}`)
+      }
+    }
+}
+
+if (problems.length) {
+  console.error(problems.join('\n'))
+  process.exit(1)
+}
+console.log(`ok: ${defs.length} definitions, all references resolve and render`)

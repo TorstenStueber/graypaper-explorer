@@ -1,0 +1,103 @@
+/**
+ * The definition graph schema.
+ *
+ * All LaTeX strings may contain two link macros, resolved by `expand`:
+ *   \R{id}          a reference to definition `id`
+ *   \F{id}{expr}    field `id` projected out of the expression `expr`
+ *                   (paper notation: expr_sub, readable notation: expr.name)
+ * Prose strings may contain inline math between $...$ with the same macros.
+ */
+
+export type Kind =
+  | 'set'
+  | 'record'
+  | 'field'
+  | 'function'
+  | 'predicate'
+  | 'constant'
+  | 'local'
+  | 'parameter'
+  | 'instruction'
+  | 'state'
+  | 'intermediate'
+
+export interface SourceRef {
+  /** Section number and title in the Gray Paper, e.g. "5 The Header". */
+  section: string
+  /** Source file in the paper repository, e.g. "text/header.tex"; selects its local macros. */
+  file?: string
+  /** Equation number(s) in the rendered paper, when applicable. */
+  eq?: string
+}
+
+export interface Def {
+  id: string
+  kind: Kind
+  /** How the paper typesets the symbol on its own (the page heading). */
+  sym: string
+  /** How a reference to it is typeset in formulas; defaults to `sym`. */
+  ref?: string
+  /** Readable name, used in "names" notation mode. LaTeX. */
+  name: string
+  /**
+   * Where the readable name comes from (NAMING.md):
+   *   macro:        the paper's macro name, camel-cased (`macro` gives it);
+   *   macro+edited: derived from the macro, words expanded or reordered;
+   *   ours:         no macro; invented here ("Name ours").
+   */
+  nameSource?: 'macro' | 'macro+edited' | 'ours'
+  /** The paper's macro for this symbol, without backslash (e.g. "rh¬headerhash"). */
+  macro?: string
+  /** Names for the same thing elsewhere, e.g. in the test vectors' ASN.1 ("ASN.1: BlockInfo"). */
+  aliases?: string[]
+  /** The bare letter(s), to find overloads (e.g. "F" or "P"). */
+  glyph?: string
+  /** For fields: the record id and the subscript the paper uses. */
+  of?: string
+  sub?: string
+  /** Type or signature, LaTeX. */
+  type?: string
+  /** True if the paper never states the type and we inferred it. */
+  typeInferred?: boolean
+  /** The defining term, LaTeX (display math). Omitted for primitives. */
+  body?: string
+  /**
+   * The defining equation verbatim as the paper typesets it (plain LaTeX, no
+   * link macros), shown side by side with `body` so the restructuring can be
+   * checked. When `body` is a piece of a larger paper equation, `paper` is
+   * that whole equation and `paperNote` says which part corresponds.
+   */
+  paper?: string
+  paperNote?: string
+  /**
+   * Why there is no `body`. Every definition without a body (other than
+   * records and fields) must give exactly one of these; enforced by check().
+   *   external: defined outside the Gray Paper; says where (prose).
+   *   pending:  defined in the paper, in this section, but not yet encoded here.
+   */
+  external?: string
+  pending?: string
+  /**
+   * For procedures (the paper's chains of intermediate states): the ordered
+   * steps, each a local definition scoped to this one.
+   */
+  steps?: string[]
+  /**
+   * For records: what the variables in the paper's element notation `sym`
+   * stand for (e.g. σ and a in σ[a]). Prose. A record itself is a type and is
+   * always labelled by `name`; `sym` is how the paper writes a typical element.
+   */
+  elementNote?: string
+  /** For records: field ids in serialisation order. */
+  fields?: string[]
+  /** Scope: id of the definition this one is local to. */
+  scope?: string
+  /** One-sentence meaning. Prose. */
+  summary: string
+  /** Further normative or explanatory facts, often scattered in the paper. */
+  notes?: string[]
+  /** Issues with the paper's own presentation worth flagging. */
+  remarks?: string[]
+  group: string
+  source: SourceRef
+}
