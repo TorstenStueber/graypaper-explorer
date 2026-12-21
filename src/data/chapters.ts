@@ -135,6 +135,12 @@ Each validator also audits a random selection of the reports that become availab
     intro: String.raw`Deterministic randomness: the Fisher-Yates shuffle $\R{fn.shuffle}$, driven by a sequence of numbers or by a hash. It assigns validators to cores and orders fallback block authors.`,
   },
   {
+    slug: 'appendix-serialization',
+    title: 'Appendix: serialization',
+    groups: ['Codec', 'Block and record encodings'],
+    intro: String.raw`The codec $\R{fn.encode}$ turns values into octets, for hashing, signing, the state trie and the PVM. It is chosen by type: naturals in one to nine octets or in a fixed width, sequences with or without a length prefix, optionals with a presence octet, bits packed eight to an octet. Blocks and the records they carry each have an explicit layout.`,
+  },
+  {
     slug: 'not-yet-encoded',
     title: 'Not yet encoded',
     groups: ['Not yet encoded'],

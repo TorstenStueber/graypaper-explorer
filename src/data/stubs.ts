@@ -8,7 +8,6 @@ import type { Def } from '../model/types'
 type Stub = [id: string, kind: Def['kind'], sym: string, name: string, summary: string, where: string, file: string]
 
 const stubs: Stub[] = [
-  ['fn.encode', 'function', String.raw`\fnencode`, String.raw`\mathit{encode}`, 'The serialization codec: turns any value of the paper into an octet sequence. A subscript fixes the octet length.', 'Appendix C (serialization.tex)', 'text/serialization.tex'],
   ['const.C', 'constant', String.raw`\Ccorecount`, String.raw`\mathrm{CORE\_COUNT}`, 'The number of cores: 341.', 'Index of Notation (definitions.tex:261)', 'text/definitions.tex'],
   ['set.coreIndex', 'set', String.raw`\coreindex`, String.raw`\coreindex`, 'Core indices $\\N_{\\mathsf{C}}$.', 'Index of Notation', 'text/definitions.tex'],
   ['fn.PsiI', 'function', String.raw`\Psi_I`, String.raw`\mathit{isAuthorized}`, 'The Is-Authorized invocation: runs a package\'s authorizer code; gives its trace or an error, and the gas used.', 'Appendix B.1 (pvm_invocations.tex)', 'text/pvm_invocations.tex'],
@@ -22,13 +21,6 @@ const stubs: Stub[] = [
   ['fn.ecOriginal', 'function', String.raw`\fnecoriginalshards`, String.raw`\mathit{originalChunks}`, 'The number of original (data) chunks of the erasure code for a validator count.', 'Appendix H (erasure_coding.tex)', 'text/erasure_coding.tex'],
   ['fn.merklizeState', 'function', String.raw`\fnmerklizestate`, String.raw`\mathit{merklizeState}`, 'State Merklization: the 32-octet commitment to a state.', 'Appendix D (merklization.tex)', 'text/merklization.tex'],
   ['fn.merklizeWB', 'function', String.raw`\fnmerklizewb`, String.raw`\mathit{merklizeWellBalanced}`, 'The well-balanced binary Merkle root of a sequence of blobs, under a given hash function.', 'Appendix E.1.1 (merklization.tex)', 'text/merklization.tex'],
-  ['fn.encodeTickets', 'function', String.raw`\fnencode[T]`, String.raw`\mathit{encodeTickets}`, 'Serialization of the tickets extrinsic.', 'Appendix C (serialization.tex)', 'text/serialization.tex'],
-  ['fn.encodeAssurances', 'function', String.raw`\fnencode[A]`, String.raw`\mathit{encodeAssurances}`, 'Serialization of the assurances extrinsic.', 'Appendix C (serialization.tex)', 'text/serialization.tex'],
-  ['fn.encodeDisputes', 'function', String.raw`\fnencode[D]`, String.raw`\mathit{encodeDisputes}`, 'Serialization of the disputes extrinsic.', 'Appendix C (serialization.tex)', 'text/serialization.tex'],
-  ['fn.encodeCredentials', 'function', String.raw`\fnencode[C]`, String.raw`\mathit{encodeCredentials}`, 'Serialization of guarantee credentials.', 'Appendix C (serialization.tex)', 'text/serialization.tex'],
-  ['fn.encodeFixed', 'function', String.raw`\fnencode[n]`, String.raw`\mathit{encodeFixed}`, 'Fixed-width little-endian encoding of a natural below $2^{8n}$ into $n$ octets.', 'Appendix C (serialization.tex)', 'text/serialization.tex'],
-  ['fn.encodeOptional', 'function', String.raw`\maybe{x}`, String.raw`\mathit{encodeOptional}`, 'Serialization of an optional value: a discriminator octet, then the value if present.', 'Appendix C (serialization.tex)', 'text/serialization.tex'],
-  ['fn.encodeLength', 'function', String.raw`\var{x}`, String.raw`\mathit{encodeWithLength}`, 'Serialization of a sequence prefixed with its length.', 'Appendix C (serialization.tex)', 'text/serialization.tex'],
 ]
 
 const stubDefs: Def[] = stubs.map(([id, kind, sym, name, summary, where, file]) => ({
