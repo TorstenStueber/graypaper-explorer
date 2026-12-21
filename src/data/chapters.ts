@@ -129,6 +129,12 @@ A report whose dependencies are not yet accumulated waits in the ready queue $\R
 Each validator also audits a random selection of the reports that become available, chosen by its own VRF so that others can check the choice. If auditors announce and do not show up, or someone judges a report invalid, more validators are drawn in, tranche by tranche. A block is audited, $\R{pred.audited}$, when all its reports are; only then does a validator vote to finalize it. Validators also sign each finalized block's accumulation commitment with BLS, for BEEFY.`,
   },
   {
+    slug: 'appendix-utilities',
+    title: 'Appendix: shuffling',
+    groups: ['Shuffling'],
+    intro: String.raw`Deterministic randomness: the Fisher-Yates shuffle $\R{fn.shuffle}$, driven by a sequence of numbers or by a hash. It assigns validators to cores and orders fallback block authors.`,
+  },
+  {
     slug: 'not-yet-encoded',
     title: 'Not yet encoded',
     groups: ['Not yet encoded'],

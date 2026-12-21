@@ -9,7 +9,6 @@ type Stub = [id: string, kind: Def['kind'], sym: string, name: string, summary: 
 
 const stubs: Stub[] = [
   ['fn.encode', 'function', String.raw`\fnencode`, String.raw`\mathit{encode}`, 'The serialization codec: turns any value of the paper into an octet sequence. A subscript fixes the octet length.', 'Appendix C (serialization.tex)', 'text/serialization.tex'],
-  ['fn.shuffle', 'function', String.raw`\fnfyshuffle`, String.raw`\mathit{shuffle}`, 'Fisher-Yates shuffle of a sequence, driven by entropy (a sequence of naturals or a hash).', 'Appendix F, Shuffling (utilities.tex)', 'text/utilities.tex'],
   ['const.C', 'constant', String.raw`\Ccorecount`, String.raw`\mathrm{CORE\_COUNT}`, 'The number of cores: 341.', 'Index of Notation (definitions.tex:261)', 'text/definitions.tex'],
   ['set.coreIndex', 'set', String.raw`\coreindex`, String.raw`\coreindex`, 'Core indices $\\N_{\\mathsf{C}}$.', 'Index of Notation', 'text/definitions.tex'],
   ['fn.PsiI', 'function', String.raw`\Psi_I`, String.raw`\mathit{isAuthorized}`, 'The Is-Authorized invocation: runs a package\'s authorizer code; gives its trace or an error, and the gas used.', 'Appendix B.1 (pvm_invocations.tex)', 'text/pvm_invocations.tex'],
