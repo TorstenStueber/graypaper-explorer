@@ -81,6 +81,16 @@ Besides storage, a service can request preimages: data identified by hash and le
 Storage costs a deposit: the threshold balance grows with the number of items and octets stored. A few services hold privileges, such as managing the others or setting the next validator keys; and each service has a supervisor that may act on its behalf.`,
   },
   {
+    slug: 'work',
+    title: 'Work: packages and reports',
+    groups: ['Work reports', 'Work packages and items', 'Work limits', 'Computing a work report', 'Availability specifier'],
+    intro: String.raw`Cores do the heavy computation. A work-package $\R{workPackage}$ bundles an authorization with up to $\R{const.I}$ work-items, each a payload for one service's refine code. Validators acting as guarantors run it on a core and attest to the result: a work-report $\R{workReport}$, with a digest per item.
+
+Work-packages pass data to each other through segments in a long-term data lake: a work-item imports segments, by segment root and index, and declares how many it exports. The report commits to everything an auditor needs, through an availability specification: an erasure root over chunks of the audit bundle and of the exported segments, one chunk per validator.
+
+The function $\R{fn.computeReport}$ defines the report of a package, deterministically, so that auditors can recompute it.`,
+  },
+  {
     slug: 'not-yet-encoded',
     title: 'Not yet encoded',
     groups: ['Not yet encoded'],

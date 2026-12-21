@@ -80,7 +80,7 @@ for (const d of defs) {
 // value goes through \R{fn.encode} explicitly (the 𝓗 = 𝓗∘ℰ convention is
 // stated once, not used silently). "Blob argument:" notes justify the rest.
 const blobTyped = (arg: string) => {
-  const m = /^\s*\\R\{([^}]+)\}\s*$/.exec(arg) ?? /^\s*\\F\{([^}]+)\}\{[^}]*\}\s*$/.exec(arg)
+  const m = /^\s*\\R\{([^}]+)\}\s*$/.exec(arg) ?? /^\s*\\F\{([^}]+)\}\{(?:[^{}]|\{[^{}]*\})*\}\s*$/.exec(arg)
   const t = m && get(m[1])?.type
   return !!t && /^\\R\{set\.B\}(_\{?\d+\}?)?$/.test(t.trim())
 }

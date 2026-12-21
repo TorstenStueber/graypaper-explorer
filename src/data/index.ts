@@ -10,8 +10,9 @@ import { notation, notationGroups } from './notation'
 import { overview, overviewGroups } from './overview'
 import { safrole, safroleCompletions, safroleGroups } from './safrole'
 import { pendingStubs } from './stubs'
+import { work, workGroups } from './work'
 
-const raw: Def[] = [...overview, ...notation, ...header, ...headerEncoding, ...safrole, ...history, ...authorization, ...merkle, ...accounts, ...bestChain, ...pendingStubs]
+const raw: Def[] = [...overview, ...notation, ...header, ...headerEncoding, ...safrole, ...history, ...authorization, ...merkle, ...accounts, ...work, ...bestChain, ...pendingStubs]
 
 /** Later sections complete definitions that earlier ones only declared. */
 const completions: Record<string, Partial<Def>> = { ...safroleCompletions }
@@ -19,4 +20,4 @@ const completions: Record<string, Partial<Def>> = { ...safroleCompletions }
 export const defs: Def[] = raw.map((d) => (completions[d.id] ? { ...d, ...completions[d.id] } : d))
 
 /** Group order for the index, following the paper. */
-export const groups = [...overviewGroups, ...notationGroups, 'Header', ...safroleGroups, 'Recent history', 'Authorization', 'Merkle mountain ranges', ...accountsGroups, 'Best chain', 'Not yet encoded']
+export const groups = [...overviewGroups, ...notationGroups, 'Header', ...safroleGroups, 'Recent history', 'Authorization', 'Merkle mountain ranges', ...accountsGroups, ...workGroups, 'Best chain', 'Not yet encoded']
