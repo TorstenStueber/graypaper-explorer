@@ -69,7 +69,7 @@ export const nodes: Record<string, TNode> = {
   "beta_B'": { sym: String.raw`\accoutbelt'`, kind: 'posterior', def: 'state.accOutLog.next' },
   "delta'": { sym: String.raw`\accountspostpreimage`, kind: 'posterior', def: 'state.delta.next' },
   "alpha'": { sym: String.raw`\authpool'`, kind: 'posterior', def: 'state.authPool.next' },
-  "pi'": { sym: String.raw`\activity'`, kind: 'posterior' },
+  "pi'": { sym: String.raw`\activity'`, kind: 'posterior', def: 'state.pi.next' },
 }
 
 export interface Edge {
@@ -161,5 +161,11 @@ export const acknowledged: { out: string; extra?: string[]; missing?: string[]; 
     out: 'S',
     missing: ['omega', 'xi', 'delta', 'chi', 'iota', 'phi', 'tau', "tau'"],
     why: String.raw`The paper's line gives the inputs of the whole tuple $\tup{\ready', \accumulated', \accountspostxfer, \privileges', \stagingset', \authqueue', \lastaccout', \accumulationstatistics}$; this component, defined on its own, uses only some of them, and the others through $\justbecameavailable^*$ and $\accumulationstatistics$.`,
+  },
+  {
+    out: "pi'",
+    extra: ['rho+', 'kappa', "tau'"],
+    missing: ['pi'],
+    why: String.raw`$\activity'$ reads the prior statistics through their components $\valstatsaccumulator$ and $\valstatsprevious$, which are not values of the graph. The core statistics count the newly available reports $\justbecameavailable$, which are computed from $\availassignmentspostjudgment$ and $\xtassurances$ against $|\activeset|$ (Q-REP-14); and the epoch rollover compares $\thetime$ with $\thetime' = \H_\¬timeslot$.`,
   },
 ]

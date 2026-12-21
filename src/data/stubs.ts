@@ -12,7 +12,6 @@ const stubs: Stub[] = [
   ['fn.shuffle', 'function', String.raw`\fnfyshuffle`, String.raw`\mathit{shuffle}`, 'Fisher-Yates shuffle of a sequence, driven by entropy (a sequence of naturals or a hash).', 'Appendix F, Shuffling (utilities.tex)', 'text/utilities.tex'],
   ['const.C', 'constant', String.raw`\Ccorecount`, String.raw`\mathrm{CORE\_COUNT}`, 'The number of cores: 341.', 'Index of Notation (definitions.tex:261)', 'text/definitions.tex'],
   ['set.coreIndex', 'set', String.raw`\coreindex`, String.raw`\coreindex`, 'Core indices $\\N_{\\mathsf{C}}$.', 'Index of Notation', 'text/definitions.tex'],
-  ['state.pi', 'state', String.raw`\activity`, String.raw`\mathit{statistics}`, 'Validator, core and service activity statistics.', '§13 Statistics (statistics.tex)', 'text/statistics.tex'],
   ['pred.audited', 'predicate', String.raw`\isaudited`, String.raw`\mathit{isAudited}`, 'Whether a block is audited: all work-reports it made available are judged audited.', '§17 Auditing (auditing.tex)', 'text/auditing.tex'],
   ['fn.PsiI', 'function', String.raw`\Psi_I`, String.raw`\mathit{isAuthorized}`, 'The Is-Authorized invocation: runs a package\'s authorizer code; gives its trace or an error, and the gas used.', 'Appendix B.1 (pvm_invocations.tex)', 'text/pvm_invocations.tex'],
   ['fn.PsiA', 'function', String.raw`\Psi_A`, String.raw`\mathit{accumulate}`, 'The Accumulate invocation: runs a service\'s Accumulate code on its operands and transfers.', 'Appendix B.4 (pvm_invocations.tex)', 'text/pvm_invocations.tex'],

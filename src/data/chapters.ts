@@ -107,6 +107,12 @@ Validators are assigned to cores three at a time, shuffled once per epoch and ro
 A report whose dependencies are not yet accumulated waits in the ready queue $\R{state.omega}$; the history $\R{state.xi}$ records what was accumulated over the last epoch. The reports that can go, $\R{derived.accumulatable}$, are accumulated in rounds by $\R{fn.accSeq}$ within a gas budget. Within a round, $\R{fn.accPar}$ runs each service once, on its own, and combines the results; services may send each other deferred transfers, which the receivers process in a later round.`,
   },
   {
+    slug: 'statistics',
+    title: 'Statistics',
+    groups: ['Validator statistics', 'Core and service statistics'],
+    intro: String.raw`The chain does not pay validators itself; it records what they did, for a staking system to act on. The statistics $\R{state.pi}$ count each validator's blocks, tickets, preimages, guarantees and assurances over the current and the previous epoch, and each core's and service's activity in the latest block.`,
+  },
+  {
     slug: 'not-yet-encoded',
     title: 'Not yet encoded',
     groups: ['Not yet encoded'],

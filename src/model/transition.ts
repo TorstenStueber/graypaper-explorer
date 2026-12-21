@@ -59,10 +59,14 @@ export function derivedFrom(key: string): Set<string> {
       const k = keyOf(m[1], m[2] === "'")
       if (k) {
         if (k !== key) out.add(k)
-      } else if (get(m[1])?.body && !get(m[1])?.scope && !seen.has(m[1])) {
+      } else {
         // A definition outside the graph (the epoch index e', the function Φ): read through it.
-        seen.add(m[1])
-        todo.push(...family(m[1]))
+        // A posterior x' outside the graph is read through its definition x.next.
+        const id = m[2] === "'" && get(`${m[1]}.next`) ? `${m[1]}.next` : m[1]
+        if (get(id)?.body && !get(id)?.scope && !seen.has(id)) {
+          seen.add(id)
+          todo.push(...family(id))
+        }
       }
     }
     if (/\\H(?![A-Za-z_])/.test(body)) out.add('H')

@@ -360,3 +360,12 @@ concrete mistake, listed with it.
   carry `typeSym`, used for paper-mode references. Values the paper
   defines from a record's fields (𝐚_𝐜, 𝐚_i, 𝐚_o, 𝐚_t) are `derived` fields:
   written like fields, shown separately, not part of the tuple.
+
+## Posteriors outside the graph are read through their `.next`
+
+The dependency check read `\R{x}'` only when `x` was a value of the
+paper's graph. A posterior that is only a component (π_V′, π_L′ inside π′)
+was skipped silently, so π′ appeared to use nothing. Now a primed reference
+with no graph node reads through the definition `x.next`. The general
+lesson: when a check reports "uses []", suspect the checker's reach before
+the definition.
