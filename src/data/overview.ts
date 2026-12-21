@@ -182,7 +182,8 @@ export const overview: Def[] = [
   {
     id: 'ram',
     kind: 'record',
-    sym: String.raw`\ram`,
+    sym: String.raw`\mu`,
+    typeSym: String.raw`\ram`,
     name: String.raw`\mathbf{RAM}`,
     nameSource: 'ours',
     macro: 'ram',
@@ -253,7 +254,7 @@ export const overview: Def[] = [
   {
     id: 'set.exitReason',
     kind: 'set',
-    sym: String.raw`\mathbb{X}`,
+    sym: String.raw`\mathbb{X}_\Psi`,
     name: String.raw`\mathit{ExitReason}`,
     nameSource: 'ours',
     body: String.raw`\R{set.exitReason} \equiv \set{\halt, \panic, \oog} \cup \set{\fault, \host} \times \R{set.reg}`,
@@ -264,7 +265,7 @@ export const overview: Def[] = [
       '$\\halt$: regular termination by a halt instruction. $\\panic$: irregular termination. $\\oog$: out of gas.',
       '$\\fault$ with an address: a page fault, at the page of that address. $\\host$ with a number: a host call, to be handled by the caller.',
     ],
-    remarks: ['Name ours: $\\mathbb{X}$ and the name are ours; the paper writes the set inline.'],
+    remarks: ['Name ours: $\\mathbb{X}_\\Psi$ and the name are ours; the paper writes the set inline.'],
     group: G.pvm,
     source: s('4.7 The Virtual Machine and Gas'),
   },

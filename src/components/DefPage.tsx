@@ -231,8 +231,16 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
       </p>
       {d.kind === 'record' && (
         <p className="mt-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
-          <span className="font-semibold">Notation.</span> This is a type (a set of tuples). The paper has no symbol for
-          it; it writes a typical element as <Tex tex={d.sym} />
+          <span className="font-semibold">Notation.</span> This is a type (a set of tuples).{' '}
+          {d.typeSym ? (
+            <>
+              The paper calls it <Tex tex={d.typeSym} /> and writes a typical element as <Tex tex={d.sym} />
+            </>
+          ) : (
+            <>
+              The paper has no symbol for it; it writes a typical element as <Tex tex={d.sym} />
+            </>
+          )}
           {d.elementNote ? <>, where <Prose text={d.elementNote} /></> : <>, a variable name with no meaning of its own</>}
           . A field <Tex tex={String.raw`\mathsf{x}`} /> is a projection{' '}
           <Tex tex={String.raw`${d.name} \to \ldots`} />: the paper writes it applied to that element,{' '}
@@ -285,53 +293,13 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
 
       {d.fields && (
         <Section title="Fields (in serialisation order)">
-          <table className="w-full text-sm">
-            <thead className="text-left text-xs text-slate-400">
-              <tr>
-                <th className="py-1 pr-3 font-normal">Paper</th>
-                <th className="py-1 pr-3 font-normal">Name</th>
-                <th className="py-1 pr-3 font-normal">Type</th>
-                <th className="py-1 font-normal">Meaning</th>
-              </tr>
-            </thead>
-            <tbody>
-              {d.fields.map((fid) => {
-                const f = get(fid)!
-                return (
-                  <Fragment key={fid}>
-                  <tr className="border-t border-slate-100 align-baseline">
-                    <td className="py-1 pr-3">
-                      <Link to={`/def/${fid}`} className="hover:underline">
-                        <span className="pointer-events-none">
-                          <Tex tex={f.sym} />
-                        </span>
-                      </Link>
-                    </td>
-                    <td className="py-1 pr-3">
-                      <Link to={`/def/${fid}`}>
-                        <span className="pointer-events-none">
-                          <Tex tex={f.name} />
-                        </span>
-                      </Link>
-                    </td>
-                    <td className="py-1 pr-3 whitespace-nowrap">{f.type && <Tex tex={f.type} className="highlight-links" />}</td>
-                    <td className="py-1 text-slate-600">
-                      <Prose text={f.summary} />
-                    </td>
-                  </tr>
-                  {(f.body || f.paper || f.notes || f.remarks) && (
-                    <tr>
-                      <td />
-                      <td colSpan={3} className="pb-2">
-                        <NestedDetail d={f} />
-                      </td>
-                    </tr>
-                  )}
-                  </Fragment>
-                )
-              })}
-            </tbody>
-          </table>
+          <FieldTable ids={d.fields} />
+        </Section>
+      )}
+
+      {d.derived && (
+        <Section title="Derived values (not stored in the tuple)">
+          <FieldTable ids={d.derived} />
         </Section>
       )}
 
@@ -430,6 +398,58 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
       )}
 
     </>
+  )
+}
+
+function FieldTable({ ids }: { ids: string[] }) {
+  return (
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs text-slate-400">
+              <tr>
+                <th className="py-1 pr-3 font-normal">Paper</th>
+                <th className="py-1 pr-3 font-normal">Name</th>
+                <th className="py-1 pr-3 font-normal">Type</th>
+                <th className="py-1 font-normal">Meaning</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ids.map((fid) => {
+                const f = get(fid)!
+                return (
+                  <Fragment key={fid}>
+                  <tr className="border-t border-slate-100 align-baseline">
+                    <td className="py-1 pr-3">
+                      <Link to={`/def/${fid}`} className="hover:underline">
+                        <span className="pointer-events-none">
+                          <Tex tex={f.sym} />
+                        </span>
+                      </Link>
+                    </td>
+                    <td className="py-1 pr-3">
+                      <Link to={`/def/${fid}`}>
+                        <span className="pointer-events-none">
+                          <Tex tex={f.name} />
+                        </span>
+                      </Link>
+                    </td>
+                    <td className="py-1 pr-3 whitespace-nowrap">{f.type && <Tex tex={f.type} className="highlight-links" />}</td>
+                    <td className="py-1 text-slate-600">
+                      <Prose text={f.summary} />
+                    </td>
+                  </tr>
+                  {(f.body || f.paper || f.notes || f.remarks) && (
+                    <tr>
+                      <td />
+                      <td colSpan={3} className="pb-2">
+                        <NestedDetail d={f} />
+                      </td>
+                    </tr>
+                  )}
+                  </Fragment>
+                )
+              })}
+            </tbody>
+          </table>
   )
 }
 

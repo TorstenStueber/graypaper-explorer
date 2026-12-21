@@ -71,6 +71,16 @@ The update happens in two steps around accumulation: first the parent's state ro
     intro: String.raw`A work-package may run on a core only if one of the core's authorizers allows it. Each core has a small pool $\R{state.authPool}$ of current authorizers, refilled every timeslot from a longer queue $\R{state.authQueue}$. An authorizer that was used in this block is removed from the pool.`,
   },
   {
+    slug: 'services',
+    title: 'Services',
+    groups: ['Service accounts', 'Preimage lookups', 'Footprint and deposits', 'Privileges and supervisors'],
+    intro: String.raw`Services are JAM's counterpart of smart contracts. Each has an account in $\R{state.delta}$ with code, key-value storage, a balance and a few limits. The code has two entry points: refine runs in-core and is stateless; accumulate runs on-chain and may change state.
+
+Besides storage, a service can request preimages: data identified by hash and length, supplied by anyone through the block's extrinsic. Their availability is recorded as a short history of timeslots, so that in-core code, which has no agreed current state, can still look data up deterministically with $\R{fn.histLookup}$.
+
+Storage costs a deposit: the threshold balance grows with the number of items and octets stored. A few services hold privileges, such as managing the others or setting the next validator keys; and each service has a supervisor that may act on its behalf.`,
+  },
+  {
     slug: 'not-yet-encoded',
     title: 'Not yet encoded',
     groups: ['Not yet encoded'],

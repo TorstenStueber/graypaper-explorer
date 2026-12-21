@@ -189,7 +189,8 @@ export const safrole: Def[] = [
   {
     id: 'set.ticket',
     kind: 'record',
-    sym: String.raw`\safroleticket`,
+    sym: String.raw`x`,
+    typeSym: String.raw`\safroleticket`,
     name: String.raw`\mathbf{Ticket}`,
     nameSource: 'ours',
     macro: 'safroleticket',
@@ -252,7 +253,8 @@ export const safrole: Def[] = [
   {
     id: 'validatorKey',
     kind: 'record',
-    sym: String.raw`\valkey`,
+    sym: String.raw`k`,
+    typeSym: String.raw`\valkey`,
     name: String.raw`\mathbf{ValidatorKey}`,
     nameSource: 'ours',
     macro: 'valkey',

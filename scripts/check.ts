@@ -65,6 +65,7 @@ for (const d of defs) {
     const f = get(m[1])
     if (!f?.of) continue
     const idx = get(f.of)!.fields!.indexOf(f.id)
+    if (idx < 0) continue // a derived value, not part of the tuple
     const seen = byRecord.get(f.of) ?? []
     if (!seen.includes(idx)) seen.push(idx)
     byRecord.set(f.of, seen)

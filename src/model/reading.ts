@@ -89,7 +89,7 @@ export function checkReading(): string[] {
   for (const d of defs)
     if (!isTopLevel(d)) {
       const p = byId.get(parentOf(d)!)
-      const shown = p && (p.fields?.includes(d.id) || p.steps?.includes(d.id) || (locals.get(p.id) ?? []).includes(d.id))
+      const shown = p && (p.fields?.includes(d.id) || p.derived?.includes(d.id) || p.steps?.includes(d.id) || (locals.get(p.id) ?? []).includes(d.id))
       if (!shown) errs.push(`${d.id}: not shown in its parent ${parentOf(d)}`)
     }
   for (const d of top) if (!seen.has(d.id)) errs.push(`${d.id}: in no chapter (group "${d.group}")`)

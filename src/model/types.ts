@@ -48,6 +48,8 @@ export interface Def {
   nameSource?: 'macro' | 'macro+edited' | 'ours'
   /** The paper's macro for this symbol, without backslash (e.g. "rh¬headerhash"). */
   macro?: string
+  /** For records whose type the paper names (𝔸, 𝕂): that symbol. Paper-mode references use it. */
+  typeSym?: string
   /** The bare letter(s), to find overloads (e.g. "F" or "P"). */
   glyph?: string
   /** For fields: the record id and the subscript the paper uses. */
@@ -88,6 +90,8 @@ export interface Def {
   elementNote?: string
   /** For records: field ids in serialisation order. */
   fields?: string[]
+  /** For records: values derived from the fields (written like fields, not part of the tuple). */
+  derived?: string[]
   /** Scope: id of the definition this one is local to. */
   scope?: string
   /** One-sentence meaning. Prose. */

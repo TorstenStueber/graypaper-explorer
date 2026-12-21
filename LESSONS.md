@@ -355,3 +355,8 @@ concrete mistake, listed with it.
   not values of the paper's graph. At first the check saw no dependency at
   all. It now follows references into any definition that is not itself a
   graph value, and the remaining τ′-for-H difference is acknowledged.
+- **Records are not all anonymous.** The schema assumed the paper never
+  names a record type, but it names several (𝔸, 𝕂, 𝕄, 𝕋, 𝕏). Records now
+  carry `typeSym`, used for paper-mode references. Values the paper
+  defines from a record's fields (𝐚_𝐜, 𝐚_i, 𝐚_o, 𝐚_t) are `derived` fields:
+  written like fields, shown separately, not part of the tuple.

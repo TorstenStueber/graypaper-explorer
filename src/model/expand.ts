@@ -76,8 +76,9 @@ function expandLinks(tex: string, mode: Mode, get: (id: string) => Def | undefin
 /**
  * How a reference to a definition is typeset.
  *  - Sets keep the paper's notation in both modes; it is already standard.
- *  - Records are types: always their type name. (Their `sym` is only the
- *    paper's notation for a typical element, such as σ[a].)
+ *  - Records are types: their type name, or in paper mode the paper's symbol
+ *    for the type if it has one (𝔸). Their `sym` is only the paper's notation
+ *    for a typical element, such as σ[a].
  *  - Fields are projections. Readable names qualify them by their record type,
  *    Account.nonce; the paper has no type names, so it shows the projection of
  *    a typical element, σ[a]_n. (Inside formulas, \F applies a field to an
@@ -85,7 +86,7 @@ function expandLinks(tex: string, mode: Mode, get: (id: string) => Def | undefin
  */
 export function refLabel(d: Def, mode: Mode, get: (id: string) => Def | undefined): string {
   if (d.kind === 'set') return d.ref ?? d.sym
-  if (d.kind === 'record') return d.name
+  if (d.kind === 'record') return mode === 'paper' && d.typeSym ? d.typeSym : d.name
   if (d.kind === 'field' && mode === 'names') {
     const rec = d.of ? get(d.of) : undefined
     return rec ? `{${rec.name}}.${d.name}` : d.name

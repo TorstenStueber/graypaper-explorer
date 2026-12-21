@@ -91,7 +91,7 @@ export function check(): string[] {
     if (d.of && !byId.has(d.of)) problems.push(`${d.id}: unknown record ${d.of}`)
     for (const st of d.steps ?? [])
       if (get(st)?.scope !== d.id) problems.push(`${d.id}: step ${st} must be a local scoped to it`)
-    for (const f of d.fields ?? []) if (!byId.has(f)) problems.push(`${d.id}: unknown field ${f}`)
+    for (const f of [...(d.fields ?? []), ...(d.derived ?? [])]) if (!byId.has(f)) problems.push(`${d.id}: unknown field ${f}`)
     for (const s of [...(d.notes ?? []), ...(d.remarks ?? []), d.summary, d.paperNote ?? "", d.elementNote ?? ""])
       for (const id of refsIn(s)) if (!byId.has(id)) problems.push(`${d.id}: unknown reference ${id} in prose`)
   }
