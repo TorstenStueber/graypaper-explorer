@@ -170,6 +170,12 @@ Host calls are handled by $\R{fn.PsiH}$ with a handler for the calling context; 
     intro: String.raw`Each instruction is an opcode octet followed by its arguments, decoded according to the instruction's class: register indices from the octets after the opcode, then immediates of up to four octets (eight for one instruction), sign-extended, or offsets relative to the instruction. Each instruction's entry lists only what it changes.`,
   },
   {
+    slug: 'appendix-pvm-gas',
+    title: 'Appendix: PVM gas cost model',
+    groups: ['PVM gas cost model', 'PVM gas cost tables'],
+    intro: String.raw`Gas is charged per basic block, before the block runs: $\R{fn.blockGas}$ simulates a simple out-of-order CPU decoding and executing the block, and charges the cycles it takes. Each instruction has a cost in cycles, decode slots and execution units, given by its cost class.`,
+  },
+  {
     slug: 'not-yet-encoded',
     title: 'Not yet encoded',
     groups: ['Not yet encoded'],

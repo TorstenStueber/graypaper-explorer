@@ -181,3 +181,7 @@ Long regular tables are generated from the paper rather than typed in:
   a body with the file's local macros spelled out and linked. Corrections
   are listed in the script with their triage ids. Rerun it after changing
   the script or moving to a new paper version; never edit the output.
+  It also groups the gas cost table (A.10) into cost classes, checks that
+  the cost table and the instruction tables name the same instructions,
+  and derives each instruction's source and destination registers from
+  its mutation (the paper gives them in prose only).
