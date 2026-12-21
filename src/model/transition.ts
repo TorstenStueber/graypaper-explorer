@@ -22,13 +22,15 @@ export function stages(): string[][] {
 }
 
 const keyOfDef = new Map(Object.entries(nodes).flatMap(([k, n]) => (n.def ? [[n.def, k] as const] : [])))
+/** Components of graph values (ψ_G of ψ): a reference to one counts as a reference to the value. */
+const keyOfPart = new Map(Object.entries(nodes).flatMap(([k, n]) => (n.parts ?? []).map((p) => [p, k] as const)))
 
 /** The timeline value a definition is, if any. */
 export const timelineKey = (defId: string) => keyOfDef.get(defId)
 
 /** Key of the value a reference denotes: \R{id} or, primed, \R{id}'. */
 function keyOf(id: string, primed: boolean): string | undefined {
-  const k = keyOfDef.get(id)
+  const k = keyOfDef.get(id) ?? keyOfPart.get(id)
   if (!k) return undefined
   if (!primed) return k
   // A primed reference to a prior component is its posterior value.
@@ -57,7 +59,7 @@ export function derivedFrom(key: string): Set<string> {
     const body = get(todo.pop()!)?.body ?? ''
     for (const m of body.matchAll(/\\R\{([^}]+)\}('?)/g)) {
       const k = keyOf(m[1], m[2] === "'")
-      if (k) {
+      if (k && (k !== key || !keyOfPart.has(m[1]))) {
         if (k !== key) out.add(k)
       } else {
         // A definition outside the graph (the epoch index e', the function Φ): read through it.

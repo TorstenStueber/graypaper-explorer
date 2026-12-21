@@ -369,3 +369,8 @@ was skipped silently, so π′ appeared to use nothing. Now a primed reference
 with no graph node reads through the definition `x.next`. The general
 lesson: when a check reports "uses []", suspect the checker's reach before
 the definition.
+- **Values made of components.** ψ is ⟨ψ_G, ψ_B, ψ_W, ψ_O⟩ and E_D is
+  ⟨E_V, E_C, E_F⟩; definitions use the components. Graph nodes now list
+  their `parts`, and a reference to a part counts as a reference to the
+  value. A value's own posterior defined from its parts' posteriors reads
+  through their `.next` definitions.

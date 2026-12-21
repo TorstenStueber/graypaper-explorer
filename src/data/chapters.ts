@@ -91,6 +91,14 @@ Work-packages pass data to each other through segments in a long-term data lake:
 The function $\R{fn.computeReport}$ defines the report of a package, deterministically, so that auditors can recompute it.`,
   },
   {
+    slug: 'disputes',
+    title: 'Disputes',
+    groups: ['Disputes state', 'Disputes extrinsic', 'Verdicts and offenders'],
+    intro: String.raw`Auditors judge work-reports. When they disagree, all validators judge, and a block records the outcome as a verdict: good, bad, or impossible to judge ("wonky"). The disputes state $\R{state.psi}$ keeps these outcomes forever, so a bad report cannot come back and a good one cannot be disputed again.
+
+A verdict against a report removes it from the pending reports, so it is not accumulated. Validators who signed a report found bad (culprits) or judged against the verdict (faults) are recorded as offenders, for a staking system to punish, and are excluded from the validator set at the next epoch.`,
+  },
+  {
     slug: 'reporting',
     title: 'Reporting and assurance',
     groups: ['Assurances', 'Guarantor assignments', 'Guarantees', 'Validity of reports'],

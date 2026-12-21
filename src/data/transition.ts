@@ -14,6 +14,8 @@ export interface TNode {
   kind: NodeKind
   /** The definition, once encoded. Missing means not yet encoded. */
   def?: string
+  /** Definitions of the value's components: a reference to one is a reference to the value. */
+  parts?: string[]
 }
 
 /** Every value that appears in the graph, keyed by a short name of ours. */
@@ -21,7 +23,7 @@ export const nodes: Record<string, TNode> = {
   // Inputs: the block.
   H: { sym: String.raw`\theheader`, kind: 'input', def: 'header' },
   E_T: { sym: String.raw`\xttickets`, kind: 'input', def: 'xt.tickets' },
-  E_D: { sym: String.raw`\xtdisputes`, kind: 'input', def: 'xt.disputes' },
+  E_D: { sym: String.raw`\xtdisputes`, kind: 'input', def: 'xt.disputes', parts: ['xt.verdicts', 'xt.culprits', 'xt.faults'] },
   E_A: { sym: String.raw`\xtassurances`, kind: 'input', def: 'xt.assurances' },
   E_G: { sym: String.raw`\xtguarantees`, kind: 'input', def: 'xt.guarantees' },
   E_P: { sym: String.raw`\xtpreimages`, kind: 'input', def: 'xt.preimages' },
@@ -34,7 +36,7 @@ export const nodes: Record<string, TNode> = {
   iota: { sym: String.raw`\stagingset`, kind: 'prior', def: 'state.iota' },
   kappa: { sym: String.raw`\activeset`, kind: 'prior', def: 'state.kappa' },
   lambda: { sym: String.raw`\previousset`, kind: 'prior', def: 'state.lambda' },
-  psi: { sym: String.raw`\disputes`, kind: 'prior', def: 'state.psi' },
+  psi: { sym: String.raw`\disputes`, kind: 'prior', def: 'state.psi', parts: ['state.psi.G', 'state.psi.B', 'state.psi.W', 'state.psi.O'] },
   rho: { sym: String.raw`\availassignments`, kind: 'prior', def: 'state.rho' },
   omega: { sym: String.raw`\ready`, kind: 'prior', def: 'state.omega' },
   xi: { sym: String.raw`\accumulated`, kind: 'prior', def: 'state.xi' },
@@ -42,7 +44,7 @@ export const nodes: Record<string, TNode> = {
   chi: { sym: String.raw`\privileges`, kind: 'prior', def: 'state.chi' },
   phi: { sym: String.raw`\authqueue`, kind: 'prior', def: 'state.authQueue' },
   alpha: { sym: String.raw`\authpool`, kind: 'prior', def: 'state.authPool' },
-  pi: { sym: String.raw`\activity`, kind: 'prior', def: 'state.pi' },
+  pi: { sym: String.raw`\activity`, kind: 'prior', def: 'state.pi', parts: ['state.pi.V', 'state.pi.L', 'state.pi.C', 'state.pi.S'] },
   theta: { sym: String.raw`\lastaccout`, kind: 'prior', def: 'state.theta' },
   // Intermediate values.
   'beta_H+': { sym: String.raw`\recenthistorypostparentstaterootupdate`, kind: 'intermediate', def: 'state.recentHistory.dagger' },
@@ -57,7 +59,7 @@ export const nodes: Record<string, TNode> = {
   "eta'": { sym: String.raw`\entropy'`, kind: 'posterior', def: 'state.eta.next' },
   "kappa'": { sym: String.raw`\activeset'`, kind: 'posterior', def: 'state.kappa.next' },
   "lambda'": { sym: String.raw`\previousset'`, kind: 'posterior', def: 'state.lambda.next' },
-  "psi'": { sym: String.raw`\disputes'`, kind: 'posterior' },
+  "psi'": { sym: String.raw`\disputes'`, kind: 'posterior', def: 'state.psi.next' },
   "rho'": { sym: String.raw`\availassignments'`, kind: 'posterior', def: 'state.rho.next' },
   "omega'": { sym: String.raw`\ready'`, kind: 'posterior', def: 'state.omega.next' },
   "xi'": { sym: String.raw`\accumulated'`, kind: 'posterior', def: 'state.xi.next' },
@@ -165,7 +167,16 @@ export const acknowledged: { out: string; extra?: string[]; missing?: string[]; 
   {
     out: "pi'",
     extra: ['rho+', 'kappa', "tau'"],
-    missing: ['pi'],
-    why: String.raw`$\activity'$ reads the prior statistics through their components $\valstatsaccumulator$ and $\valstatsprevious$, which are not values of the graph. The core statistics count the newly available reports $\justbecameavailable$, which are computed from $\availassignmentspostjudgment$ and $\xtassurances$ against $|\activeset|$ (Q-REP-14); and the epoch rollover compares $\thetime$ with $\thetime' = \H_\¬timeslot$.`,
+    why: String.raw`The core statistics count the newly available reports $\justbecameavailable$, which are computed from $\availassignmentspostjudgment$ and $\xtassurances$ against $|\activeset|$ (Q-REP-14); and the epoch rollover compares $\thetime$ with $\thetime' = \H_\¬timeslot$.`,
+  },
+  {
+    out: "psi'",
+    extra: ['kappa', 'lambda', 'tau'],
+    why: String.raw`Judgments are checked against the keys of $\activeset$ or $\previousset$, chosen by comparing the verdict's epoch with that of $\thetime$; offenders must be keys of $\activeset \cup \previousset$. The paper's line lists only $\xtdisputes$ and $\disputes$ (triage Q-DIS-11).`,
+  },
+  {
+    out: 'rho+',
+    extra: ['kappa', 'lambda', 'tau'],
+    why: String.raw`$\availassignmentspostjudgment$ uses the verdicts' outcomes, which count judgments against the size of $\activeset$ or $\previousset$, chosen by the epoch of $\thetime$ (triage Q-DIS-11).`,
   },
 ]
