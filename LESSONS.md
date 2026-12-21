@@ -291,3 +291,9 @@ concrete mistake, listed with it.
   a blob.
 - **The Index of Notation is a definition site.** Most constants have their
   value only there.
+- **A sweep file must make coverage auditable:** method, candidate count,
+  a verdict per site, and declared gaps. Every sweep found the section passes
+  had missed sites of known defects (C2 added 8 sites to 6 known questions).
+- **Recheck a sweep's "undefined" claims against LaTeX itself:** `\bmod` is
+  standard LaTeX; the real defect was two glyphs for one operation with no
+  stated behaviour on negatives.

@@ -3,8 +3,8 @@
 The per-section files (01–07) hold 245 questions. Many are instances of a few
 classes. Per "fix the class, not the instance", each class below needs one
 decision from you, one paper-wide sweep, and one automated check in the
-app. The sweeps have **not** been run yet; the instances listed are the ones
-the section passes found.
+app. Sweeps for C1–C6 are done: see `sweeps/` (each file lists every site
+checked, findings, and a spec for the automated check). Results below.
 
 Verified against the source by me (not only by the section pass):
 Q-WP-1, Q-SER-1, Q-NOT-10, and the missing-key convention (notation.tex:84).
@@ -74,9 +74,31 @@ macro name is the natural disambiguator (see NAMING.md).
 constants have their value only in definitions.tex. *Decision:* treat the
 index as their definition site (proposed).
 
-## Not yet done (by design, for this phase)
+## Sweep results (C1–C6)
 
-- Class sweeps C1–C6 across the whole paper.
+| Sweep | Sites checked | New findings | Notable |
+|-------|---------------|--------------|---------|
+| C1 tuples | 643 tuple sites, 37 records, 26 signatures | 3 (possible) | **C1-2 (verified):** β_H pattern in merklization.tex:28 binds by name in a different order than the record; positional vs named reading gives different state roots |
+| C2 hash/encode | 41 hashes, 19 signing, 128 ℰ_n, 36 ℰ⁻¹ | 3 | **C2-2 (verified):** report hash is 𝓗(ℰ(𝐫)) in guaranteeing:25 but 𝓗(𝐫) at 7 sites; **C2-1:** same for header hash. No 𝓗(x) := 𝓗(ℰ(x)) convention exists |
+| C3/C4 partiality | ~300 | 4 | **C3C4-6 (verified site):** ω^↺[m − i] with i up to E−1, needs mod on negatives (ties to C6-2); **C3C4-7:** ∅ (none) vs {} (empty set) conflated at pvm.tex:1104 |
+| C5 arithmetic | 160 lines, all derived constants recomputed (all hold) | 3 | **C5-5:** neg_add_imm_32 may take mod of a negative value; C5-2: `% 0` in erasure-coding range |
+| C6 notation | 70 operators | 4 | **C6-2:** mod written `\bmod` (119×) but defined only as `\rem`; behaviour on negatives unstated. **C6-5:** `\exc` ("except" update) used 20× and only explained in prose. **C6-3:** ÷ defined as integer division, used as rational |
+
+Status changes: Q-WP-9 partly answered (transpose defined at
+erasure_coding.tex:36); Q-WP-10 likely closable (𝒟 forces divisibility);
+Q-REP-2 is a missing justification, not an error (𝕍 = {3c}).
+
+New classes surfaced by the sweeps, not yet swept:
+- **C10. ∅ (none) vs {} (empty set)** conflation (C3C4-7).
+- **C11. Evaluation order:** the paper relies on lazy `using` bindings and
+  short-circuit ∨/∧ about 25 times without stating it (C3C4-14); decide
+  whether our encoding states this once as a convention.
+
+## Not yet done
+
+- Gaps the sweeps declared: C1's 146 two-component type expressions; C2's
+  ~240 plain ℰ(·) sites (grep-classified only); C3/C4's literal or
+  loop-bounded indexing (left to the automated check).
 - Some inventory entries are grouped (service-account fields, verdict/culprit
   fields, record fields in 03) rather than one per symbol; they must be split
   when encoding.
