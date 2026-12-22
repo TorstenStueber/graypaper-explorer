@@ -196,7 +196,7 @@ export const auditing: Def[] = [
     kind: 'function',
     sym: 'J_b',
     ref: String.raw`J`,
-    name: String.raw`\mathit{judgedBy}_b`,
+    name: String.raw`\mathit{judgedBy}`,
     nameSource: 'ours',
     type: String.raw`\R{workReport} \to \R{fn.powerset}(\R{set.N}_{|\R{state.kappa}|})`,
     body: lines(

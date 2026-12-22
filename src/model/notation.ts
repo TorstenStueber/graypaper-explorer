@@ -138,6 +138,11 @@ function bar(s: string, i: number): number {
 }
 
 export function rewrite(tex: string, mode: Mode, vars: VarMap, left?: (token: string) => void): string {
+  // Notation made of upright letters: transposition, RAM access, key and value sets.
+  if (mode === 'names')
+    tex = tex
+      .replace(/\{\}\^\{\\text\{T\}\}(_(?:\{[^{}]*\}|\w))?(?:\\ )?/g, (_, sub) => `\\R{fn.transpose}${sub ?? ''}\\ `)
+      .replace(/\\(?:text|mathrm)\{([WRKV])\}/g, (_, l: 'W' | 'R' | 'K' | 'V') => ({ W: '\\mathrm{WRITE}', R: '\\mathrm{READ}', K: '\\mathit{Key}', V: '\\mathit{Value}' })[l])
   const go = (t: string) => rewrite(t, mode, vars, left)
   const names = mode === 'names'
   let out = ''

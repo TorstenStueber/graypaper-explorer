@@ -3,6 +3,7 @@ import 'katex/dist/katex.min.css'
 import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { expand, refLabel, type Mode } from '../model/expand'
 import { get } from '../model/graph'
+import { unnamed } from '../model/leftovers'
 import type { Def } from '../model/types'
 import { group } from '../model/notation'
 import { estimate } from '../model/wrap'
@@ -110,13 +111,6 @@ export function Tex({ tex, display = false, className = '', of, as, quoted = fal
     return () => ro.disconnect()
   }, [html, display, verbatim])
   return <Tag ref={box as never} className={`formula ${className}`} dangerouslySetInnerHTML={{ __html: html }} />
-}
-
-/** Whether names mode would leave a symbol of the paper in a formula: one that names nothing here. */
-function unnamed(tex: string, of?: Def | string): boolean {
-  let left = tex.includes('\\P{')
-  expand(tex, 'names', get, varsOf(of), () => (left = true))
-  return left
 }
 
 /**

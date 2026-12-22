@@ -5,7 +5,8 @@ import { check, get } from '../src/model/graph'
 import { proseParts, varsOf } from '../src/model/vars'
 import { vars } from '../src/data/vars'
 import { acknowledged, edges, nodes } from '../src/data/transition'
-import { expand, paperTex, type Mode } from '../src/model/expand'
+import { expand, paperTex, refLabel, type Mode } from '../src/model/expand'
+import { unnamed, visibleSymbols } from '../src/model/leftovers'
 import { chapters } from '../src/data/chapters'
 import { conventions } from '../src/data/conventions'
 import { unsafeMathml } from '../src/model/mathmlSafe'
@@ -251,10 +252,17 @@ const leftovers = (where: string, of: Def | string | undefined, formulas: string
   }
   // TeX outside $…$ would show as source.
   for (const t of prose) for (const p of proseParts(t)) if (!p.math && /\\|[α-ωΑ-Ω]/.test(p.s)) problems.push(`${where}: raw TeX or a bare symbol in prose: ${p.s.trim().slice(0, 60)}`)
+  // And what is typeset shows none, quotes of the paper included (Prose in
+  // components/Tex.tsx replaces a quoted symbol that names nothing).
+  const quoted = prose.flatMap((t) => proseParts(t).filter((p) => p.math && (p.quoted || p.s.includes('\\P{')) && !unnamed(p.s, of)).map((p) => p.s))
+  for (const t of [...all, ...quoted]) {
+    const seen = visibleSymbols(expand(t, 'names', get, varsOf(of)))
+    if (seen.length) problems.push(`${where}: names mode shows ${[...new Set(seen)].join(' ')} in ${t.slice(0, 60)}`)
+  }
   if (left.size) problems.push(`${where}: no readable name for ${[...left].join(' ')} (add it to src/data/vars.ts, or link it)`)
 }
 const texts = (d: Def) => [d.summary, d.paperNote, d.elementNote, d.external, ...(d.notes ?? []), ...(d.remarks ?? [])].filter(Boolean) as string[]
-for (const d of defs) leftovers(d.id, d, [d.body, d.type].filter(Boolean) as string[], texts(d))
+for (const d of defs) leftovers(d.id, d, [d.name, refLabel(d, 'names', get), d.body, d.type].filter(Boolean) as string[], texts(d))
 for (const c of chapters) leftovers(`chapter ${c.slug}`, `chapter.${c.slug}`, [], [c.title, c.intro])
 for (const c of conventions) leftovers(`convention ${c.id}`, `convention.${c.id}`, [], [c.title, c.text])
 for (const e of edges) if (e.added) leftovers(`timeline ${e.out.join()}`, undefined, [], [e.added])

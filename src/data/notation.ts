@@ -269,7 +269,7 @@ export const notation: Def[] = [
     id: 'set.dict',
     kind: 'set',
     sym: String.raw`\dictionary{K}{V}`,
-    name: String.raw`\mathit{Dict}\langle K, V\rangle`,
+    name: String.raw`\mathit{Dict}\langle\mathit{Key},\mathit{Value}\rangle`,
     nameSource: 'ours',
     body: lines(
       String.raw`\dictionary{K}{V} \equiv \set{\build{\mathbf{d}}{\mathbf{d} \subseteq \R{set.kv},\ \forall \kv{k}{v}, \kv{k}{v'} \in \mathbf{d} : v = v'}}`,
@@ -291,7 +291,7 @@ export const notation: Def[] = [
     id: 'set.kv',
     kind: 'set',
     sym: String.raw`\keyvalue{K}{V}`,
-    name: String.raw`\mathit{Pair}\langle K, V\rangle`,
+    name: String.raw`\mathit{Pair}\langle\mathit{Key},\mathit{Value}\rangle`,
     nameSource: 'ours',
     body: String.raw`\mathbf{p} \in \R{set.kv} \Leftrightarrow \exists k \in K, v \in V : \mathbf{p} \equiv \kv{k}{v}`,
     paper: String.raw`\mathbf{p} \in \keyvalue{\mathrm{K}}{\mathrm{V}} \Leftrightarrow \exists k \in \mathrm{K}, v \in \mathrm{V}, \mathbf{p} \equiv \kv{k}{v}`,

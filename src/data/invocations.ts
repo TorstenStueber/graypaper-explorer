@@ -178,7 +178,7 @@ export const invocations: Def[] = [
     kind: 'local',
     scope: 'fn.PsiI',
     sym: 'F',
-    name: String.raw`\mathit{handler}_I`,
+    name: String.raw`\mathit{authorizeHandler}`,
     nameSource: 'ours',
     type: String.raw`\R{set.contextMutator}\langle \set{\R{const.none}} \rangle`,
     body: lines(
@@ -252,7 +252,7 @@ export const invocations: Def[] = [
     kind: 'local',
     scope: 'fn.PsiR',
     sym: 'F',
-    name: String.raw`\mathit{handler}_R`,
+    name: String.raw`\mathit{refineHandler}`,
     nameSource: 'ours',
     type: String.raw`\R{set.contextMutator}\langle \tuple{\dictionary{\R{set.N}}{\R{pvmInstance}}, \dictionary{\R{set.N}}{\R{set.B}}, \sequence{\R{set.segment}}} \rangle`,
     body: lines(
@@ -425,7 +425,7 @@ export const invocations: Def[] = [
     kind: 'local',
     scope: 'fn.PsiA',
     sym: 'F',
-    name: String.raw`\mathit{handler}_A`,
+    name: String.raw`\mathit{accumulateHandler}`,
     nameSource: 'ours',
     type: String.raw`\R{set.contextMutator}\langle \tuple{\R{implications}, \R{implications}} \rangle`,
     body: lines(

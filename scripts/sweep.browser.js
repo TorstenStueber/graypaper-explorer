@@ -16,7 +16,7 @@ window.sweep = async (paths) => {
     location.hash = '#' + p
     // Loaded: main shows the route, and the number of formulas is stable.
     let last = -1, same = 0, ms = 0
-    for (let i = 0; i < 400 && same < 2; i++) {
+    for (let i = 0; i < 400 && same < 1; i++) {
       await new Promise((r) => setTimeout(r, 40))
       const c = document.querySelectorAll('main .formula').length
       const shown = document.querySelector('main').dataset.path
@@ -29,13 +29,28 @@ window.sweep = async (paths) => {
     const out = []
     let n = 0, quotes = 0
     const names = localStorage.notation === 'names'
-    for (const f of document.querySelectorAll('.formula')) {
+    // The index is the same on every page: look at it once.
+    for (const f of (names && p === paths[0] ? document : m).querySelectorAll('.formula')) {
       if (names && !f.closest('details:not([open])')) {
         // No symbol of the paper may show in names mode: Greek letters, or
         // blackboard, calligraphic and Fraktur ones.
         const h = f.querySelector('.katex-html')
         const sym = /[\u0370-\u03ff\u2648-\u2653]/.test(h?.textContent ?? '') || h?.querySelector('.mathbb, .mathcal, .mathfrak')
         if (sym && !f.closest('[data-legend]')) out.push(`symbol ${f.closest('section[id]')?.id ?? ''} ${h.textContent.slice(0, 50)}`)
+        // A single Latin letter is a symbol too, except the counting letters
+        // and type variables (GENERIC in src/model/notation.ts).
+        let before = ''
+        const walk = document.createTreeWalker(h ?? document.createElement('i'), NodeFilter.SHOW_TEXT)
+        while (walk.nextNode()) {
+          const t = walk.currentNode.textContent.replace(/\u200b/g, '')
+          const cls = walk.currentNode.parentElement.className
+          if (!t) continue
+          // Part of a name typeset in pieces (its last letter before a prime).
+          const inName = /[A-Za-z]$/.test(before) && /mathit|mathrm|mathbf|mathsf|textsf|texttt|mathtt/.test(cls)
+          const counting = /^[ijknxyTX]$/.test(t) && /mathnormal|mathit/.test(cls)
+          if (/^[A-Za-z]$/.test(t) && /\bmord\b/.test(cls) && !inName && !counting) out.push(`letter ${t} (${cls}) in ${h.textContent.slice(0, 50)}`)
+          before = t
+        }
       }
       if (!m.contains(f)) continue
       n++

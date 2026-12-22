@@ -431,8 +431,12 @@ the definition.
 - **"Everywhere" includes notes about the notation.** We first left symbols in
   passages such as "the paper writes x for …" and beside every name. Readers
   who choose names want none: show names, and the symbols on request.
-- **Check the rendered page, not only the data.** The browser sweep looks for
-  Greek, blackboard, calligraphic and Fraktur glyphs in names mode.
+- **Check what is typeset, not what was replaced.** The rewriter reports the
+  symbols it met but could not name; it cannot report those it never looked
+  at (upright letters as in Dict⟨K, V⟩, subscripts inside names). The build
+  therefore reads KaTeX's output and refuses any Greek or special letter and
+  any single Latin letter except counting letters and type variables
+  (src/model/leftovers.ts). The browser sweep repeats this on every page.
 - **Break lines by machine.** 248 bodies were too wide with names. Breaking
   them by hand would have fixed one width only. An estimated width is good
   enough for choosing breaks; what is slightly off is scaled.
