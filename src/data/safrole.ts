@@ -42,7 +42,9 @@ export const safroleCompletions: Record<string, Partial<Def>> = {
     paperNote: 'Eq. (epochmarker), safrole.tex:265.',
     notes: [
       'In the first block of an epoch: the entropy accumulator and $\\eta_1$, both as before this block, and the Bandersnatch and Ed25519 keys of the validators of the next epoch.',
-      'Lets a node that follows only headers track the validator sets.',
+      'It adds nothing that the state does not determine: a node with the full state recomputes it and rejects the block if it differs, and no state component is computed from it. The marker is for nodes that follow only headers. A header holds just the root hash of the state, so without the marker they would have to fetch the next validators and the entropy with Merkle proofs.',
+      'It holds what checking the seals of the next epoch takes ($\\R{pred.sealValid}$), since by then the entropy has moved on by one place: $\\R{state.eta}_0$ will be $\\R{state.eta}_2$, which selects the fallback authors, and $\\R{state.eta}_1$ will be $\\R{state.eta}_3$, which is part of the context that every seal is signed in. The tickets, if the contest filled up, come with $\\R{header.winnersMark}$.',
+      'Such a node cannot tell whether a marker is correct, only that its header was properly sealed. It relies on full nodes to reject a block with a wrong one.',
     ],
     source: s('6.6 The Markers'),
   },
