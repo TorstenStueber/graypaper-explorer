@@ -431,6 +431,10 @@ the definition.
 - **"Everywhere" includes notes about the notation.** We first left symbols in
   passages such as "the paper writes x for …" and beside every name. Readers
   who choose names want none: show names, and the symbols on request.
+- **One notion, one word.** Words for infix and bracket notations were typed
+  in the rewriter while the headings were typed in the data, and ten differed
+  (heading "quotientRemainder", formula "remainder"). Formulas now take the
+  word from the definition's name, and the build checks it.
 - **Check what is typeset, not what was replaced.** The rewriter reports the
   symbols it met but could not name; it cannot report those it never looked
   at (upright letters as in Dict⟨K, V⟩, subscripts inside names). The build

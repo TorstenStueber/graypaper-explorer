@@ -6,6 +6,7 @@ import { proseParts, varsOf } from '../src/model/vars'
 import { vars } from '../src/data/vars'
 import { acknowledged, edges, nodes } from '../src/data/transition'
 import { expand, paperTex, refLabel, type Mode } from '../src/model/expand'
+import { rewrite, word } from '../src/model/notation'
 import { unnamed, visibleSymbols } from '../src/model/leftovers'
 import { chapters } from '../src/data/chapters'
 import { conventions } from '../src/data/conventions'
@@ -256,6 +257,9 @@ const leftovers = (where: string, of: Def | string | undefined, formulas: string
   // components/Tex.tsx replaces a quoted symbol that names nothing).
   const quoted = prose.flatMap((t) => proseParts(t).filter((p) => p.math && (p.quoted || p.s.includes('\\P{')) && !unnamed(p.s, of)).map((p) => p.s))
   for (const t of [...all, ...quoted]) {
+    // A notation reads in formulas as its definition is headed.
+    for (const [, id, shown] of rewrite(t, 'names', varsOf(of)).matchAll(/\\Lk\{([^{}]+)\}\{\\(?:mathit|text)\{([^{}]+)\}\}/g))
+      if (shown.trim() !== word(id)) problems.push(`${where}: ${id} is written ${shown.trim()} but named ${word(id)}`)
     const seen = visibleSymbols(expand(t, 'names', get, varsOf(of)))
     if (seen.length) problems.push(`${where}: names mode shows ${[...new Set(seen)].join(' ')} in ${t.slice(0, 60)}`)
   }

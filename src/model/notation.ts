@@ -44,6 +44,14 @@ const isField = new Set(defs.filter((d) => d.kind === 'field').map((d) => d.id))
 
 const lk = (id: string, tex: string) => `\\Lk{${id}}{${tex}}`
 const it = (s: string) => `\\mathit{${s}}`
+const nameOf = new Map(defs.map((d) => [d.id, d.name]))
+/** A notation's word in formulas: always the name its definition is headed with. */
+export const word = (id: string): string => {
+  const m = /^\\mathit\{([A-Za-z]+)\}/.exec(nameOf.get(id) ?? '')
+  if (!m) throw new Error(`no plain name for ${id}`)
+  return m[1]
+}
+const named = (id: string) => lk(id, it(word(id)))
 
 /** Exit reasons: elements of set.exitReason without definitions of their own. */
 const exits: Record<string, string> = {
@@ -51,14 +59,11 @@ const exits: Record<string, string> = {
   badexports: 'BAD\\_EXPORTS', oversize: 'OVERSIZE',
 }
 
-/** Infix operators: how each reads between its operands. */
-const infix: Record<string, [string, string]> = {
-  concat: ['op.concat', 'concat'], rem: ['op.mod', 'mod'], append: ['op.append', 'append'], seqminusl: ['fn.seqMinus', 'removeFirst'],
-  disjoint: ['rel.disjoint', 'disjointFrom'], remainder: ['op.quotRem', 'remainder'],
+/** Infix operators, by macro. */
+const infix: Record<string, string> = {
+  concat: 'op.concat', rem: 'op.mod', append: 'op.append', seqminusl: 'fn.seqMinus', disjoint: 'rel.disjoint', remainder: 'op.quotRem',
 }
-export const infixIds: Record<string, string> = Object.fromEntries(Object.values(infix).map(([id, n]) => [id, n]))
-infixIds['op.seqBuild'] = 'over'
-infixIds['rel.precedes'] = 'computedFrom'
+export const infixIds: Record<string, string> = Object.fromEntries([...Object.values(infix), 'op.seqBuild', 'rel.precedes'].map((id) => [id, word(id)]))
 
 type Form = { opt?: boolean; n: number; f: (a: string[], opt: string) => string }
 const sub = (o: string) => (o.trim() ? `_{${o}}` : '')
@@ -66,19 +71,19 @@ const angle = (s: string) => `\\langle ${s}\\rangle`
 /** Macros with arguments, as named calls. Arguments are already rewritten. */
 const forms: Record<string, Form> = {
   len: { n: 1, f: ([x]) => `\\R{fn.len}(${x})` },
-  sequence: { opt: true, n: 1, f: ([t], o) => lk('set.seq', it('Seq')) + sub(o) + angle(t) },
-  dictionary: { n: 2, f: ([k, v]) => lk('set.dict', it('Dict')) + angle(`${k}, ${v}`) },
-  keyvalue: { n: 2, f: ([k, v]) => lk('set.kv', it('Pair')) + angle(`${k}, ${v}`) },
-  optional: { n: 1, f: ([t]) => lk('fn.optional', it('Optional')) + angle(t) },
-  protoset: { n: 1, f: ([t]) => lk('fn.powerset', it('SetOf')) + angle(t) },
+  sequence: { opt: true, n: 1, f: ([t], o) => named('set.seq') + sub(o) + angle(t) },
+  dictionary: { n: 2, f: ([k, v]) => named('set.dict') + angle(`${k}, ${v}`) },
+  keyvalue: { n: 2, f: ([k, v]) => named('set.kv') + angle(`${k}, ${v}`) },
+  optional: { n: 1, f: ([t]) => named('fn.optional') + angle(t) },
+  protoset: { n: 1, f: ([t]) => named('fn.powerset') + angle(t) },
   bitstring: { opt: true, n: 0, f: (_, o) => '\\R{set.bitstring}' + sub(o) },
   blob: { opt: true, n: 0, f: (_, o) => '\\R{set.B}' + sub(o) },
   hash: { opt: true, n: 0, f: (_, o) => '\\R{set.H}' + sub(o) },
-  sqorderby: { n: 2, f: ([k, x]) => lk('fn.orderBy', it('sortBy')) + `_{${k}}[${x}]` },
-  sqorderuniqby: { n: 2, f: ([k, x]) => lk('fn.orderUniqBy', it('sortUniqueBy')) + `_{${k}}[${x}]` },
-  order: { n: 1, f: ([x]) => lk('fn.orderBy', it('sort')) + `[${x}]` },
+  sqorderby: { n: 2, f: ([k, x]) => named('fn.orderBy') + `_{${k}}[${x}]` },
+  sqorderuniqby: { n: 2, f: ([k, x]) => named('fn.orderUniqBy') + `_{${k}}[${x}]` },
+  order: { n: 1, f: ([x]) => named('fn.orderBy') + `[${x}]` },
   concatall: { n: 1, f: ([x]) => (x.trim() && x.trim() !== '\\' ? `\\R{op.concatAll}(${x})` : '\\R{op.concatAll}') },
-  cyclic: { n: 1, f: ([x]) => lk('fn.cyclic', it('cyclic')) + `(${x})` },
+  cyclic: { n: 1, f: ([x]) => named('fn.cyclic') + `(${x})` },
   var: { n: 1, f: ([x]) => `\\R{fn.encodeLength}(${x})` },
   maybe: { n: 1, f: ([x]) => `\\R{fn.encodeOptional}(${x})` },
   encode: { opt: true, n: 1, f: ([x], o) => (o.trim() ? `\\R{fn.encodeFixed}_{${o}}` : '\\R{fn.encode}') + `(${x})` },
@@ -175,7 +180,7 @@ export function rewrite(tex: string, mode: Mode, vars: VarMap, left?: (token: st
     if (c === '\\') {
       const m = /^\\([A-Za-z¬]+)/.exec(tex.slice(i))
       if (!m) {
-        if (names && tex.startsWith('\\#', i)) { out += /\^\s*$/.test(out) ? `{${lk('op.map', it('each'))}}` : lk('op.map', it('each')); i += 2; continue }
+        if (names && tex.startsWith('\\#', i)) { out += /\^\s*$/.test(out) ? `{${named('op.map')}}` : named('op.map'); i += 2; continue }
         out += tex.slice(i, i + 2); i += 2; continue
       }
       const k = m[1]
@@ -237,14 +242,14 @@ export function rewrite(tex: string, mode: Mode, vars: VarMap, left?: (token: st
         while (tex[n] === '{') n = group(tex, n)[1]
         out += lk(linkOnly[k], tex.slice(i, n)); i = n; continue
       }
-      if (names && infix[k]) { out += `\\mathbin{${lk(infix[k][0], it(infix[k][1]))}}`; i = j; continue }
-      if (names && k === 'orderedin') { out += `\\mathrel{${lk('op.seqBuild', it('over'))}}`; i = j; continue }
-      if (names && k === 'circlearrowleft') { out += lk('fn.cyclic', it('cyclic')); i = j; continue }
+      if (names && infix[k]) { out += `\\mathbin{${named(infix[k])}}`; i = j; continue }
+      if (names && k === 'orderedin') { out += `\\mathrel{${named('op.seqBuild')}}`; i = j; continue }
+      if (names && k === 'circlearrowleft') { out += named('fn.cyclic'); i = j; continue }
       if (exits[k]) {
         const t = lk(k === 'badexports' || k === 'oversize' ? 'set.workError' : 'set.exitReason', names ? `\\mathrm{${exits[k]}}` : k === 'continue' ? '\\blacktriangleright' : m[0])
         out += /[_^]\s*$/.test(out) ? `{${t}}` : t; i = j; continue
       }
-      if (names && k === 'exc') { out += lk('fn.except', '\\text{ except }'); i = j; continue }
+      if (names && k === 'exc') { out += lk('fn.except', `\\text{ ${word('fn.except')} }`); i = j; continue }
       if (vars[m[0]] || GREEK.has(k)) { i = j; variable(m[0]); continue }
       const id = byMacro.get(k)
       if (id) {
