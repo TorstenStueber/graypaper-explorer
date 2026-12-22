@@ -1,14 +1,64 @@
-import { useMemo, useState } from 'react'
-import { NavLink } from 'react-router-dom'
+import { memo, useMemo, useState, type MouseEvent } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { defs, groups } from '../data'
 import { corrections, openIssues } from '../model/graph'
-import type { Kind } from '../model/types'
+import type { Def, Kind } from '../model/types'
 import { Primary, Secondary } from './Tex'
 import { kindColor, kindLabel, plain } from './meta'
 
 const kinds = (Object.keys(kindLabel) as Kind[]).filter((k) => defs.some((d) => d.kind === k))
 
-export function SymbolIndex() {
+/**
+ * One entry. A plain link, memoised: the index has close to a thousand
+ * entries, and router links would all render again on every navigation.
+ */
+const Row = memo(function Row({ d, active }: { d: Def; active: boolean }) {
+  return (
+    <a
+      href={`#/def/${encodeURIComponent(d.id)}`}
+      data-id={d.id}
+      className={`index-row flex items-baseline gap-2 rounded px-2 py-1 ${active ? 'bg-blue-50 text-blue-900' : 'hover:bg-slate-100'} ${d.scope ? 'pl-5' : ''}`}
+    >
+      <span className="pointer-events-none min-w-12 shrink-0">
+        <Primary d={d} />
+      </span>
+      <span className="truncate text-slate-600">
+        <Secondary d={d} />
+      </span>
+      {d.pending && (
+        <span className="ml-auto shrink-0 text-[10px] text-amber-600" title={`Not yet encoded: ${d.pending}`}>
+          todo
+        </span>
+      )}
+      {corrections(d).length > 0 && (
+        <span className="ml-auto shrink-0 text-[10px] text-red-600" title="The paper has a slip here, corrected in this definition.">
+          fix
+        </span>
+      )}
+      {openIssues(d).length > 0 && (
+        <span className="ml-auto shrink-0 text-[10px] text-amber-600" title="The paper is unclear here; this definition uses a chosen reading.">
+          open
+        </span>
+      )}
+      {d.external && (
+        <span className="ml-auto shrink-0 text-[10px] text-slate-400" title={`External: ${d.external}`}>
+          ext
+        </span>
+      )}
+    </a>
+  )
+})
+
+export const SymbolIndex = memo(function SymbolIndex() {
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const active = pathname.startsWith('/def/') ? decodeURIComponent(pathname.slice(5)) : ''
+  const onClick = (e: MouseEvent) => {
+    const id = (e.target as HTMLElement).closest<HTMLElement>('a[data-id]')?.dataset.id
+    if (!id || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    navigate(`/def/${encodeURIComponent(id)}`)
+  }
   const [q, setQ] = useState('')
   const [kind, setKind] = useState<Kind | null>(null)
 
@@ -45,7 +95,7 @@ export function SymbolIndex() {
           ))}
         </div>
       </div>
-      <nav className="flex-1 overflow-y-auto p-2 text-sm">
+      <nav className="flex-1 overflow-y-auto p-2 text-sm" onClick={onClick}>
         {groups.map((g) => {
           const items = filtered.filter((d) => d.group === g)
           if (!items.length) return null
@@ -53,42 +103,7 @@ export function SymbolIndex() {
             <div key={g} className="mb-3">
               <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{g}</div>
               {items.map((d) => (
-                <NavLink
-                  key={d.id}
-                  to={`/def/${d.id}`}
-                  className={({ isActive }) =>
-                    `flex items-baseline gap-2 rounded px-2 py-1 ${isActive ? 'bg-blue-50 text-blue-900' : 'hover:bg-slate-100'} ${
-                      d.scope ? 'pl-5' : ''
-                    }`
-                  }
-                >
-                  <span className="pointer-events-none min-w-12 shrink-0">
-                    <Primary d={d} />
-                  </span>
-                  <span className="truncate text-slate-600">
-                    <Secondary d={d} />
-                  </span>
-                  {d.pending && (
-                    <span className="ml-auto shrink-0 text-[10px] text-amber-600" title={`Not yet encoded: ${d.pending}`}>
-                      todo
-                    </span>
-                  )}
-                  {corrections(d).length > 0 && (
-                    <span className="ml-auto shrink-0 text-[10px] text-red-600" title="The paper has a slip here, corrected in this definition.">
-                      fix
-                    </span>
-                  )}
-                  {openIssues(d).length > 0 && (
-                    <span className="ml-auto shrink-0 text-[10px] text-amber-600" title="The paper is unclear here; this definition uses a chosen reading.">
-                      open
-                    </span>
-                  )}
-                  {d.external && (
-                    <span className="ml-auto shrink-0 text-[10px] text-slate-400" title={`External: ${d.external}`}>
-                      ext
-                    </span>
-                  )}
-                </NavLink>
+                <Row key={d.id} d={d} active={d.id === active} />
               ))}
             </div>
           )
@@ -97,4 +112,4 @@ export function SymbolIndex() {
       </nav>
     </div>
   )
-}
+})

@@ -58,7 +58,9 @@ export function derivedFrom(key: string): Set<string> {
   while (todo.length) {
     const body = get(todo.pop()!)?.body ?? ''
     for (const m of body.matchAll(/\\R\{([^}]+)\}('?)/g)) {
-      const k = keyOf(m[1], m[2] === "'")
+      // ψ_O′ written by its own id (state.psi.O.next) is a part of ψ′.
+      const part = m[1].endsWith('.next') && !keyOfDef.has(m[1]) ? keyOf(m[1].slice(0, -5), true) : undefined
+      const k = keyOf(m[1], m[2] === "'") ?? (part !== key ? part : undefined)
       if (k && (k !== key || !keyOfPart.has(m[1]))) {
         if (k !== key) out.add(k)
       } else {

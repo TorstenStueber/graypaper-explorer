@@ -186,7 +186,7 @@ export const accounts: Def[] = [
     paperNote: 'Eq. (historicallookup), accounts.tex:116. The paper first specifies $\\Lambda$ (accounts.tex:84) with a narrower domain; see the notes.',
     summary: 'The preimage of $h$ as it was available to the account at timeslot $t$, or $\\R{const.none}$: lets in-core code look up data deterministically against a recent, possibly unfinalized view.',
     notes: [
-      'Specification (accounts.tex:84): it is used only with $t$ in the last $\\R{const.D}$ timeslots, $t \\in \\N_{(\\H_T - \\mathsf{D}) \\dots \\H_T}$, and it gives either the preimage or $\\R{const.none}$. Within that window a recently finalized view of the chain is enough to compute it.',
+      'Specification (accounts.tex:84): it is used only with $t$ in the last $\\R{const.D}$ timeslots, $t \\in \\N_{(\\F{header.timeslot}{\\H} - \\mathsf{D}) \\dots \\F{header.timeslot}{\\H}}$, and it gives either the preimage or $\\R{const.none}$. Within that window a recently finalized view of the chain is enough to compute it.',
     ],
     group: G.lookups,
     source: s('9.2.2 Semantics'),

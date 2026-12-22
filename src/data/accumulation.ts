@@ -384,8 +384,8 @@ export const accumulation: Def[] = [
     nameSource: 'ours',
     type: String.raw`\tuple{\sequence{\R{transfer}}, \R{fn.powerset}(\R{set.serviceId}), \R{fn.powerset}(\R{set.serviceId}), \dictionary{\R{set.serviceId}}{\R{serviceAccount}}} \to \tuple{\sequence{\R{transfer}}, \sequence{\R{transfer}}}`,
     body: lines(
-      String.raw`T^*(\sq{}, \mathbf{s}, \mathbf{i}, \mathbf{d}) \equiv \tup{\sq{}, \sq{}}`,
-      ...cases(String.raw`T^*(\sq{t} \concat \mathbf{t}, \mathbf{s}, \mathbf{i}, \mathbf{d})`, [
+      String.raw`\R{fn.partitionTransfers.star}(\sq{}, \mathbf{s}, \mathbf{i}, \mathbf{d}) \equiv \tup{\sq{}, \sq{}}`,
+      ...cases(String.raw`\R{fn.partitionTransfers.star}(\sq{t} \concat \mathbf{t}, \mathbf{s}, \mathbf{i}, \mathbf{d})`, [
         [String.raw`\tup{\mathbf{t}^!, \sq{t} \concat \mathbf{t}^Q}`, String.raw`\text{if } q`],
         [String.raw`\tup{\sq{t} \concat \mathbf{t}^!, \mathbf{t}^Q}`, String.raw`\text{otherwise}`],
       ]),
@@ -395,7 +395,7 @@ export const accumulation: Def[] = [
         [String.raw`\mathbf{i}`, String.raw`\text{if } q \vee d \notin \R{fn.keys}(\mathbf{d})`],
         [String.raw`\mathbf{i} \cup \set{d}`, String.raw`\text{otherwise}`],
       ]),
-      String.raw`\quad \tup{\mathbf{t}^!, \mathbf{t}^Q} = T^*(\mathbf{t}, \mathbf{s}, \mathbf{i}', \mathbf{d})`,
+      String.raw`\quad \tup{\mathbf{t}^!, \mathbf{t}^Q} = \R{fn.partitionTransfers.star}(\mathbf{t}, \mathbf{s}, \mathbf{i}', \mathbf{d})`,
       String.raw`\quad d = \F{transfer.dest}{t}`,
     ),
     paper: String.raw`\begin{aligned}
@@ -502,7 +502,7 @@ export const accumulation: Def[] = [
 &\ps¬stagingset' = (\Delta(\pr¬delegator)_\ao¬poststate)_\ps¬stagingset ,\quad \forall c \in \coreindex : \ps¬authqueue'\sub{c} = ((\Delta(\pr¬assigners\sub{c})_\ao¬poststate)_\ps¬authqueue)\sub{c} \\
 &\mathbf{m} = \set{\build{\kv{s}{M(s)}}{s \in \keys{\ps¬accounts}, M(s) \ne \none}} ,\quad \mathbf{n} = \bigcup_{s \in \mathbf{s}}((\Delta(s)_\ao¬poststate)_\ps¬accounts \setminus \keys{\ps¬accounts})
 \end{aligned}`,
-    paperNote: 'The definitions of N, Δ and M are on their own pages.',
+    paperNote: String.raw`The definitions of $\R{fn.accPar.N}$, $\R{fn.accPar.acc}$ and $\R{fn.accPar.M}$ are on their own pages.`,
     summary: 'One round: accumulate every service with work, free gas or incoming transfers, each on its own from the same starting state, then combine their results.',
     notes: [
       'Each privilege goes to whatever the manager changed it to; if the manager left it, to whatever the holder changed it to. So a privilege is owned, and the manager can be removed.',

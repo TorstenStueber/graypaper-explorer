@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { HashRouter, Link, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import type { Mode } from './model/expand'
 import { get } from './model/graph'
@@ -13,7 +13,7 @@ import { Timeline } from './components/Timeline'
 import { ReaderChapter, ReaderContents } from './components/Reader'
 import { KindBadge } from './components/KindBadge'
 import { SymbolIndex } from './components/SymbolIndex'
-import { NotationContext, Prose, Tex, Primary, Secondary, signature } from './components/Tex'
+import { NotationContext, Prose, Primary, Secondary, TypeSig } from './components/Tex'
 
 type Hover = { id: string; x: number; y: number }
 
@@ -24,8 +24,8 @@ function Tooltip({ hover }: { hover: Hover | null }) {
   const scope = d.scope ? get(d.scope) : undefined
   return (
     <div
-      className="pointer-events-none fixed z-50 max-w-sm rounded-lg border border-slate-200 bg-white p-3 text-sm shadow-lg"
-      style={{ left: Math.min(hover.x, window.innerWidth - 400), top: hover.y + 8 }}
+      className="pointer-events-none fixed z-50 w-[26rem] rounded-lg border border-slate-200 bg-white p-3 text-sm shadow-lg"
+      style={{ left: Math.min(hover.x, window.innerWidth - 440), top: hover.y + 8 }}
     >
       <div className="flex items-baseline gap-2">
         <Primary d={d} className="text-base" />
@@ -34,12 +34,12 @@ function Tooltip({ hover }: { hover: Hover | null }) {
       </div>
       {d.type && (
         <div className="mt-1 text-slate-700">
-          <Tex tex={`: ${signature(d)}`} />
+          <TypeSig d={d} />
         </div>
       )}
       {scope && <div className="mt-1 text-xs text-slate-500">local to {scope.id}</div>}
       <div className="mt-1 text-slate-600">
-        <Prose text={d.summary} />
+        <Prose of={d} text={d.summary} />
       </div>
     </div>
   )
@@ -114,8 +114,11 @@ function Shell() {
     if (hover?.id !== el.dataset.ref) setHover({ id: el.dataset.ref!, x: r.left, y: r.bottom })
   }
 
+  const { pathname } = location
+  // One object per mode: every formula on the page depends on it.
+  const notation = useMemo(() => ({ mode, setMode }), [mode]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <NotationContext.Provider value={{ mode, setMode }}>
+    <NotationContext.Provider value={notation}>
       <div className="flex h-screen flex-col bg-slate-50 text-slate-900" onClick={onClick} onMouseOver={onOver}>
         <header className="flex items-center gap-4 border-b border-slate-200 bg-white px-4 py-2">
           <Link to="/" className="font-semibold">
@@ -155,7 +158,7 @@ function Shell() {
           <aside className="w-80 shrink-0 border-r border-slate-200 bg-white">
             <SymbolIndex />
           </aside>
-          <main className="min-w-0 flex-1 overflow-y-auto">
+          <main data-path={pathname} className="min-w-0 flex-1 overflow-y-auto">
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/def/:id" element={<DefPage />} />

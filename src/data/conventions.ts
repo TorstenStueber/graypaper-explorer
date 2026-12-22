@@ -26,7 +26,7 @@ export const conventions: Convention[] = [
   },
   {
     id: 'mod',
-    title: 'Modulo is Euclidean, and \\(\\bmod\\) is the same operator',
+    title: 'Modulo is Euclidean, and "mod" is the same operator',
     text: String.raw`$a \rem b$ (written $\bmod$ in places) is the remainder in $\N_b$, also for negative $a$: $a \rem b = a - b\lfloor a \div b \rfloor$. The paper does not say which modulo it means for negative numbers; in the one place where the operand can be negative, every common definition gives the same result.`,
     triage: ['Q-NOT-7', 'C6-2'],
   },
@@ -39,7 +39,7 @@ export const conventions: Convention[] = [
   {
     id: 'abs',
     title: 'Absolute value and sign',
-    text: String.raw`On a number, $|x|$ is the absolute value and $\mathrm{sgn}(x)$ its sign, as usual. (On a set or sequence, $|\cdot|$ is its size, $\R{fn.len}$.)`,
+    text: String.raw`On a number, $\lvert x \rvert$ is the absolute value and $\mathrm{sgn}(x)$ its sign, as usual. (On a set or sequence, $|\cdot|$ is its size, $\R{fn.len}$.)`,
     triage: ['C6-4'],
   },
   {
@@ -69,7 +69,7 @@ export const conventions: Convention[] = [
   {
     id: 'vrf-output',
     title: 'The VRF output of a set of signatures',
-    text: String.raw`The paper applies $\R{fn.vrfOutput}$ to the set of valid signatures or proofs, e.g. $\mathcal{Y}(\overset{\backsim}{\mathbb{V}}_k^m\langle x\rangle)$. It means the output of any element of that set; all of them have the same output.`,
+    text: String.raw`The paper applies $\R{fn.vrfOutput}$ to the set of valid signatures or proofs, e.g. $\R{fn.vrfOutput}(\R{set.bsSignature}_k^m\langle x\rangle)$. It means the output of any element of that set; all of them have the same output.`,
     triage: ['Q-NOT-18'],
   },
 ]

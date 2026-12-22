@@ -336,7 +336,7 @@ export const safrole: Def[] = [
     type: String.raw`\sequence{\R{validatorKey}} \to \sequence{\R{validatorKey}}`,
     body: lines(
       String.raw`\R{fn.Phi}(\mathbf{k}) \equiv \big[\, k' \;\big\vert\; k \orderedin \mathbf{k} \,\big]`,
-      String.raw`\quad \text{where } k' = \R{const.nullKey} \text{ if } \F{validatorKey.ed25519}{k} \in \R{state.psi}'_O \text{, else } k`,
+      String.raw`\quad \text{where } k' = \R{const.nullKey} \text{ if } \F{validatorKey.ed25519}{k} \in \R{state.psi.O.next} \text{, else } k`,
     ),
     paper: String.raw`\Phi(\mathbf{k}) \equiv \sq{\build{\begin{rcases} \nullvalkey &\when \vkX_\vk¬ed \in \offenders' \\ \vkX &\otherwise \end{rcases}}{\vkX \orderedin \mathbf{k}}}`,
     summary: 'Replace the keys of known offenders by the null key.',
@@ -446,7 +446,7 @@ export const safrole: Def[] = [
     nameSource: 'ours',
     body: String.raw`\R{pred.sealValid.i} \equiv \cyclic{\R{state.gamma.sealer.next}[\F{header.timeslot}{\H}]}`,
     summary: 'The slot-sealer entry for this block\'s slot.',
-    notes: ['Equal to $\\gamma_S\'[m\']$, since $\\gamma_S\'$ has $\\mathsf{E}$ entries (Q-SAF-7).'],
+    notes: ['Equal to $\\R{state.gamma.sealer}\'[\\R{derived.phaseNext}]$, since $\\gamma_S\'$ has $\\mathsf{E}$ entries (Q-SAF-7).'],
     group: G.seal,
     source: s('6.4 Sealing and Entropy Accumulation'),
   },
@@ -595,7 +595,7 @@ export const safrole: Def[] = [
     ),
     paper: String.raw`F\colon \tuple{\hash,\,\sequence{\valkey}} \to \sequence[\Cepochlen]{\bskey},\ \tup{r,\, \mathbf{k}} \mapsto \sq{\build{\cyclic{\mathbf{k}\sub{\decode[4]{\blake{r \concat \encode[4]{i}}_{\dots 4}}}}_\vk¬bs}{i \in \epochindex}}`,
     summary: 'Fallback slot sealers: for each slot, a validator chosen pseudo-randomly from the entropy $r$.',
-    notes: ['Bound: $i < \\mathsf{E} = 600$, so $\\mathcal{E}_4(i)$ is defined.'],
+    notes: ['Bound: $i < \\mathsf{E} = 600$, so $\\R{fn.encodeFixed}_4(i)$ is defined.'],
     remarks: [
       'Corrected: [Q-SAF-5] The paper builds the sequence with $i \\in \\N_{\\mathsf{E}}$, the unordered form, where the order is what matters; §3.7.1 requires $\\orderedin$ for that.',
       'Name ours: the paper calls it $F$, a name also used in §8 for an unrelated function.',
@@ -656,7 +656,7 @@ export const safrole: Def[] = [
     name: String.raw`\mathsf{proof}`,
     nameSource: 'ours',
     macro: 'xt¬proof',
-    type: String.raw`\R{set.ringProof}_{\R{state.gamma.root.next}}^{\sq{}}\big\langle \R{const.XT} \concat \R{state.eta}'_2 \R{op.append} i_e \big\rangle`,
+    type: String.raw`\R{set.ringProof}_{\R{state.gamma.root.next}}^{\sq{}}\big\langle \R{const.XT} \concat \R{state.eta}'_2 \R{op.append} \F{ticketProof.entryIndex}{i} \big\rangle`,
     summary: 'A ring proof against the next epoch\'s ring root, with $\\eta\'_2$ and the entry index as context. Its VRF output is the ticket identifier.',
     group: G.tickets,
     source: s('6.7 The Extrinsic and Tickets'),
@@ -729,7 +729,7 @@ export const safrole: Def[] = [
     name: String.raw`\mathit{ticketsValid}`,
     nameSource: 'ours',
     body: lines(
-      String.raw`\R{derived.newTickets} = \sqorderuniqby{x_y}{x \in \R{derived.newTickets}}`,
+      String.raw`\R{derived.newTickets} = \sqorderuniqby{\F{set.ticket.id}{x}}{x \in \R{derived.newTickets}}`,
       String.raw`\wedge\ \set{\build{\F{set.ticket.id}{x}}{x \in \R{derived.newTickets}}}`,
       String.raw`\quad \R{rel.disjoint} \set{\build{\F{set.ticket.id}{x}}{x \in \F{state.gamma.accumulator}{\R{state.gamma}}}}`,
       String.raw`\wedge\ \R{derived.newTickets} \subseteq \R{state.gamma.accumulator.next}`,
@@ -748,7 +748,7 @@ export const safrole: Def[] = [
     name: String.raw`\mathit{ticketAccumulator}'`,
     nameSource: 'ours',
     body: lines(
-      String.raw`\R{state.gamma.accumulator.next} \equiv \overrightarrow{\sqorderby{x_y}{x \in \R{derived.newTickets} \concat \mathbf{a}}}^{\R{const.E}}`,
+      String.raw`\R{state.gamma.accumulator.next} \equiv \overrightarrow{\sqorderby{\F{set.ticket.id}{x}}{x \in \R{derived.newTickets} \concat \mathbf{a}}}^{\R{const.E}}`,
       String.raw`\quad \text{where } \mathbf{a} = \sq{} \text{ if } ${epochChange} \text{, else } \F{state.gamma.accumulator}{\R{state.gamma}}`,
     ),
     paper: String.raw`\ticketaccumulator' \equiv {\overrightarrow{\sqorderby{x_\st¬id}{x \in \mathbf{n} \cup \begin{cases} \none\ &\when e' > e \\ \ticketaccumulator\ &\otherwise \end{cases}}~}}^\Cepochlen`,

@@ -150,7 +150,7 @@ export const merklization: Def[] = [
     ),
     paper: String.raw`L\colon \tup{k, v} \mapsto \begin{cases} \sq{1, 0} \concat \text{bits}(\encode[1]{\len{v}})\interval{2}{} \concat \text{bits}(k) \concat \text{bits}(v) \concat \sq{0, 0, \dots} &\when \len{v} \le 32\\ \sq{1, 1, 0, 0, 0, 0, 0, 0} \concat \text{bits}(k) \concat \text{bits}(\blake{v}) &\otherwise \end{cases}`,
     summary: 'A leaf node: $1$, then $0$ and the value itself (padded with zeros, its length in six bits) if it is at most 32 octets, or $1$ and the value\'s hash otherwise; the 31-octet key between.',
-    notes: ['Blob argument: $v$ is a blob by the type of $L$.', 'Bound: in the first case $|v| \\le 32 < 2^8$.'],
+    notes: ['Blob argument: $v$ is a blob by the type of $\\R{fn.trieLeaf}$.', 'Bound: in the first case $|v| \\le 32 < 2^8$.'],
     group: G.trie,
     source: stateSrc('Node Encoding and Trie Identification'),
   },

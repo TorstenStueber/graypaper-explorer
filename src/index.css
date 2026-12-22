@@ -8,7 +8,8 @@
 .formula [data-ref]:hover {
   background-color: rgb(253 230 138);
 }
-.formula.highlight-links [data-ref] {
+.formula.highlight-links [data-ref],
+.highlight-links .formula [data-ref] {
   color: rgb(29 78 216);
 }
 .katex-display {
@@ -42,4 +43,29 @@
    let clicks through to the links underneath. */
 .katex svg {
   pointer-events: none;
+}
+
+/* Types are blocks (so that they wrap to their box) but read as text. */
+.signature .katex-display {
+  margin: 0;
+  padding: 0.1rem 0;
+}
+.signature .katex-display > .katex {
+  text-align: left;
+}
+.signature .katex-display > .katex {
+  font-size: 1.1em;
+}
+
+/* The symbol index has close to a thousand entries: lay out only those in view. */
+.index-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1.75rem;
+}
+
+/* Reading chapters hold up to 140,000 elements: lay out only the cards near
+   the viewport. */
+.reader-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 40rem;
 }

@@ -11,7 +11,7 @@ import { stage, timelineKey } from '../model/transition'
 import { KindBadge } from './KindBadge'
 import { paperTex } from '../model/expand'
 import { LocalGraph } from './DepGraph'
-import { Prose, SymRef, Tex, Primary, Secondary, signature } from './Tex'
+import { Prose, SymRef, Tex, Primary, Secondary, TypeSig, labelWidth, useNotation } from './Tex'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -33,7 +33,7 @@ function DefRow({ d }: { d: Def }) {
         <Secondary d={d} />
       </span>
       <span className="truncate text-sm text-slate-500">
-        <Prose text={d.summary} />
+        <Prose of={d} text={d.summary} />
       </span>
     </Link>
   )
@@ -75,15 +75,15 @@ function Unfold({ ids }: { ids: string[] }) {
                 <Secondary d={d} />
               </span>
               {d.type && (
-                <span className="pointer-events-none text-sm text-slate-500">
-                  <Tex tex={`: ${signature(d)}`} />
+                <span className="pointer-events-none flex w-full min-w-0 text-sm text-slate-500">
+                  <TypeSig d={d} />
                 </span>
               )}
             </button>
             {open[id] && (
               <div className="border-t border-slate-100 px-4 py-2 text-sm">
-                <Prose text={d.summary} />
-                {d.body && <Tex tex={d.body} display className="highlight-links" />}
+                <Prose of={d} text={d.summary} />
+                {d.body && <Tex of={d} tex={d.body} display className="highlight-links" />}
                 <Link to={`/def/${id}`} className="text-xs text-blue-700 hover:underline">
                   open →
                 </Link>
@@ -100,32 +100,32 @@ function Unfold({ ids }: { ids: string[] }) {
 function NestedDetail({ d, body = true, showPaper = true }: { d: Def; body?: boolean; showPaper?: boolean }) {
   return (
     <>
-      {body && d.body && <Tex tex={d.body} display className="highlight-links" />}
+      {body && d.body && <Tex of={d} tex={d.body} display className="highlight-links" />}
       {!showPaper && d.paperNote && (
         <div className="text-xs text-slate-500">
-          <Prose text={d.paperNote} />
+          <Prose of={d} text={d.paperNote} />
         </div>
       )}
       {showPaper && d.paper && (
         <div className="mt-1 rounded border border-dashed border-slate-300 bg-slate-100/60 px-3 py-1">
           <div className="text-[10px] uppercase tracking-wider text-slate-400">Paper, verbatim</div>
-          <Tex tex={paperTex(d.paper, d.source.file)} display className="paper" />
+          <Tex verbatim tex={paperTex(d.paper, d.source.file)} display className="paper" />
           {d.paperNote && (
             <div className="text-xs text-slate-500">
-              <Prose text={d.paperNote} />
+              <Prose of={d} text={d.paperNote} />
             </div>
           )}
         </div>
       )}
       {d.notes?.map((n, i) => (
         <p key={`n${i}`} className="mt-1 text-sm text-slate-600">
-          <Prose text={n} />
+          <Prose of={d} text={n} />
         </p>
       ))}
       <IssueBoxes d={d} compact />
       {presentationRemarks(d).map((n, i) => (
         <p key={`r${i}`} className="mt-1 rounded bg-orange-50 px-2 py-1 text-sm text-orange-950">
-          <Prose text={n} />
+          <Prose of={d} text={n} />
         </p>
       ))}
     </>
@@ -140,7 +140,7 @@ function SharedPaper({ d, kids }: { d: Def; kids: Def[] }) {
       {texts.map((t) => (
         <div key={t} className="mt-3 rounded-lg border border-dashed border-slate-300 bg-slate-100/60 px-4 py-3">
           <div className="text-[10px] uppercase tracking-wider text-slate-400">Gray Paper, verbatim, for the {kids.length > 1 ? 'items' : 'item'} above</div>
-          <Tex tex={paperTex(t, d.source.file)} display className="paper" />
+          <Tex verbatim tex={paperTex(t, d.source.file)} display className="paper" />
         </div>
       ))}
     </>
@@ -160,6 +160,7 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
   const scope = d.scope ? get(d.scope) : undefined
   const record = d.of ? get(d.of) : undefined
   const loc = (locals.get(d.id) ?? []).filter((x) => !d.steps?.includes(x))
+  const { mode } = useNotation()
   return (
     <>
       <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
@@ -200,7 +201,7 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
             </Link>
           </h3>
         ) : (
-          <h1 className="text-3xl">
+          <h1 className={labelWidth(d, mode) > 18 ? 'text-xl' : 'text-3xl'}>
             <Primary d={d} />
           </h1>
         )}
@@ -217,8 +218,8 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
           </span>
         )}
         {d.type && (
-          <span className="text-lg text-slate-700">
-            <Tex tex={`: ${signature(d)}`} className="highlight-links" />
+          <span className="flex w-full min-w-0 items-start text-lg text-slate-700">
+            <TypeSig d={d} className="highlight-links" />
             {d.typeInferred && (
               <span className="ml-2 rounded bg-yellow-100 px-1 text-[10px] uppercase text-yellow-800" title="The paper does not state this type; it was inferred.">
                 inferred
@@ -229,35 +230,35 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
       </header>
 
       <p className="mt-3 text-slate-800">
-        <Prose text={d.summary} />
+        <Prose of={d} text={d.summary} />
       </p>
       {d.kind === 'record' && (
         <p className="mt-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
           <span className="font-semibold">Notation.</span> This is a type (a set of tuples).{' '}
           {d.typeSym ? (
             <>
-              The paper calls it <Tex tex={d.typeSym} /> and writes a typical element as <Tex tex={d.sym} />
+              The paper calls it <Tex as="paper" tex={d.typeSym} /> and writes a typical element as <Tex as="paper" tex={d.sym} />
             </>
           ) : (
             <>
-              The paper has no symbol for it; it writes a typical element as <Tex tex={d.sym} />
+              The paper has no symbol for it; it writes a typical element as <Tex as="paper" tex={d.sym} />
             </>
           )}
           {d.elementNote ? <>, where <Prose text={d.elementNote} /></> : <>, a variable name with no meaning of its own</>}
           . A field <Tex tex={String.raw`\mathsf{x}`} /> is a projection{' '}
           <Tex tex={String.raw`${d.name} \to \ldots`} />: the paper writes it applied to that element,{' '}
-          <Tex tex={String.raw`${d.sym}_{\mathrm{x}}`} />; readable names call the field{' '}
+          <Tex as="paper" tex={String.raw`${d.sym}_{\mathrm{x}}`} />; readable names call the field{' '}
           <Tex tex={String.raw`${d.name}.\mathsf{x}`} /> and write its application to a value{' '}
           <Tex tex={String.raw`v` + '.' + String.raw`\mathsf{x}`} />.
         </p>
       )}
 
       {(d.body || d.paper) && (
-        <Section title={d.paper ? 'Definition — restructured, then as in the paper' : 'Definition'}>
+        <Section title={d.paper && d.body ? 'Definition — restructured, then as in the paper' : 'Definition'}>
           <div className={d.paper && d.body ? 'grid gap-3' : ''}>
             {d.body && (
               <div className="min-w-0 rounded-lg border border-slate-200 bg-white px-4 py-3">
-                <Tex tex={d.body} display className="highlight-links" />
+                <Tex of={d} tex={d.body} display className="highlight-links" />
               </div>
             )}
             {d.paper && (
@@ -265,10 +266,10 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
                 <div className="text-[10px] uppercase tracking-wider text-slate-400">
                   Gray Paper §{d.source.section}, verbatim
                 </div>
-                <Tex tex={paperTex(d.paper, d.source.file)} display className="paper" />
+                <Tex verbatim tex={paperTex(d.paper, d.source.file)} display className="paper" />
                 {d.paperNote && (
                   <div className="text-xs text-slate-500">
-                    <Prose text={d.paperNote} />
+                    <Prose of={d} text={d.paperNote} />
                   </div>
                 )}
               </div>
@@ -282,12 +283,12 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
           {d.external ? (
             <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
               <span className="mr-2 rounded bg-slate-200 px-1 text-[10px] uppercase text-slate-700">external</span>
-              Defined outside the Gray Paper: <Prose text={d.external} />
+              Defined outside the Gray Paper: <Prose of={d} text={d.external} />
             </div>
           ) : (
             <div className="rounded-lg border border-dashed border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
               <span className="mr-2 rounded bg-amber-200 px-1 text-[10px] uppercase text-amber-900">not yet encoded</span>
-              Defined in the Gray Paper, <Prose text={d.pending!} /> That section is not part of this explorer yet.
+              Defined in the Gray Paper, <Prose of={d} text={d.pending!} /> That section is not part of this explorer yet.
             </div>
           )}
         </Section>
@@ -324,7 +325,7 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
                         <Secondary d={st} />
                       </span>
                       <span className="text-slate-600">
-                        <Prose text={st.summary} />
+                        <Prose of={st} text={st.summary} />
                       </span>
                     </Link>
                     <NestedDetail d={st} showPaper={ownPaper(st, d, d.steps!.map((x) => get(x)!))} />
@@ -352,12 +353,12 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
                       <Secondary d={l} />
                     </span>
                     {l.type && (
-                      <span className="pointer-events-none text-slate-600">
-                        <Tex tex={`: ${l.type}`} />
+                      <span className="pointer-events-none flex w-full min-w-0 text-slate-600">
+                        <TypeSig d={l} />
                       </span>
                     )}
                     <span className="text-slate-600">
-                      <Prose text={l.summary} />
+                      <Prose of={l} text={l.summary} />
                     </span>
                   </Link>
                   <NestedDetail d={l} showPaper={ownPaper(l, d, loc.map((x) => get(x)!))} />
@@ -374,7 +375,7 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
           <ul className="list-disc space-y-1 pl-5 text-slate-700">
             {d.notes.map((n, i) => (
               <li key={i}>
-                <Prose text={n} />
+                <Prose of={d} text={n} />
               </li>
             ))}
           </ul>
@@ -392,7 +393,7 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
           <ul className="space-y-1 rounded-lg border border-orange-200 bg-orange-50 px-4 py-2 text-sm text-orange-950">
             {presentationRemarks(d).map((n, i) => (
               <li key={i}>
-                <Prose text={n} />
+                <Prose of={d} text={n} />
               </li>
             ))}
           </ul>
@@ -405,12 +406,12 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
 
 function FieldTable({ ids }: { ids: string[] }) {
   return (
-          <table className="w-full text-sm">
+          <table className="w-full table-fixed text-sm">
             <thead className="text-left text-xs text-slate-400">
               <tr>
-                <th className="py-1 pr-3 font-normal">Paper</th>
-                <th className="py-1 pr-3 font-normal">Name</th>
-                <th className="py-1 pr-3 font-normal">Type</th>
+                <th className="w-16 py-1 pr-3 font-normal">Paper</th>
+                <th className="w-40 py-1 pr-3 font-normal">Name</th>
+                <th className="w-2/5 py-1 pr-3 font-normal">Type</th>
                 <th className="py-1 font-normal">Meaning</th>
               </tr>
             </thead>
@@ -423,7 +424,7 @@ function FieldTable({ ids }: { ids: string[] }) {
                     <td className="py-1 pr-3">
                       <Link to={`/def/${fid}`} className="hover:underline">
                         <span className="pointer-events-none">
-                          <Tex tex={f.sym} />
+                          <Tex as="paper" tex={f.sym} />
                         </span>
                       </Link>
                     </td>
@@ -434,9 +435,9 @@ function FieldTable({ ids }: { ids: string[] }) {
                         </span>
                       </Link>
                     </td>
-                    <td className="py-1 pr-3 whitespace-nowrap">{f.type && <Tex tex={f.type} className="highlight-links" />}</td>
+                    <td className="py-1 pr-3">{f.type && <Tex of={f} tex={f.type} display className="signature highlight-links" />}</td>
                     <td className="py-1 text-slate-600">
-                      <Prose text={f.summary} />
+                      <Prose of={f} text={f.summary} />
                     </td>
                   </tr>
                   {(f.body || f.paper || f.notes || f.remarks) && (

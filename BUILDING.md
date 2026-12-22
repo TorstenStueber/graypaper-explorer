@@ -167,8 +167,9 @@ rest sequentially, with one checkpoint after the first large section.
 - [ ] Generated tables were regenerated from the pinned paper source.
 - [ ] Every formula link is reachable: run the elementFromPoint probe (see
   LESSONS.md, UI) over all reader chapters, at a narrow and a wide window.
-- [ ] `npm run build` passes. Check the main pages in the browser in both
-  notations and at narrow and wide widths.
+- [ ] `npm run build` passes.
+- [ ] `scripts/sweep.browser.js`, run in the production build, reports no
+  defect on any page, in both notations.
 - [ ] LESSONS.md has the new lessons, and STYLE.md the new conventions.
 
 ## Generated definitions

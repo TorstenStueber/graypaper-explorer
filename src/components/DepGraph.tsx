@@ -2,9 +2,9 @@ import { Link } from 'react-router-dom'
 import { get, readingOrder, usedBy, uses } from '../model/graph'
 import { defs } from '../data'
 import { kindColor } from './meta'
-import { Primary, Secondary } from './Tex'
+import { labelWidth, Primary, Secondary, useNotation } from './Tex'
 
-const W = 170
+const MIN_W = 170
 const H = 52
 const GX = 70
 const GY = 16
@@ -33,6 +33,9 @@ function edgesOf(nodes: Set<string>): [string, string][] {
 export function DepGraph({ ids, focus }: { ids: string[]; focus?: string }) {
   const nodes = new Set(ids.map(node).filter((x): x is string => !!x))
   const edges = edgesOf(nodes)
+  const { mode } = useNotation()
+  // Wide enough for the longest label: 17 px per em, plus the dot and padding.
+  const W = Math.max(MIN_W, ...[...nodes].map((n) => Math.ceil(labelWidth(get(n)!, mode) * 17 + 44)))
   const deps = new Map<string, string[]>([...nodes].map((n) => [n, []]))
   for (const [a, b] of edges) deps.get(a)!.push(b)
 
@@ -66,7 +69,7 @@ export function DepGraph({ ids, focus }: { ids: string[]; focus?: string }) {
   const height = Math.max(...cols.map((c) => c.length)) * (H + GY) - GY
 
   return (
-    <div className="overflow-auto rounded-lg border border-slate-200 bg-white p-4">
+    <div data-graph className="overflow-auto rounded-lg border border-slate-200 bg-white p-4">
       <div className="relative" style={{ width, height }}>
         <svg className="absolute inset-0" width={width} height={height}>
           <defs>
@@ -135,7 +138,7 @@ export function GraphPage() {
   return (
     <article className="p-8">
       <h1 className="mb-1 text-2xl font-semibold">Dependency graph</h1>
-      <p className="mb-4 text-slate-600">All definitions in this slice, layered so each one appears right of everything it uses.</p>
+      <p className="mb-4 text-slate-600">All definitions, layered so each one appears right of everything it uses.</p>
       <DepGraph ids={defs.map((d) => d.id)} />
     </article>
   )

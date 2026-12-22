@@ -2,8 +2,8 @@
 
 For the Yellow Paper the readable names came from the Python execution specs.
 The Gray Paper has no single executable specification, so we must choose a
-source. This document lists the options and recommends one. Nothing is
-decided until reviewed.
+source. This document lists the options and recommends one. It was the
+proposal; what is in force is in STYLE.md (Readable names).
 
 ## What needs a name
 

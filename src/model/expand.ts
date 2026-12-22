@@ -1,4 +1,6 @@
 import { expandPaper } from './paperTex'
+import { infixIds, rewrite, type VarMap } from './notation'
+import { wrapFormula } from './wrap'
 import type { Def } from './types'
 
 export type Mode = 'paper' | 'names'
@@ -33,8 +35,10 @@ const link = (id: string, tex: string) => `\\htmlData{ref=${id}}{${tex}}`
  * paper's macros freely; without a source file, the scope is the paper's
  * last file (all local macros still defined at the end).
  */
-export function expand(tex: string, mode: Mode, get: (id: string) => Def | undefined, file = DEFAULT_FILE): string {
-  return expandPaper(expandLinks(tex, mode, get), file)
+export function expand(tex: string, mode: Mode, get: (id: string) => Def | undefined, vars: VarMap = {}, left?: (t: string) => void, limit?: number): string {
+  const visible = (t: string) => expandPaper(expandLinks(t, mode, get), DEFAULT_FILE)
+  const r = rewrite(tex, mode, vars, left)
+  return visible(limit ? wrapFormula(r, limit, visible, mode === 'names') : r)
 }
 
 const DEFAULT_FILE = 'text/definitions.tex'
@@ -48,9 +52,22 @@ function expandLinks(tex: string, mode: Mode, get: (id: string) => Def | undefin
       const d = get(id)
       if (!d) out += `\\color{red}{\\text{??${id}}}`
       else {
-        const shown = refLabel(d, mode, get)
-        out += `{${link(id, expandLinks(shown, mode, get))}}`
+        const op = mode === 'names' && infixIds[id]
+        const shown = op ? `\\mathit{${op}}` : refLabel(d, mode, get)
+        out += op ? `\\mathbin{${link(id, shown)}}` : `{${link(id, expandLinks(shown, mode, get))}}`
       }
+      i = next
+    } else if (tex.startsWith('\\Lk{', i)) {
+      // A link whose text is given.
+      const [id, n1] = readArg(tex, i + 3)
+      const [shown, n2] = readArg(tex, n1)
+      out += `{${link(id, expandLinks(shown, mode, get))}}`
+      i = n2
+    } else if (tex.startsWith('\\Fd{', i)) {
+      // A field named on its own, as in ⟨source: …, dest: …⟩.
+      const [id, next] = readArg(tex, i + 3)
+      const d = get(id)!
+      out += `{${link(id, mode === 'names' ? d.name : (d.sub ?? d.sym))}}`
       i = next
     } else if (tex.startsWith('\\F{', i)) {
       const [id, n1] = readArg(tex, i + 2)
@@ -75,7 +92,6 @@ function expandLinks(tex: string, mode: Mode, get: (id: string) => Def | undefin
 
 /**
  * How a reference to a definition is typeset.
- *  - Sets keep the paper's notation in both modes; it is already standard.
  *  - Records are types: their type name, or in paper mode the paper's symbol
  *    for the type if it has one (𝔸). Their `sym` is only the paper's notation
  *    for a typical element, such as σ[a].
@@ -85,7 +101,6 @@ function expandLinks(tex: string, mode: Mode, get: (id: string) => Def | undefin
  *    actual value instead.)
  */
 export function refLabel(d: Def, mode: Mode, get: (id: string) => Def | undefined): string {
-  if (d.kind === 'set') return d.ref ?? d.sym
   if (d.kind === 'record') return mode === 'paper' && d.typeSym ? d.typeSym : d.name
   if (d.kind === 'field' && mode === 'names') {
     const rec = d.of ? get(d.of) : undefined

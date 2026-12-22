@@ -12,12 +12,12 @@ export function readingLink(id: string) {
   return p && `/read/${chapters[p.chapter].slug}?at=${encodeURIComponent(id)}`
 }
 
-function Intro({ text }: { text: string }) {
+function Intro({ text, of }: { text: string; of: string }) {
   return (
     <div className="space-y-3 text-[15px] leading-relaxed text-slate-800">
       {text.split(/\n\s*\n/).map((para, i) => (
         <p key={i}>
-          <Prose text={para} />
+          <Prose of={of} text={para} />
         </p>
       ))}
     </div>
@@ -27,7 +27,7 @@ function Intro({ text }: { text: string }) {
 function Card({ d }: { d: Def }) {
   const later = forwardRefs(d)
   return (
-    <section id={`def-${d.id}`} className="scroll-mt-4 rounded-xl border border-slate-200 bg-white/60 p-6">
+    <section id={`def-${d.id}`} className="reader-card scroll-mt-4 rounded-xl border border-slate-200 bg-white/60 p-6">
       <DefContent d={d} inReader />
       {later.length > 0 && (
         <p className="mt-4 text-xs text-slate-500">
@@ -120,7 +120,7 @@ export function ReaderChapter() {
       </div>
       <h1 className="mt-1 text-3xl font-semibold">{c.title}</h1>
       <div className="mt-4 max-w-[900px]">
-        <Intro text={c.intro} />
+        <Intro of={`chapter.${c.slug}`} text={c.intro} />
       </div>
       {list.length > 0 && (
         <div className="mt-8 space-y-6">

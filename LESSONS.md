@@ -413,3 +413,48 @@ the definition.
 - **Quote the paper verbatim.** Two thirds of the hand-checked rows were only
   there because the quote had been retyped, split or abridged. Copying the
   source lets a script do the comparison.
+
+## Readable names everywhere
+
+- **Names for definitions are half the job.** With only definitions named, a
+  formula in names mode still read `encode(p)[i]`: arguments, bound variables
+  and where-values were symbols. Those need names per definition. A compact
+  table (one line per definition, inherited along the scope) made some two
+  thousand of them manageable.
+- **Rewrite centrally, do not edit the data.** Bare paper macros, operators
+  and type brackets are turned into links by one function, for bodies and
+  prose alike. Editing hundreds of formulas by hand would have missed some.
+- **Let the rewriter report what it could not name.** "Everywhere" is only
+  true if the build fails on a leftover. The first version of that check
+  skipped the timeline's notes, and leftovers were exactly there: list every
+  source of text the app shows, and check all of them.
+- **Prose about the paper's notation must keep the symbols.** "The paper
+  writes x for …" becomes nonsense when x is replaced.
+- **Break lines by machine.** 248 bodies were too wide with names. Breaking
+  them by hand would have fixed one width only. An estimated width is good
+  enough for choosing breaks; what is slightly off is scaled.
+- **Prove that a formatter changes nothing.** Comparing the content before
+  and after breaking found that tuple types had silently got other brackets.
+- **Test layout code at build time as well.** An endless recursion in the
+  line breaker passed the type check and the build, and froze the page.
+
+## Performance with many formulas
+
+- Measure in the production build before optimising; typesetting was not the
+  problem (60 ms for all formulas of the paper).
+- The index of all definitions was rendered again on every navigation and
+  hover: memoise its rows and use plain links with one click handler.
+- Fitting formulas one at a time forced a layout of the page for each. Do all
+  writes, then all reads, then all writes.
+- `content-visibility: auto` on reading cards and index rows, with fitting
+  driven by the resize observer, took the largest chapter (140,000 elements)
+  from over 5 s to 0.4 s.
+- Automated page sweeps must know when a page has arrived. Counting elements
+  measured the previous page; `<main data-path>` settles it.
+
+## Shell and data files
+
+- An unquoted heredoc expands `$v`, `$k` and `$-` in LaTeX. It damaged the
+  erasure-coding text unnoticed, since the result still rendered. Quote the
+  delimiter (`<<'EOF'`); the check now also refuses prose with an odd number
+  of `$`.

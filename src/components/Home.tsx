@@ -42,7 +42,7 @@ export function Home() {
                 <Secondary d={d} className="text-slate-600" />
               </div>
               <div className="mt-1 text-sm text-slate-500">
-                <Prose text={d.summary} />
+                <Prose of={d} text={d.summary} />
               </div>
             </Link>
           )
@@ -77,16 +77,15 @@ export function Home() {
           presentation (overloaded letters, repeated conditions, hidden dependencies).
         </li>
         <li>
-          In readable-names mode, one font per kind: <Tex tex={String.raw`\mathbb{N}`} /> sets,{' '}
-          <Tex tex={String.raw`\mathbf{Header}`} /> record types, <Tex tex={String.raw`\mathsf{gasLimit}`} /> fields,{' '}
-          <Tex tex={String.raw`\mathit{expectedBaseFee}`} /> functions and predicates,{' '}
-          <Tex tex={String.raw`\mathrm{LONDON\_BLOCK}`} /> constants.
+          In readable-names mode every notion shows its name, with one font per kind: <Tex as="names" tex={String.raw`\R{set.serviceId}`} /> sets,{' '}
+          <Tex as="names" tex={String.raw`\R{header}`} /> record types, <Tex as="names" tex={String.raw`\Fd{header.timeslot}`} /> fields,{' '}
+          <Tex as="names" tex={String.raw`\R{fn.shuffle}`} /> functions, predicates and variables,{' '}
+          <Tex as="names" tex={String.raw`\R{const.gasGeminiconst}`} /> constants. The dashed boxes headed "Gray Paper …, verbatim" always keep the paper's notation.
         </li>
-        <li>Definitions with a dashed box on the right show the paper's original equation beside the restructured one.</li>
+        <li>The dashed box under a definition shows the paper's original equation, verbatim.</li>
         <li>
           In the index, <span className="text-[10px] text-slate-400">ext</span> marks something defined outside the
-          paper (e.g. Keccak-256) and <span className="text-[10px] text-amber-600">todo</span> something defined in a
-          part of the paper not encoded yet.
+          paper (e.g. Keccak-256).
         </li>
         <li>Local definitions (where-clauses) are indented in the index and say which definition they belong to.</li>
       </ul>

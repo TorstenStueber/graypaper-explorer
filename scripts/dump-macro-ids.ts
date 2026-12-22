@@ -22,6 +22,13 @@ for (const [k, ids] of byMacro) {
   else if (ids.length === 1) out[k] = ids[0]
   else console.log(`ambiguous \\${k}: ${ids.join(', ')} (left unlinked)`)
 }
+// Record fields, by their `¬` macro: X_\\sa¬balance is the projection of X.
+const fields: Record<string, string> = {}
+for (const d of defs) if (d.kind === 'field' && d.macro?.includes('¬')) {
+  if (d.macro in fields) throw new Error(`two fields share \\${d.macro}`)
+  fields[d.macro] = d.id
+}
+writeFileSync('scripts/field-ids.json', JSON.stringify(fields, null, 1) + '\n')
 writeFileSync('scripts/macro-ids.json', JSON.stringify(out, null, 1) + '\n')
 // The readable name's length in characters, for generators that pack lines.
 const nameLen: Record<string, number> = {}

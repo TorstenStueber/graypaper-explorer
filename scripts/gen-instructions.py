@@ -94,8 +94,8 @@ NOTES = {
     141: [r'The operand of $\rem$ may be negative; $\rem$ is the Euclidean remainder, so the result is in range (Q-PVM-12).'],
     151: [r'$\R{fn.sext}_8$ is the identity on a 64-bit value (Q-PVM-14).'],
     152: [r'$\R{fn.sext}_8$ is the identity on a 64-bit value (Q-PVM-14).'],
-    218: [r'$\varphi_D$ is the register\'s value before the instruction, also when $r_A$ or $r_B$ equals $r_D$ (Q-PVM-30).'],
-    219: [r'$\varphi_D$ is the register\'s value before the instruction, also when $r_A$ or $r_B$ equals $r_D$ (Q-PVM-30).'],
+    218: [r"$\varphi_D$ is the register's value before the instruction, also when $r_A$ or $r_B$ equals $r_D$ (Q-PVM-30)."],
+    219: [r"$\varphi_D$ is the register's value before the instruction, also when $r_A$ or $r_B$ equals $r_D$ (Q-PVM-30)."],
 }
 
 # Bodies too wide to read: name the signed operands, as the paper does for the 32-bit forms.
@@ -227,7 +227,7 @@ for k, (key, c) in enumerate(classes.items()):
     links = ', '.join(r'$\R{instr.%s}$' % n.replace('\\_', '_') for n in c['names'])
     out.append('    summary: ' + json.dumps(f"The gas-model costs of {links}: cycles to finish, decode slots, and execution units (ALU, load, store, multiply, divide) to start.") + ',')
     if c['macros']:
-        out.append('    remarks: ' + json.dumps(['Name ours: the paper names this row by the table macro' + ('s ' if len(c['macros']) > 1 else ' ') + ', '.join('\\texttt{' + m + '}' for m in sorted(c['macros'])) + '.']) + ',')
+        out.append('    remarks: ' + json.dumps(['Name ours: the paper names this row by the table macro' + ('s ' if len(c['macros']) > 1 else ' ') + ', '.join('$\\texttt{' + m + '}$' for m in sorted(c['macros'])) + '.']) + ',')
     out.append("    group: 'PVM gas cost tables',")
     out.append(f'    source: {gsrc},')
     out.append('  },')

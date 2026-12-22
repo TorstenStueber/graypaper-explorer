@@ -44,11 +44,11 @@ function IssueRow({ iss }: { iss: Issue }) {
             <span className="ml-auto shrink-0 text-xs text-slate-400">§{iss.def.source.section.split(' ')[0]}</span>
           </div>
           <div className="text-slate-700 group-open:hidden">
-            <Prose text={firstSentence(iss.text)} />
+            <Prose of={iss.def} text={firstSentence(iss.text)} />
           </div>
         </summary>
         <div className="mt-1 text-slate-800">
-          <Prose text={iss.text} />
+          <Prose of={iss.def} text={iss.text} />
         </div>
       </details>
     </li>
@@ -72,7 +72,7 @@ export function Issues() {
         an inconsistency whose fix is clear from the paper itself. The definitions here use the fixed version.{' '}
         <span className={`rounded px-1 ${issueStyle.open.badge}`}>Open issues</span> are places where the paper is
         ambiguous, incomplete or inconsistent and the right reading is not obvious; each says which reading the
-        definitions here use, and why. Ids refer to our triage notes. Click a line for the full text.
+        definitions here use, and why. Ids refer to our notes. Click a line for the full text.
       </p>
       <KindFilter kind={kind} set={(k) => setParams(k === 'all' ? {} : { kind: k })} />
       {byTheme(list).map(([theme, l]) => (
@@ -119,7 +119,7 @@ export function IssueTheme() {
               <span className="ml-auto text-xs text-slate-500">§{iss.def.source.section}</span>
             </div>
             <p className="mt-2">
-              <Prose text={iss.text} />
+              <Prose of={iss.def} text={iss.text} />
             </p>
           </li>
         ))}

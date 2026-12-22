@@ -15,9 +15,9 @@ export function Notation() {
           <li key={c.id} id={c.id} className="rounded-lg border border-slate-200 p-4">
             <h2 className="text-lg font-semibold">{c.title}</h2>
             <p className="mt-2 text-slate-800">
-              <Prose text={c.text} />
+              <Prose of={`convention.${c.id}`} text={c.text} />
             </p>
-            <p className="mt-1 text-xs text-slate-500">Triage: {c.triage.join(', ')}</p>
+            <p className="mt-1 text-xs text-slate-500">Our notes: {c.triage.join(', ')}</p>
           </li>
         ))}
       </ul>

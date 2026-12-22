@@ -32,18 +32,33 @@ Ids never change once committed; names may.
 
 ## Readable names
 
-1. Take the name from `ethereum/execution-specs`, fork `shanghai`, converted to camelCase:
-   `calculate_base_fee_per_gas` → `calculateBaseFeePerGas`, header field `receipt_root` → `receiptRoot`.
-2. Constants keep the spec's UPPER_SNAKE_CASE (`ELASTICITY_MULTIPLIER`).
-3. If the spec has no counterpart (the paper slices things differently), invent a short,
-   descriptive camelCase name and say so in a remark ("Name ours; no counterpart in the
-   execution specs.").
+Every notion has one, and names mode shows it everywhere: headings, bodies,
+types, prose, timeline, graph and index. Where a name comes from is recorded
+in `nameSource` (NAMING.md) and shown next to it.
+
+1. **Definitions:** `name`. Never a symbol (`\mathbb{N}`); the check refuses it.
+2. **Variables** (arguments, bound variables, where-values): one line per
+   definition in `src/data/vars.ts`, `id: g=gasLeft **m=memory …`. `**x` is
+   bold, `^x` Fraktur, `~x` barred, `x_y` subscripted. A definition inherits
+   the names of its scope or record, then the global ones. Families use a
+   pattern (`host.*`); chapters and conventions have their own lines.
+3. **Counting letters** (i, j, k, n, x, y and the type variables T, X) may stay.
+4. **Fields** are written `\F{field}{value}`, a field on its own `\Fd{field}`.
+   A paper-style subscript `x_f` would show as a subscript in names mode; the
+   check refuses it.
+5. **Quoting the paper.** A formula in prose that talks about the paper's own
+   notation keeps its symbols. `proseParts` (src/model/vars.ts) recognises
+   such clauses by their wording ("the paper writes …", "the symbol …"); use
+   `\P{…}` where it cannot.
+
+Paper macros need no special treatment: `src/model/notation.ts` turns a bare
+macro into a link to the definition that has it as `sym` or `macro`.
 
 ## Fonts (readable-names mode)
 
 | Kind | Font | Example |
 |------|------|---------|
-| set | blackboard, paper notation | $\mathbb{N}_{256}$ |
+| set | `\mathit`, capitalised | *Natural*, *ServiceId* |
 | record type | `\mathbf` | **Header** |
 | field | `\mathsf` | $\mathsf{gasLimit}$ |
 | function, predicate, local, procedure step | `\mathit` | *calculateBaseFeePerGas* |
@@ -152,15 +167,20 @@ or wrong; they may be wrong themselves. The app then records the defect
 
 ## Long formulas break like source code
 
-A body must fit the definition box (600 px) in both notations; readable
-names are much wider than symbols, so check both. Break it the way code is
-broken: a big call gets one argument per line, a big sequence or set one
-element per line, each indented under its head; a long case distinction
-puts the definiendum on its own line. Use the helpers in
-`src/data/layout.ts` (`lines`, `call`, `block`, `cases`). A long
-subexpression may move into a `where` line. The paper's verbatim text is
-never re-broken. Check: open `#/dev/widths` (KaTeX widths cannot be
-measured in Node), which must say "All bodies fit".
+Every body and type must fit its box in both notations. Lay bodies out by
+hand for the paper's notation, with the helpers in `src/data/layout.ts`
+(`lines`, `call`, `block`, `cases`): a big call gets one argument per line, a
+long case distinction puts the definiendum on its own line. Readable names
+are up to twice as wide, and boxes differ in width, so rows that still do not
+fit are broken automatically (`src/model/wrap.ts`): at wide gaps, then at the
+loosest operator, then inside the widest bracket, each level indented. The
+paper's verbatim text is never re-broken: it is set smaller, down to 60 %, and
+then scrolls.
+
+Checks: `npm run check` breaks every body and type at four widths in both
+modes and compares the content before and after. Widths themselves can only be
+measured in a browser: `scripts/sweep.browser.js` visits every page and lists
+what overflows; `#/dev/widths` checks the bodies alone.
 
 ## Defects of the paper are not presentation remarks
 

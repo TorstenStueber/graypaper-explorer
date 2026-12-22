@@ -4,6 +4,10 @@ import { Link } from 'react-router-dom'
 import { defs } from '../data'
 import { expand, type Mode } from '../model/expand'
 import { get } from '../model/graph'
+import { varsOf } from '../model/vars'
+
+/** Size of display formulas, in px (KaTeX sets them at 1.21 em). */
+export const EM = 19.36
 
 /** Width of the definition box's formula area, in px (DefPage at max width). */
 export const BOX = 600
@@ -23,7 +27,7 @@ export function WidthCheck() {
     for (const d of defs)
       if (d.body)
         for (const mode of ['paper', 'names'] as Mode[]) {
-          el.innerHTML = katex.renderToString(expand(d.body, mode, get), { displayMode: true, trust: true, strict: false, throwOnError: false })
+          el.innerHTML = katex.renderToString(expand(d.body, mode, get, varsOf(d), undefined, BOX / EM), { displayMode: true, trust: true, strict: false, throwOnError: false })
           const w = el.querySelector('.katex-html')!.getBoundingClientRect().width
           if (w > BOX) out.push([d.id, mode, Math.round(w)])
         }

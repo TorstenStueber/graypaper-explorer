@@ -2,6 +2,9 @@ import katex from 'katex'
 import { readdirSync, readFileSync } from 'node:fs'
 import { defs } from '../src/data'
 import { check, get } from '../src/model/graph'
+import { proseParts, varsOf } from '../src/model/vars'
+import { vars } from '../src/data/vars'
+import { acknowledged, edges, nodes } from '../src/data/transition'
 import { expand, paperTex, type Mode } from '../src/model/expand'
 import { chapters } from '../src/data/chapters'
 import { conventions } from '../src/data/conventions'
@@ -59,7 +62,9 @@ const hasNote = (d: (typeof defs)[number], prefix: string) =>
 // C1 (questions/sweeps/C1-tuples.md): where a body lists three or more
 // fields of one record, they appear in the record's order, or the
 // definition says "Paper reorders:".
+// Host functions are generated row by row, so their order is the paper's.
 for (const d of defs) {
+  if (d.id.startsWith('host.')) continue
   const byRecord = new Map<string, number[]>()
   for (const m of (d.body ?? '').matchAll(/\\F\{([^}]+)\}/g)) {
     const f = get(m[1])
@@ -182,12 +187,41 @@ for (const d of defs) {
   for (const mode of ['paper', 'names'] as Mode[])
     for (const t of tex) {
       try {
-        const bad = unsafeMathml(katex.renderToString(expand(t, mode, get), opts))
+        const bad = unsafeMathml(katex.renderToString(expand(t, mode, get, varsOf(d)), opts))
         if (bad) throw new Error(`MathML would break in the browser: ${bad}`)
       } catch (e) {
         problems.push(`${d.id} [${mode}]: ${(e as Error).message.split('\n')[0]}`)
       }
     }
+}
+
+// Breaking a long formula (model/wrap.ts) must give valid TeX with the same
+// content, whatever the width of the box.
+{
+  // What breaking may change: rows, alignment, indentation, bracket sizes.
+  const content = (t: string) =>
+    t
+      .replace(/\\(begin|end)\{(aligned|cases)\}|\\\\|&|\\q?quad(?![A-Za-z])|\\(left|right|middle|big|Big)(?![A-Za-z])\.?|\\[ ,;:!]|\{\}|\s/g, '')
+      .replace(/\\(mid|vert)(?![A-Za-z])|\|/g, '|')
+      .replace(/[{}]/g, '')
+  for (const d of defs)
+    for (const t of [d.body, d.type])
+      if (t)
+        for (const mode of ['paper', 'names'] as Mode[])
+          for (const limit of [14, 24, 34, 60])
+            try {
+              const wrapped = expand(t, mode, get, varsOf(d), undefined, limit)
+              katex.renderToString(wrapped, { ...opts, displayMode: true })
+              const a = content(expand(t, mode, get, varsOf(d)))
+              const b = content(wrapped)
+              if (a !== b) {
+                let i = 0
+                while (a[i] === b[i]) i++
+                throw new Error(`content changed: …${a.slice(Math.max(0, i - 20), i + 40)}… became …${b.slice(Math.max(0, i - 20), i + 40)}…`)
+              }
+            } catch (e) {
+              problems.push(`${d.id} [${mode}, broken at ${limit} em]: ${(e as Error).message.split('\n')[0]}`)
+            }
 }
 
 // Chapter intros: every link resolves, every formula renders.
@@ -203,6 +237,39 @@ for (const c of chapters) {
       }
     }
 }
+
+// Names mode leaves no symbol behind: every variable of a definition has a
+// readable name (src/data/vars.ts) and every notion a link. Only counting
+// letters and formulas quoted from the paper keep their letters.
+const leftovers = (where: string, of: Def | string | undefined, formulas: string[], prose: string[]) => {
+  const left = new Set<string>()
+  const all = [...formulas, ...prose.flatMap((t) => proseParts(t).filter((p) => p.math && !p.quoted).map((p) => p.s))]
+  for (const t of all) {
+    const out = expand(t, 'names', get, varsOf(of), (v) => left.add(v))
+    // A field is written x.field; a subscripted one is the paper's x_f, not linked with \\F.
+    for (const m of out.matchAll(/_[{(\s]*\\htmlData\{ref=([^}]*)\}/g)) if (get(m[1])?.kind === 'field') problems.push(`${where}: field ${m[1]} is a subscript in names mode (use \\F)`)
+  }
+  // TeX outside $…$ would show as source.
+  for (const t of prose) for (const p of proseParts(t)) if (!p.math && /\\|[α-ωΑ-Ω]/.test(p.s)) problems.push(`${where}: raw TeX or a bare symbol in prose: ${p.s.trim().slice(0, 60)}`)
+  if (left.size) problems.push(`${where}: no readable name for ${[...left].join(' ')} (add it to src/data/vars.ts, or link it)`)
+}
+const texts = (d: Def) => [d.summary, d.paperNote, d.elementNote, d.external, ...(d.notes ?? []), ...(d.remarks ?? [])].filter(Boolean) as string[]
+for (const d of defs) leftovers(d.id, d, [d.body, d.type].filter(Boolean) as string[], texts(d))
+for (const c of chapters) leftovers(`chapter ${c.slug}`, `chapter.${c.slug}`, [], [c.title, c.intro])
+for (const c of conventions) leftovers(`convention ${c.id}`, `convention.${c.id}`, [], [c.title, c.text])
+for (const e of edges) if (e.added) leftovers(`timeline ${e.out.join()}`, undefined, [], [e.added])
+for (const e of acknowledged) leftovers(`timeline ${e.out}`, undefined, [], [e.why])
+for (const [k, n] of Object.entries(nodes)) if (!n.def) leftovers(`timeline ${k}`, undefined, [n.sym], [])
+for (const id of Object.keys(vars)) if (!/\*$|^(chapter|convention)\./.test(id) && !get(id)) problems.push(`src/data/vars.ts names variables of ${id}, which does not exist`)
+for (const d of defs) {
+  if (!d.nameSource) problems.push(`${d.id}: nameSource is missing (NAMING.md)`)
+  // A definition named by its own symbol has no readable name.
+  const n = d.name.replace(/\\math(it|sf|rm|bf|tt)\{[^{}]*\}/g, '').replace(/\\langle|\\rangle|\\dagger|\\ddagger|\\!|\\_/g, '')
+  if (/\\[A-Za-z]/.test(n)) problems.push(`${d.id}: its name ${d.name} is a symbol`)
+}
+
+// A lone $ means a formula was cut, e.g. by a shell expanding $x in a heredoc.
+for (const d of defs) for (const t of texts(d)) if ((t.replace(/\\\$/g, '').match(/\$/g) ?? []).length % 2) problems.push(`${d.id}: unbalanced $ in "${t.slice(0, 80)}"`)
 
 if (problems.length) {
   console.error(problems.join('\n'))

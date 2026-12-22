@@ -14,6 +14,8 @@ export interface TNode {
   kind: NodeKind
   /** The definition, once encoded. Missing means not yet encoded. */
   def?: string
+  /** Defined together with others in one equation: that definition. */
+  jointly?: string
   /** Definitions of the value's components: a reference to one is a reference to the value. */
   parts?: string[]
 }
@@ -63,9 +65,9 @@ export const nodes: Record<string, TNode> = {
   "rho'": { sym: String.raw`\availassignments'`, kind: 'posterior', def: 'state.rho.next' },
   "omega'": { sym: String.raw`\ready'`, kind: 'posterior', def: 'state.omega.next' },
   "xi'": { sym: String.raw`\accumulated'`, kind: 'posterior', def: 'state.xi.next' },
-  "chi'": { sym: String.raw`\privileges'`, kind: 'posterior' },
-  "iota'": { sym: String.raw`\stagingset'`, kind: 'posterior' },
-  "phi'": { sym: String.raw`\authqueue'`, kind: 'posterior' },
+  "chi'": { sym: String.raw`\privileges'`, kind: 'posterior', jointly: 'state.accumulated.next' },
+  "iota'": { sym: String.raw`\stagingset'`, kind: 'posterior', jointly: 'state.accumulated.next' },
+  "phi'": { sym: String.raw`\authqueue'`, kind: 'posterior', jointly: 'state.accumulated.next' },
   "theta'": { sym: String.raw`\lastaccout'`, kind: 'posterior', def: 'state.theta.next' },
   "beta_H'": { sym: String.raw`\recenthistory'`, kind: 'posterior', def: 'state.recentHistory.next' },
   "beta_B'": { sym: String.raw`\accoutbelt'`, kind: 'posterior', def: 'state.accOutLog.next' },
@@ -101,7 +103,7 @@ export const edges: Edge[] = [
   {
     out: ["beta_B'"],
     from: ['beta_B', "theta'"],
-    added: String.raw`The paper's graph has no line for $\accoutbelt'$, which recent_history.tex:32 computes from $\accoutbelt$ and $\lastaccout'$ (triage Q-NOT-20).`,
+    added: String.raw`The paper's graph has no line for $\accoutbelt'$, which recent_history.tex:32 computes from $\accoutbelt$ and $\lastaccout'$ (note Q-NOT-20).`,
   },
   { out: ["delta'"], from: ['E_P', 'delta++', "tau'"] },
   { out: ["alpha'"], from: ['H', 'E_G', "phi'", 'alpha'] },
@@ -116,16 +118,16 @@ export const acknowledged: { out: string; extra?: string[]; missing?: string[]; 
   {
     out: "beta_H'",
     extra: ['beta_B'],
-    why: String.raw`$\recenthistory'$ uses $\mathcal{M}_R(\accoutbelt')$, and $\accoutbelt'$ is computed from $\accoutbelt$, which the paper's line does not list (triage Q-NOT-20).`,
+    why: String.raw`$\recenthistory'$ uses $\R{fn.mmrSuperPeak}(\accoutbelt')$, and $\accoutbelt'$ is computed from $\accoutbelt$, which the paper's line does not list (note Q-NOT-20).`,
   },
-  { out: "gamma'", extra: ["tau'"], missing: ['H'], why: String.raw`$\safrole'$: the epoch indices $e'$ and $m'$ are computed from $\thetime'$, which is $\H_\¬timeslot$; the paper's line lists $\theheader$ for it.` },
-  { out: "kappa'", extra: ["tau'"], missing: ['H'], why: String.raw`$\activeset'$: the epoch indices $e'$ and $m'$ are computed from $\thetime'$, which is $\H_\¬timeslot$; the paper's line lists $\theheader$ for it.` },
-  { out: "lambda'", extra: ["tau'"], missing: ['H'], why: String.raw`$\previousset'$: the epoch indices $e'$ and $m'$ are computed from $\thetime'$, which is $\H_\¬timeslot$; the paper's line lists $\theheader$ for it.` },
-  { out: "eta'", extra: ["tau'"], why: String.raw`$\entropy'$: the epoch indices $e'$ and $m'$ are computed from $\thetime'$, which is $\H_\¬timeslot$; the paper's line lists $\theheader$ for it.` },
+  { out: "gamma'", extra: ["tau'"], missing: ['H'], why: String.raw`$\safrole'$: the epoch indices $\R{derived.epochNext}$ and $\R{derived.phaseNext}$ are computed from $\thetime'$, which is $\F{header.timeslot}{\H}$; the paper's line lists $\theheader$ for it.` },
+  { out: "kappa'", extra: ["tau'"], missing: ['H'], why: String.raw`$\activeset'$: the epoch indices $\R{derived.epochNext}$ and $\R{derived.phaseNext}$ are computed from $\thetime'$, which is $\F{header.timeslot}{\H}$; the paper's line lists $\theheader$ for it.` },
+  { out: "lambda'", extra: ["tau'"], missing: ['H'], why: String.raw`$\previousset'$: the epoch indices $\R{derived.epochNext}$ and $\R{derived.phaseNext}$ are computed from $\thetime'$, which is $\F{header.timeslot}{\H}$; the paper's line lists $\theheader$ for it.` },
+  { out: "eta'", extra: ["tau'"], why: String.raw`$\entropy'$: the epoch indices $\R{derived.epochNext}$ and $\R{derived.phaseNext}$ are computed from $\thetime'$, which is $\F{header.timeslot}{\H}$; the paper's line lists $\theheader$ for it.` },
   {
     out: 'rho++',
     extra: ['H', 'kappa', "kappa'"],
-    why: String.raw`$\availassignmentspostassurances$ drops reports that time out, against $\H_\¬timeslot$, and all reports when $|\activeset| \ne |\activeset'|$; and $\justbecameavailable$ counts assurances against $|\activeset|$. The paper's line lists only $\xtassurances$ and $\availassignmentspostjudgment$ (triage Q-REP-14).`,
+    why: String.raw`$\availassignmentspostassurances$ drops reports that time out, against $\F{header.timeslot}{\H}$, and all reports when $|\activeset| \ne |\activeset'|$; and $\justbecameavailable$ counts assurances against $|\activeset|$. The paper's line lists only $\xtassurances$ and $\availassignmentspostjudgment$ (note Q-REP-14).`,
   },
   {
     out: "rho'",
@@ -135,13 +137,13 @@ export const acknowledged: { out: string; extra?: string[]; missing?: string[]; 
   {
     out: 'R*',
     extra: ['omega', 'H', 'xi', 'kappa'],
-    why: String.raw`$\justbecameavailable^*$ also takes the queued reports from $\ready$, edits them against $\accumulated$ and picks the queue by $\H_\¬timeslot$; and $\justbecameavailable$ counts assurances against $|\activeset|$. The paper's line lists only $\xtassurances$ and $\availassignmentspostjudgment$ (triage Q-ACM-16, Q-REP-14).`,
+    why: String.raw`$\justbecameavailable^*$ also takes the queued reports from $\ready$, edits them against $\accumulated$ and picks the queue by $\F{header.timeslot}{\H}$; and $\justbecameavailable$ counts assurances against $|\activeset|$. The paper's line lists only $\xtassurances$ and $\availassignmentspostjudgment$ (note Q-ACM-16, Q-REP-14).`,
   },
   {
     out: "omega'",
     extra: ["xi'", 'H', 'rho+', 'E_A', 'kappa'],
     missing: ['R*', 'delta', 'chi', 'iota', 'phi'],
-    why: String.raw`The paper's line gives the inputs of the whole tuple $\tup{\ready', \accumulated', \accountspostxfer, \privileges', \stagingset', \authqueue', \lastaccout', \accumulationstatistics}$; this component, defined on its own, uses only some of them, and the others through $\justbecameavailable^*$ and $\accumulationstatistics$. It also reads $\accumulated'$ and $\H_\¬timeslot$, and $\justbecameavailable^Q$ (from $\xtassurances$ and $\availassignmentspostjudgment$).`,
+    why: String.raw`The paper's line gives the inputs of the whole tuple $\tup{\ready', \accumulated', \accountspostxfer, \privileges', \stagingset', \authqueue', \lastaccout', \accumulationstatistics}$; this component, defined on its own, uses only some of them, and the others through $\justbecameavailable^*$ and $\accumulationstatistics$. It also reads $\accumulated'$ and $\F{header.timeslot}{\H}$, and $\R{derived.availQueued}$ (from $\xtassurances$ and $\availassignmentspostjudgment$).`,
   },
   {
     out: "xi'",
@@ -167,16 +169,16 @@ export const acknowledged: { out: string; extra?: string[]; missing?: string[]; 
   {
     out: "pi'",
     extra: ['rho+', 'kappa', "tau'"],
-    why: String.raw`The core statistics count the newly available reports $\justbecameavailable$, which are computed from $\availassignmentspostjudgment$ and $\xtassurances$ against $|\activeset|$ (Q-REP-14); and the epoch rollover compares $\thetime$ with $\thetime' = \H_\¬timeslot$.`,
+    why: String.raw`The core statistics count the newly available reports $\justbecameavailable$, which are computed from $\availassignmentspostjudgment$ and $\xtassurances$ against $|\activeset|$ (Q-REP-14); and the epoch rollover compares $\thetime$ with $\thetime' = \F{header.timeslot}{\H}$.`,
   },
   {
     out: "psi'",
     extra: ['kappa', 'lambda', 'tau'],
-    why: String.raw`Judgments are checked against the keys of $\activeset$ or $\previousset$, chosen by comparing the verdict's epoch with that of $\thetime$; offenders must be keys of $\activeset \cup \previousset$. The paper's line lists only $\xtdisputes$ and $\disputes$ (triage Q-DIS-11).`,
+    why: String.raw`Judgments are checked against the keys of $\activeset$ or $\previousset$, chosen by comparing the verdict's epoch with that of $\thetime$; offenders must be keys of $\activeset \cup \previousset$. The paper's line lists only $\xtdisputes$ and $\disputes$ (note Q-DIS-11).`,
   },
   {
     out: 'rho+',
     extra: ['kappa', 'lambda', 'tau'],
-    why: String.raw`$\availassignmentspostjudgment$ uses the verdicts' outcomes, which count judgments against the size of $\activeset$ or $\previousset$, chosen by the epoch of $\thetime$ (triage Q-DIS-11).`,
+    why: String.raw`$\availassignmentspostjudgment$ uses the verdicts' outcomes, which count judgments against the size of $\activeset$ or $\previousset$, chosen by the epoch of $\thetime$ (note Q-DIS-11).`,
   },
 ]

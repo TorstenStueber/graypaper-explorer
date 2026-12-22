@@ -29,7 +29,7 @@ export function IssueBoxes({ d, compact = false }: { d: Def; compact?: boolean }
             <IssueBadge issue={iss} />
           </Link>
           <div className="mt-1">
-            <Prose text={iss.text} />
+            <Prose of={iss.def} text={iss.text} />
           </div>
         </div>
       ))}

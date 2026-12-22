@@ -118,7 +118,7 @@ export const reporting: Def[] = [
     String.raw`V_{\mathbf{E}_A}`,
     'assurancesValid',
     lines(
-      String.raw`\R{xt.assurances} = \sqorderuniqby{a_v}{a \in \R{xt.assurances}}`,
+      String.raw`\R{xt.assurances} = \sqorderuniqby{\F{assurance.validator}{a}}{a \in \R{xt.assurances}}`,
       String.raw`\wedge\ \forall a \in \R{xt.assurances} :`,
       String.raw`\quad \F{assurance.signature}{a} \in \R{set.edSignature}_{k}\langle m \rangle`,
       String.raw`\quad \text{where } k = \F{validatorKey.ed25519}{\R{state.kappa}[\F{assurance.validator}{a}]}`,

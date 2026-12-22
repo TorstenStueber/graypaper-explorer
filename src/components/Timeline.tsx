@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { edges, nodes, type NodeKind } from '../data/transition'
 import { get } from '../model/graph'
@@ -12,18 +12,23 @@ const kindStyle: Record<NodeKind, string> = {
   posterior: 'border-emerald-300 bg-emerald-50',
 }
 
+/** The symbol or name of a value; encoded ones go through \\R, so that readable-names mode shows their names. */
+function NodeSym({ k }: { k: string }) {
+  const d = nodes[k].def ? get(nodes[k].def) : undefined
+  return <Tex tex={d && !d.pending ? `\\R{${d.id}}` : nodes[k].sym} />
+}
+
 /** A value of the graph: its symbol, linked to its definition once encoded. */
 function Value({ k, hot, setHot }: { k: string; hot: Set<string>; setHot: (k: string | null) => void }) {
   const n = nodes[k]
   const d = n.def ? get(n.def) : undefined
-  const encoded = d && !d.pending
-  const cls = `inline-flex items-baseline gap-1 rounded border px-2 py-0.5 ${kindStyle[n.kind]} ${hot.has(k) ? 'ring-2 ring-amber-400' : ''} ${encoded ? '' : 'opacity-60'}`
-  // Encoded values go through \\R, so that readable-names mode shows their names.
-  const inner = <Tex tex={encoded ? `\\R{${d.id}}` : n.sym} />
+  const target = d && !d.pending ? d.id : n.jointly
+  const cls = `inline-flex items-baseline gap-1 rounded border px-2 py-0.5 ${kindStyle[n.kind]} ${hot.has(k) ? 'ring-2 ring-amber-400' : ''} ${target ? '' : 'opacity-60'}`
+  const inner = <NodeSym k={k} />
   return (
-    <span id={k} className="scroll-mt-24" onMouseEnter={() => setHot(k)} onMouseLeave={() => setHot(null)} title={encoded ? undefined : 'Not yet encoded'}>
-      {encoded ? (
-        <Link to={`/def/${encodeURIComponent(d.id)}`} className={`${cls} hover:underline`}>
+    <span id={k} className="scroll-mt-24" onMouseEnter={() => setHot(k)} onMouseLeave={() => setHot(null)} title={target ? undefined : 'Not yet encoded'}>
+      {target ? (
+        <Link to={`/def/${encodeURIComponent(target)}`} className={`${cls} hover:underline`}>
           <span className="pointer-events-none">{inner}</span>
         </Link>
       ) : (
@@ -51,7 +56,7 @@ export function Timeline() {
       <p className="mt-2 max-w-4xl text-slate-700">
         The state transition as the paper's dependency graph states it (§4.2). Each stage needs only the block and values
         from earlier stages; values in one stage can be computed in parallel. Hover a value to see what it is computed from
-        and what uses it. Values not yet encoded are faded.
+        and what uses it.
       </p>
       <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-600">
         {(['input', 'prior', 'intermediate', 'posterior'] as NodeKind[]).map((k) => (
@@ -107,11 +112,11 @@ export function Timeline() {
           <ul className="mt-2 space-y-2">
             {diffs.map((d) => (
               <li key={d.out} className="rounded-lg border border-orange-200 bg-orange-50 p-3 text-sm text-orange-950">
-                <Tex tex={nodes[d.out].sym} /> also uses{' '}
-                {d.extra.length ? d.extra.map((k) => <Tex key={k} tex={nodes[k].sym + '\\ '} />) : 'nothing more'}
+                <NodeSym k={d.out} /> also uses{' '}
+                {d.extra.length ? d.extra.map((k) => <Fragment key={k}><NodeSym k={k} /> </Fragment>) : 'nothing more'}
                 {d.missing.length > 0 && (
                   <>
-                    {' '}and does not use {d.missing.map((k) => <Tex key={k} tex={nodes[k].sym + '\\ '} />)}
+                    {' '}and does not use {d.missing.map((k) => <Fragment key={k}><NodeSym k={k} /> </Fragment>)}
                   </>
                 )}
                 {d.why && (
