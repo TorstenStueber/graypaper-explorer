@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsx scripts/check.ts && tsx scripts/check-wrap.ts && tsx scripts/render-paper.ts && tsx scripts/coverage.ts && tsc -b && vite build",
+    "build:app": "tsc -b && vite build",
+    "deploy": "scripts/deploy.sh",
     "lint": "oxlint",
     "preview": "vite preview",
     "check": "tsx scripts/check.ts",

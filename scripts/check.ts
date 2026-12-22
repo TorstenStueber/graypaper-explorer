@@ -1,5 +1,5 @@
 import katex from 'katex'
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { defs, typedTwice, typedUnknown } from '../src/data'
 import { check, get } from '../src/model/graph'
 import { proseParts, varsOf } from '../src/model/vars'
@@ -114,8 +114,15 @@ for (const d of defs) {
 
 // Every "Corrected:" or "Open issue:" remark cites a triage entry that
 // exists, so the Corrections and Open issues pages stay in step with triage/.
-const triageHas = (id: string) => triage.includes(`| ${id} |`) || triage.includes(`| ${id} / `)
-const triage = readdirSync('triage').filter((f) => f.endsWith('.md')).map((f) => readFileSync(`triage/${f}`, 'utf8')).join('\n')
+// The entries themselves are working notes that are not published; their ids
+// are listed in triage-ids.json, which must match them where they exist.
+const triageIds = new Set<string>(JSON.parse(readFileSync('scripts/triage-ids.json', 'utf8')))
+const triageHas = (id: string) => triageIds.has(id)
+if (existsSync('triage')) {
+  const triage = readdirSync('triage').filter((f) => f.endsWith('.md')).map((f) => readFileSync(`triage/${f}`, 'utf8')).join('\n')
+  const found = new Set([...triage.matchAll(/^\| ([A-Z][A-Z0-9-]*\d) (?:\||\/)/gm)].map((m) => m[1]))
+  for (const id of new Set([...found, ...triageIds])) if (!found.has(id) || !triageIds.has(id)) problems.push(`scripts/triage-ids.json is out of step with triage/: ${id}`)
+}
 // Conventions: links resolve, triage ids exist.
 for (const c of conventions) {
   for (const m of c.text.matchAll(/\\[RF]\{([^}]+)\}/g)) if (!get(m[1])) problems.push(`convention ${c.id}: unknown reference ${m[1]}`)
