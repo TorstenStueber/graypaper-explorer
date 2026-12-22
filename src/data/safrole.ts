@@ -476,7 +476,7 @@ export const safrole: Def[] = [
     ),
     paper: String.raw`\H_\¬vrfsig \in \bssignature{\H_\¬authorbskey}{\Xentropy \concat \banderout{\H_\¬sealsig}}{\sq{}}`,
     summary: 'The entropy source is a VRF signature by the author, on an empty message, with the seal\'s VRF output as context.',
-    notes: ['Its context is fixed by the seal, so the author cannot bias the entropy it contributes.'],
+    notes: ['Not circular, although the seal signs a header that contains this signature: the seal\'s output does not depend on the message it signs. The author can compute it first, and cannot bias it.'],
     remarks: ['Name ours: $V_V$ is our symbol.'],
     group: G.seal,
     source: s('6.4 Sealing and Entropy Accumulation'),

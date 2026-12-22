@@ -169,9 +169,14 @@ The markers, the seal and the entropy signature serve block production, which th
         title: 'Shared randomness',
         intro: t`Choosing block authors, assigning cores and selecting audits all need randomness that nobody can steer much. JAM takes it from verifiable random functions: a Bandersnatch signature has an output that looks random, that only the key's holder can compute, and that everyone can check.
 
-Every author must include such a signature in the header, on a message that leaves no choice. Its output is hashed into the accumulator $\R{state.eta}$. The accumulator's value at each of the last three epoch changes is kept as well, so that a choice can rest on entropy that was fixed before anyone could react to it.`,
+Every author must include such a signature in the header, made so that its output leaves the author no choice. This output is hashed into the accumulator $\R{state.eta}$. The accumulator's value at each of the last three epoch changes is kept as well, so that a choice can rest on entropy that was fixed before anyone could react to it.`,
         sections: [
-          { title: 'Verifiable random functions', items: ids('set.bsSignature fn.vrfOutput'), conventions: ['vrf-output'] },
+          {
+            title: 'Verifiable random functions',
+            text: t`A Bandersnatch signature is made with a secret key from two inputs, a context and a message, and proves that the key's holder signed both. It also has an output $\R{fn.vrfOutput}$ of 32 octets, which depends on the key and the context but not on the message. There is exactly one output for each key and context, so the signer cannot try for a better one. Only the signer can compute it in advance; everyone else can read it off the signature.`,
+            items: ids('set.bsSignature fn.vrfOutput'),
+            conventions: ['vrf-output'],
+          },
           { title: 'The entropy accumulator', items: ids('const.XE pred.vrfValid state.eta state.eta.next') },
         ],
       },
@@ -182,7 +187,7 @@ Every author must include such a signature in the header, on a message that leav
 
 This chapter covers the submission of tickets; the next one, how they are turned into slots.`,
         sections: [
-          { title: 'Anonymous proofs', text: t`A ring proof shows that its maker holds one of a list of keys. The list is represented by a short commitment, its root.`, items: ids('set.ringRoot fn.ringRoot set.ringProof') },
+          { title: 'Anonymous proofs', text: t`A ring proof is the anonymous form of the signature in the previous chapter. It is made from the same inputs, but shows only that its maker holds one of a list of keys, not which one. The list is represented by a short commitment, its root. Both forms have the same output for the same key and context. So a validator can apply with a ring proof, and later prove with an ordinary signature that the ticket is theirs.`, items: ids('set.ringRoot fn.ringRoot set.ringProof') },
           { title: 'The state of Safrole', items: ids('set.ticket state.gamma') },
           { title: 'Submitting tickets', items: ids('const.K const.XT ticketProof xt.tickets pred.ticketLimit fn.orderUniqBy rel.disjoint derived.newTickets pred.ticketsValid') },
           { title: 'Encoding', items: ids('fn.encodeTicket fn.encodeTickets') },
@@ -197,7 +202,7 @@ All of this happens in the first block of an epoch, together with the rotation o
         sections: [
           { title: 'Rotating the validator sets', text: t`Validators found to have misbehaved are left out: their keys are replaced by zeros, so that everyone else keeps their index.`, items: ids('fn.Phi state.kappa.next state.lambda.next') },
           { title: 'Assigning the slots', items: ids('fn.cyclic fn.outsideIn fn.fallbackKeys fn.take state.gamma.next') },
-          { title: 'The seal', items: ids('const.XF pred.sealValid fn.isTicketed') },
+          { title: 'The seal', text: t`The seal is the author's signature of the header. If the slot belongs to a ticket, its context is the one the ticket was made with, and its output must equal the ticket's identifier. Only the ticket's maker can achieve that.`, items: ids('const.XF pred.sealValid fn.isTicketed') },
         ],
       },
     ],
