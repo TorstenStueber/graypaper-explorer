@@ -87,7 +87,7 @@ export function Issues() {
           </h2>
           <ul className="mt-1">
             {l.map((i) => (
-              <IssueRow key={i.tid} iss={i} />
+              <IssueRow key={`${i.def.id} ${i.tid} ${i.text}`} iss={i} />
             ))}
           </ul>
         </section>
@@ -110,7 +110,7 @@ export function IssueTheme() {
       <h1 className="mt-1 text-3xl">Issues: {name}</h1>
       <ul className="mt-6 space-y-4">
         {list.map((iss) => (
-          <li key={iss.tid} id={iss.tid} className={`rounded-lg border-l-4 px-4 py-3 ${issueStyle[iss.kind].box}`}>
+          <li key={`${iss.def.id} ${iss.tid} ${iss.text}`} id={iss.tid} className={`rounded-lg border-l-4 px-4 py-3 ${issueStyle[iss.kind].box}`}>
             <div className="flex items-baseline gap-3">
               <IssueBadge issue={iss} />
               <Link to={`/def/${encodeURIComponent(iss.def.id)}`} className="hover:underline">

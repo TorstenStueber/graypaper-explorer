@@ -24,7 +24,7 @@ export function IssueBoxes({ d, compact = false }: { d: Def; compact?: boolean }
   return (
     <div className={compact ? 'mt-1 space-y-1' : 'space-y-2'}>
       {list.map((iss) => (
-        <div key={iss.tid} className={`rounded-lg border-l-4 ${issueStyle[iss.kind].box} ${compact ? 'px-2 py-1 text-sm' : 'px-4 py-2'}`}>
+        <div key={`${iss.tid} ${iss.text}`} className={`rounded-lg border-l-4 ${issueStyle[iss.kind].box} ${compact ? 'px-2 py-1 text-sm' : 'px-4 py-2'}`}>
           <Link to={`/issues#${iss.tid}`} className="hover:underline">
             <IssueBadge issue={iss} />
           </Link>
