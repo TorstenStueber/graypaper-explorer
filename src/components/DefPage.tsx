@@ -11,7 +11,7 @@ import { stage, timelineKey } from '../model/transition'
 import { KindBadge } from './KindBadge'
 import { paperTex } from '../model/expand'
 import { LocalGraph } from './DepGraph'
-import { Prose, SymRef, Tex, Primary, Secondary, TypeSig, labelWidth, useNotation } from './Tex'
+import { PaperBox, Prose, SymRef, Tex, Primary, Secondary, TypeSig, labelWidth, useNotation } from './Tex'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -107,15 +107,13 @@ function NestedDetail({ d, body = true, showPaper = true }: { d: Def; body?: boo
         </div>
       )}
       {showPaper && d.paper && (
-        <div className="mt-1 rounded border border-dashed border-slate-300 bg-slate-100/60 px-3 py-1">
-          <div className="text-[10px] uppercase tracking-wider text-slate-400">Paper, verbatim</div>
-          <Tex verbatim tex={paperTex(d.paper, d.source.file)} display className="paper" />
+        <PaperBox title="Paper, verbatim" tex={paperTex(d.paper, d.source.file)} className="mt-1 rounded border border-dashed border-slate-300 bg-slate-100/60 px-3 py-1">
           {d.paperNote && (
             <div className="text-xs text-slate-500">
               <Prose of={d} text={d.paperNote} />
             </div>
           )}
-        </div>
+        </PaperBox>
       )}
       {d.notes?.map((n, i) => (
         <p key={`n${i}`} className="mt-1 text-sm text-slate-600">
@@ -138,10 +136,12 @@ function SharedPaper({ d, kids }: { d: Def; kids: Def[] }) {
   return (
     <>
       {texts.map((t) => (
-        <div key={t} className="mt-3 rounded-lg border border-dashed border-slate-300 bg-slate-100/60 px-4 py-3">
-          <div className="text-[10px] uppercase tracking-wider text-slate-400">Gray Paper, verbatim, for the {kids.length > 1 ? 'items' : 'item'} above</div>
-          <Tex verbatim tex={paperTex(t, d.source.file)} display className="paper" />
-        </div>
+        <PaperBox
+          key={t}
+          title={`Gray Paper, verbatim, for the ${kids.length > 1 ? 'items' : 'item'} above`}
+          tex={paperTex(t, d.source.file)}
+          className="mt-3 rounded-lg border border-dashed border-slate-300 bg-slate-100/60 px-4 py-3"
+        />
       ))}
     </>
   )
@@ -232,7 +232,7 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
       <p className="mt-3 text-slate-800">
         <Prose of={d} text={d.summary} />
       </p>
-      {d.kind === 'record' && (
+      {d.kind === 'record' && mode === 'paper' && (
         <p className="mt-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
           <span className="font-semibold">Notation.</span> This is a type (a set of tuples).{' '}
           {d.typeSym ? (
@@ -254,7 +254,7 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
       )}
 
       {(d.body || d.paper) && (
-        <Section title={d.paper && d.body ? 'Definition — restructured, then as in the paper' : 'Definition'}>
+        <Section title={d.paper && d.body && mode === 'paper' ? 'Definition — restructured, then as in the paper' : 'Definition'}>
           <div className={d.paper && d.body ? 'grid gap-3' : ''}>
             {d.body && (
               <div className="min-w-0 rounded-lg border border-slate-200 bg-white px-4 py-3">
@@ -262,17 +262,17 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
               </div>
             )}
             {d.paper && (
-              <div className="min-w-0 rounded-lg border border-dashed border-slate-300 bg-slate-100/60 px-4 py-3">
-                <div className="text-[10px] uppercase tracking-wider text-slate-400">
-                  Gray Paper §{d.source.section}, verbatim
-                </div>
-                <Tex verbatim tex={paperTex(d.paper, d.source.file)} display className="paper" />
+              <PaperBox
+                title={`Gray Paper §${d.source.section}, verbatim`}
+                tex={paperTex(d.paper, d.source.file)}
+                className="min-w-0 rounded-lg border border-dashed border-slate-300 bg-slate-100/60 px-4 py-3"
+              >
                 {d.paperNote && (
                   <div className="text-xs text-slate-500">
                     <Prose of={d} text={d.paperNote} />
                   </div>
                 )}
-              </div>
+              </PaperBox>
             )}
           </div>
         </Section>
@@ -405,11 +405,12 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
 }
 
 function FieldTable({ ids }: { ids: string[] }) {
+  const { mode } = useNotation()
   return (
           <table className="w-full table-fixed text-sm">
             <thead className="text-left text-xs text-slate-400">
               <tr>
-                <th className="w-16 py-1 pr-3 font-normal">Paper</th>
+                {mode === 'paper' && <th className="w-16 py-1 pr-3 font-normal">Paper</th>}
                 <th className="w-40 py-1 pr-3 font-normal">Name</th>
                 <th className="w-2/5 py-1 pr-3 font-normal">Type</th>
                 <th className="py-1 font-normal">Meaning</th>
@@ -421,6 +422,7 @@ function FieldTable({ ids }: { ids: string[] }) {
                 return (
                   <Fragment key={fid}>
                   <tr className="border-t border-slate-100 align-baseline">
+                    {mode === 'paper' && (
                     <td className="py-1 pr-3">
                       <Link to={`/def/${fid}`} className="hover:underline">
                         <span className="pointer-events-none">
@@ -428,6 +430,7 @@ function FieldTable({ ids }: { ids: string[] }) {
                         </span>
                       </Link>
                     </td>
+                    )}
                     <td className="py-1 pr-3">
                       <Link to={`/def/${fid}`}>
                         <span className="pointer-events-none">
@@ -442,7 +445,7 @@ function FieldTable({ ids }: { ids: string[] }) {
                   </tr>
                   {(f.body || f.paper || f.notes || f.remarks) && (
                     <tr>
-                      <td />
+                      {mode === 'paper' && <td />}
                       <td colSpan={3} className="pb-2">
                         <NestedDetail d={f} />
                       </td>

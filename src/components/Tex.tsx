@@ -1,6 +1,6 @@
 import katex from 'katex'
 import 'katex/dist/katex.min.css'
-import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { expand, refLabel, type Mode } from '../model/expand'
 import { get } from '../model/graph'
 import type { Def } from '../model/types'
@@ -112,18 +112,52 @@ export function Tex({ tex, display = false, className = '', of, as, quoted = fal
   return <Tag ref={box as never} className={`formula ${className}`} dangerouslySetInnerHTML={{ __html: html }} />
 }
 
-/** Prose with inline $...$ math; `of` as for Tex. */
+/** Whether names mode would leave a symbol of the paper in a formula: one that names nothing here. */
+function unnamed(tex: string, of?: Def | string): boolean {
+  let left = tex.includes('\\P{')
+  expand(tex, 'names', get, varsOf(of), () => (left = true))
+  return left
+}
+
+/**
+ * Prose with inline $...$ math; `of` as for Tex. Passages about the paper's
+ * own notation quote its symbols. In names mode these show names like
+ * everything else ("‹symbol›" where the symbol names nothing here), and a
+ * switch shows the passage in the paper's symbols.
+ */
 export function Prose({ text, className = '', of }: { text: string; className?: string; of?: Def | string }) {
-  const parts = proseParts(text)
+  const { mode } = useNotation()
+  const [original, setOriginal] = useState(false)
+  const parts = useMemo(() => proseParts(text), [text])
+  const quotes = mode === 'names' && parts.some((p) => p.math && (p.quoted || p.s.includes('\\P{')))
+  const symbols = quotes && original
   const tail = (i: number) => (parts[i]?.math && !parts[i + 1]?.math && /^[.,;:)’]+/.exec(parts[i + 1]?.s ?? '')?.[0]) || ''
   return (
     <span className={className}>
       {parts.map((p, i) =>
-        p.math ? (
-          <Tex key={i} tex={p.s} of={of} quoted={p.quoted} tail={tail(i)} className="highlight-links" />
-        ) : (
+        !p.math ? (
           <span key={i}>{p.s.slice(tail(i - 1).length)}</span>
+        ) : quotes && !symbols && (p.quoted || p.s.includes('\\P{')) && unnamed(p.s, of) ? (
+          <span key={i} className="whitespace-nowrap">
+            <span className="text-slate-500">‹symbol›</span>
+            {tail(i)}
+          </span>
+        ) : (
+          <Tex key={i} tex={p.s} of={of} as={symbols ? 'paper' : undefined} quoted={p.quoted && (mode === 'paper' || symbols)} tail={tail(i)} className="highlight-links" />
         ),
+      )}
+      {quotes && (
+        <button
+          className="ml-1 whitespace-nowrap rounded border border-current px-1 align-baseline text-[10px] opacity-60 hover:opacity-100"
+          title="This passage is about the paper's own notation"
+          onClick={(e) => {
+            e.preventDefault() // the passage may be inside a link
+            e.stopPropagation()
+            setOriginal(!original)
+          }}
+        >
+          {original ? 'readable names' : "paper's symbols"}
+        </button>
       )}
     </span>
   )
@@ -147,14 +181,40 @@ export function Primary({ d, className = '' }: { d: Def; className?: string }) {
 }
 
 /**
- * The label in the other notation, muted; hidden when both coincide. For a
- * record, the paper's notation for a typical element, as "∋ σ[a]".
+ * The readable name beside a paper symbol, muted. Nothing in names mode,
+ * which shows names only, nor when both coincide.
  */
 export function Secondary({ d, className = '' }: { d: Def; className?: string }) {
   const { mode } = useNotation()
-  const tex = d.kind === 'record' ? (d.sym === d.name ? '' : String.raw`\ni\, ${d.sym}`) : label(d, mode === 'paper' ? 'names' : 'paper')
+  if (mode === 'names') return null
+  const tex = d.kind === 'record' ? (d.sym === d.name ? '' : String.raw`\ni\, ${d.sym}`) : label(d, 'names')
   if (!tex || tex === label(d, mode)) return null
-  return <Tex tex={tex} of={d} as={mode === 'names' || d.kind === 'record' ? 'paper' : 'names'} className={`opacity-60 ${className}`} />
+  return <Tex tex={tex} of={d} as={d.kind === 'record' ? 'paper' : 'names'} className={`opacity-60 ${className}`} />
+}
+
+/** Verbatim text of the paper under its heading; folded away in names mode, since it is all symbols. */
+export function PaperBox({ title, tex, className, children }: { title: string; tex: string; className: string; children?: ReactNode }) {
+  const { mode } = useNotation()
+  const head = 'text-[10px] uppercase tracking-wider text-slate-400'
+  const body = (
+    <>
+      <Tex verbatim tex={tex} display className="paper" />
+      {children}
+    </>
+  )
+  if (mode === 'paper')
+    return (
+      <div className={className}>
+        <div className={head}>{title}</div>
+        {body}
+      </div>
+    )
+  return (
+    <details className={className}>
+      <summary className={`${head} cursor-pointer hover:text-slate-600`}>{title} (in the paper's symbols)</summary>
+      {body}
+    </details>
+  )
 }
 
 /** A definition's signature: a field is a projection from its record. */

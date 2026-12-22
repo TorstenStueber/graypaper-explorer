@@ -46,10 +46,12 @@ in `nameSource` (NAMING.md) and shown next to it.
 4. **Fields** are written `\F{field}{value}`, a field on its own `\Fd{field}`.
    A paper-style subscript `x_f` would show as a subscript in names mode; the
    check refuses it.
-5. **Quoting the paper.** A formula in prose that talks about the paper's own
-   notation keeps its symbols. `proseParts` (src/model/vars.ts) recognises
-   such clauses by their wording ("the paper writes …", "the symbol …"); use
-   `\P{…}` where it cannot.
+5. **Quoting the paper.** Names mode shows no symbol of the paper unless the
+   reader asks for it. Verbatim equations are folded. A passage about the
+   paper's own notation, recognised by its wording (`proseParts` in
+   src/model/vars.ts; `\P{…}` where that fails), uses names too, with
+   "‹symbol›" for a symbol that names nothing, and a switch shows it as the
+   paper writes it. Word such notes so that they make sense in both forms.
 
 Paper macros need no special treatment: `src/model/notation.ts` turns a bare
 macro into a link to the definition that has it as `sym` or `macro`.

@@ -28,7 +28,16 @@ window.sweep = async (paths) => {
     const R = m.getBoundingClientRect().left + m.clientWidth
     const out = []
     let n = 0, quotes = 0
-    for (const f of m.querySelectorAll('.formula')) {
+    const names = localStorage.notation === 'names'
+    for (const f of document.querySelectorAll('.formula')) {
+      if (names && !f.closest('details:not([open])')) {
+        // No symbol of the paper may show in names mode: Greek letters, or
+        // blackboard, calligraphic and Fraktur ones.
+        const h = f.querySelector('.katex-html')
+        const sym = /[\u0370-\u03ff\u2648-\u2653]/.test(h?.textContent ?? '') || h?.querySelector('.mathbb, .mathcal, .mathfrak')
+        if (sym && !f.closest('[data-legend]')) out.push(`symbol ${f.closest('section[id]')?.id ?? ''} ${h.textContent.slice(0, 50)}`)
+      }
+      if (!m.contains(f)) continue
       n++
       const s = f.closest('section[id]')?.id ?? ''
       if (f.querySelector('.katex-error')) out.push(`error ${s} ${f.textContent.slice(0, 60)}`)

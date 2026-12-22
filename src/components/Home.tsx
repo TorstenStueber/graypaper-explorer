@@ -80,9 +80,9 @@ export function Home() {
           In readable-names mode every notion shows its name, with one font per kind: <Tex as="names" tex={String.raw`\R{set.serviceId}`} /> sets,{' '}
           <Tex as="names" tex={String.raw`\R{header}`} /> record types, <Tex as="names" tex={String.raw`\Fd{header.timeslot}`} /> fields,{' '}
           <Tex as="names" tex={String.raw`\R{fn.shuffle}`} /> functions, predicates and variables,{' '}
-          <Tex as="names" tex={String.raw`\R{const.gasGeminiconst}`} /> constants. The dashed boxes headed "Gray Paper …, verbatim" always keep the paper's notation.
+          <Tex as="names" tex={String.raw`\R{const.gasGeminiconst}`} /> constants. The paper's symbols appear only on request: unfold a verbatim equation, or press "paper's symbols" at a passage about the paper's notation.
         </li>
-        <li>The dashed box under a definition shows the paper's original equation, verbatim.</li>
+        <li>The dashed box under a definition holds the paper's original equation, verbatim.</li>
         <li>
           In the index, <span className="text-[10px] text-slate-400">ext</span> marks something defined outside the
           paper (e.g. Keccak-256).

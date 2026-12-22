@@ -428,8 +428,11 @@ the definition.
   true if the build fails on a leftover. The first version of that check
   skipped the timeline's notes, and leftovers were exactly there: list every
   source of text the app shows, and check all of them.
-- **Prose about the paper's notation must keep the symbols.** "The paper
-  writes x for …" becomes nonsense when x is replaced.
+- **"Everywhere" includes notes about the notation.** We first left symbols in
+  passages such as "the paper writes x for …" and beside every name. Readers
+  who choose names want none: show names, and the symbols on request.
+- **Check the rendered page, not only the data.** The browser sweep looks for
+  Greek, blackboard, calligraphic and Fraktur glyphs in names mode.
 - **Break lines by machine.** 248 bodies were too wide with names. Breaking
   them by hand would have fixed one width only. An estimated width is good
   enough for choosing breaks; what is slightly off is scaled.
