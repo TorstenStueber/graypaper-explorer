@@ -119,6 +119,7 @@ export const disputes: Def[] = [
     body: String.raw`\R{xt.disputes} \equiv \tup{\R{xt.verdicts}, \R{xt.culprits}, \R{xt.faults}}`,
     paper: String.raw`\xtdisputes \equiv \tuple{\xtverdicts, \xtculprits, \xtfaults}`,
     summary: 'The disputes extrinsic: verdicts, and proofs of offenses (culprits and faults).',
+    notes: ['An input, not computed: the author of the block puts it in, as part of $\\R{extrinsic}$. It is empty in most blocks.'],
     group: G.extrinsic,
     source: s('10.2 Extrinsic'),
   },
@@ -200,12 +201,12 @@ export const disputes: Def[] = [
   ),
   ...(
     [
-      ['xt.verdicts', String.raw`\xtverdicts`, 'verdicts', 'xtverdicts', String.raw`\sequence[:\R{const.NV}]{\R{verdict}}`, String.raw`\xtverdicts \in \sequence[:\Cmaxextrinsicverdicts]{\tuple{\hash, \ffrac{\thetime}{\Cepochlen} - \N_2, \sequence{\tuple{\set{\top, \bot}, \N, \edsignaturebase}}}}`, 'The verdicts in this block.'],
-      ['xt.culprits', String.raw`\xtculprits`, 'culprits', 'xtculprits', String.raw`\sequence[:\R{const.NO}]{\R{culprit}}`, String.raw`\xtculprits \in \sequence[:\Cmaxextrinsicoffenses]{\tuple{\hash, \edkey, \edsignaturebase}}`, 'The culprits in this block.'],
-      ['xt.faults', String.raw`\xtfaults`, 'faults', 'xtfaults', String.raw`\sequence[:\R{const.NO}]{\R{fault}}`, String.raw`\xtfaults \in \sequence[:\Cmaxextrinsicoffenses]{\tuple{\hash, \set{\top,\bot}, \edkey, \edsignaturebase}}`, 'The faults in this block.'],
+      ['xt.verdicts', String.raw`\xtverdicts`, 'verdicts', 'xtverdicts', String.raw`\sequence[:\R{const.NV}]{\R{verdict}}`, String.raw`\xtverdicts \in \sequence[:\Cmaxextrinsicverdicts]{\tuple{\hash, \ffrac{\thetime}{\Cepochlen} - \N_2, \sequence{\tuple{\set{\top, \bot}, \N, \edsignaturebase}}}}`, 'The verdicts in this block: for each disputed report, the judgments that settle whether it is valid.', 'An input, not computed: the author of the block puts it in, as part of $\\R{xt.disputes}$. It must satisfy $\\R{pred.verdictsValid}$.'],
+      ['xt.culprits', String.raw`\xtculprits`, 'culprits', 'xtculprits', String.raw`\sequence[:\R{const.NO}]{\R{culprit}}`, String.raw`\xtculprits \in \sequence[:\Cmaxextrinsicoffenses]{\tuple{\hash, \edkey, \edsignaturebase}}`, 'The culprits in this block: proofs that validators guaranteed a report that was found invalid.', 'An input, not computed: the author of the block puts it in, as part of $\\R{xt.disputes}$. It must satisfy $\\R{pred.offensesValid}$.'],
+      ['xt.faults', String.raw`\xtfaults`, 'faults', 'xtfaults', String.raw`\sequence[:\R{const.NO}]{\R{fault}}`, String.raw`\xtfaults \in \sequence[:\Cmaxextrinsicoffenses]{\tuple{\hash, \set{\top,\bot}, \edkey, \edsignaturebase}}`, 'The faults in this block: proofs that validators judged a report contrary to its verdict.', 'An input, not computed: the author of the block puts it in, as part of $\\R{xt.disputes}$. It must satisfy $\\R{pred.offensesValid}$ and $\\R{pred.goodVerdictsFaulted}$.'],
     ] as const
   ).map(
-    ([id, sym, name, macro, type, paper, summary]): Def => ({
+    ([id, sym, name, macro, type, paper, summary, note]): Def => ({
       id,
       kind: 'parameter',
       sym,
@@ -215,6 +216,7 @@ export const disputes: Def[] = [
       type,
       paper,
       summary,
+      notes: [note],
       group: G.extrinsic,
       source: s('10.2 Extrinsic'),
     }),
@@ -455,6 +457,9 @@ export const disputesCompletions: Record<string, Partial<Def>> = {
       String.raw`\F{header.offendersMark}{\H} \equiv \sq{\build{\F{culprit.key}{c}}{c \orderedin \R{xt.culprits}}}`,
       String.raw`\qquad \concat \sq{\build{\F{fault.key}{f}}{f \orderedin \R{xt.faults}}}`,
     ),
+    paper: String.raw`\H_\¬offendersmark \equiv \sq{\build{\¬offenderindex}{\tup{\¬offenderindex,\dots} \orderedin \xtculprits}} \concat \sq{\build{\¬offenderindex}{\tup{\¬offenderindex,\dots} \orderedin \xtfaults}}`,
+    source: s('10.4 Header'),
+    notes: ['The keys of the offenders that this block\'s disputes extrinsic $\\R{xt.disputes}$ gives proof against: first the culprits, then the faults.'],
     remarks: ['Corrected: [Q-HDR-1] The paper\'s pattern $\\tup{f, \\dots}$ binds the first component, which is the report hash; the intent is the offender\'s key.'],
   },
 }

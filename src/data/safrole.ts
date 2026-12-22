@@ -670,6 +670,7 @@ export const safrole: Def[] = [
     type: String.raw`\sequence{\R{ticketProof}}`,
     paper: String.raw`\xttickets \in \sequence{\tuple{\isa{\xt¬entryindex}{\Nmax{n}},\, \isa{\xt¬proof}{\bsringproof{\epochroot'}{\Xticket \concat \entropy'_2 \append \xt¬entryindex}{\sq{}}}}} \where n = \ceil{\frac{2\Cepochlen}{\len{\pendingset'}}}`,
     summary: 'The tickets submitted in this block.',
+    notes: ['An input, not computed: the author of the block puts it in, as part of $\\R{extrinsic}$. It must satisfy $\\R{pred.ticketLimit}$ and $\\R{pred.ticketsValid}$.'],
     group: G.tickets,
     source: s('6.7 The Extrinsic and Tickets'),
   },

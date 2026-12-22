@@ -393,6 +393,8 @@ for (const id of typedTwice) problems.push(`${id}: typings.ts gives a type, but 
 for (const id of typedUnknown) problems.push(`typings.ts: unknown definition ${id}`)
 for (const d of defs) {
   if (!d.type && !(d.kind === 'record' || (d.kind === 'set' && d.body) || /^(instr|pvmfmt)\./.test(d.id))) problems.push(`${d.id}: no type; add one, or put it in src/data/typings.ts`)
+  // An input says where it comes from (block.final is chosen by Grandpa).
+  if (d.id.startsWith('xt.') && d.kind === 'parameter' && !(d.notes ?? []).some((n) => /An input, .*\\R\{(extrinsic|xt\.disputes)\}/.test(n))) problems.push(`${d.id}: does not say where it comes from`)
   if (/(\\to|\\times) *\\dots *$|\\\{\\top/.test(d.type ?? '')) problems.push(`${d.id}: its type is not written out`)
 }
 // Each way a function or set is written with scripts (f_n, f^#, S_{a…b}) has a form of its own.

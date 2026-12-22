@@ -325,6 +325,9 @@ concrete mistake, listed with it.
   clear with symbols (↕ before a sorted sequence) runs together with names:
   "withLengthsort". Space them in one pass over the finished formula, not
   where each name is written, and check the typeset output.
+- **A type does not say where a value comes from.** An input of the block has
+  no body, so its page looked unfinished. State that it is an input, who
+  supplies it, and which predicate constrains it.
 
 ## Gray Paper, phase 1 (inventory)
 

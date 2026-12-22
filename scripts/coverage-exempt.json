@@ -93,12 +93,6 @@
   ],
   "why": "quote reformatted"
  },
- "judgments.tex:b635b0e0": {
-  "defs": [
-   "header.offendersMark"
-  ],
-  "why": "the body, corrected by Q-HDR-1"
- },
  "merklization.tex:feaab2e9": {
   "defs": [
    "fn.serializeState"
@@ -417,5 +411,13 @@
  "pvm.tex:99041c10": {
   "defs": [],
   "why": "defined but never used by the paper"
+ },
+ "header.tex:324b893e": {
+  "defs": [
+   "header.epochMark",
+   "header.winnersMark",
+   "header.offendersMark"
+  ],
+  "why": "the types of the three markers, shown as the type of each field; the quotes are the defining equations"
  }
 }

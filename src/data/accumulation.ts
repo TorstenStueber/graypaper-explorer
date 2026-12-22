@@ -870,6 +870,7 @@ export const accumulation: Def[] = [
     type: String.raw`\sequence[:\R{const.NP}]{\tuple{\R{set.serviceId}, \R{set.B}}}`,
     paper: String.raw`\xtpreimages \in \sequence[:\Cmaxxtpreimageslen]{\tuple{ \serviceid,\, \blob }}`,
     summary: 'The preimages provided in this block: pairs of a service and data it solicited.',
+    notes: ['An input, not computed: the author of the block puts it in, as part of $\\R{extrinsic}$. It must satisfy $\\R{pred.preimagesValid}$.'],
     group: G.preimages,
     source: s('12.4 Preimage Integration'),
   },
