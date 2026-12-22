@@ -295,6 +295,18 @@ concrete mistake, listed with it.
   position synchronously when the route changes (a layout effect), never
   from scroll events alone. The test must scroll beyond the height of the
   page that is clicked to (the user's case: far down a reader chapter).
+  Third bug, in this app only: the reader lays out only the cards near the
+  viewport, so after Back the cards above have placeholder heights and the
+  saved number of pixels is another place. Save an element and its place on
+  the screen, and hold it there until the page settles (`src/model/scroll.ts`).
+  An optimisation of the layout can break navigation: rerun
+  `scripts/back.browser.js` after one, in a fresh tab (history holds 50
+  entries, then Back jumps) and with the browser pane in view (hidden,
+  it draws one frame a second and scroll events come late).
+- **An exception while rendering blanks the whole app.** Line breaking recursed
+  forever on one formula at one width, because the same widths added in two
+  orders fell on both sides of the limit. `scripts/check-wrap.ts` now breaks
+  every formula at every width.
 
 ## Gray Paper, phase 1 (inventory)
 

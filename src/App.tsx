@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent 
 import { HashRouter, Link, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import type { Mode } from './model/expand'
 import { get } from './model/graph'
+import { goTo, placeNow, type Place } from './model/scroll'
 import { DefPage } from './components/DefPage'
 import { Home } from './components/Home'
 import { GraphPage } from './components/DepGraph'
@@ -59,42 +60,42 @@ function Shell() {
 
   useEffect(() => setHover(null), [location.pathname])
 
-  // Remember the scroll position of every history entry, so Back and
-  // Forward return to it. The position is written for the *old* entry in a
-  // layout effect, i.e. synchronously during the commit of the new page.
-  // Writing it from scroll events instead is wrong: when the new page is
-  // shorter, the browser clamps the scroll position and the resulting
-  // scroll event can arrive before the key changes, overwriting the old
-  // entry's position with the clamped one.
-  const scrollPos = () => window.scrollY || document.querySelector('main')?.scrollTop || 0
-  const lastPos = useRef(0)
+  // Remember the place of every history entry, so Back and Forward return
+  // to it (model/scroll.ts). It is written for the *old* entry in a layout
+  // effect, i.e. synchronously during the commit of the new page. Writing it
+  // from scroll events instead is wrong: when the new page is shorter, the
+  // browser clamps the scroll position, and the resulting scroll event can
+  // arrive before the key changes and overwrite the old entry's place.
+  const last = useRef<Place>({ y: 0 })
   const lastKey = useRef(location.key)
   useEffect(() => {
-    const track = () => {
-      if (lastKey.current === location.key) lastPos.current = scrollPos()
+    const track = (e: Event) => {
+      if (lastKey.current !== location.key) return
+      if (e.type === 'click') last.current = placeNow(e.target as Element)
+      else if (e.target === document.querySelector('main')) last.current = placeNow()
     }
     window.addEventListener('scroll', track, { capture: true, passive: true })
-    return () => window.removeEventListener('scroll', track, { capture: true })
+    window.addEventListener('click', track, { capture: true })
+    return () => {
+      window.removeEventListener('scroll', track, { capture: true })
+      window.removeEventListener('click', track, { capture: true })
+    }
   }, [location.key])
   useLayoutEffect(() => {
     if (lastKey.current !== location.key) {
-      sessionStorage.setItem(`scroll:${lastKey.current}`, String(lastPos.current))
+      sessionStorage.setItem(`place:${lastKey.current}`, JSON.stringify(last.current))
       lastKey.current = location.key
+      last.current = { y: 0 }
     }
   }, [location.key])
 
   useEffect(() => {
-    const scrollTo = (y: number) => {
-      window.scrollTo(0, y)
-      document.querySelector('main')?.scrollTo(0, y)
-    }
-    const saved = sessionStorage.getItem(`scroll:${location.key}`)
+    const saved = sessionStorage.getItem(`place:${location.key}`)
     if (navType === 'POP' && saved !== null) {
-      const y = Number(saved)
-      scrollTo(y)
-      // Formulas may still be laying out; retry once the frame settles.
-      requestAnimationFrame(() => scrollTo(y))
-    } else if (!location.pathname.startsWith('/read')) scrollTo(0)
+      last.current = JSON.parse(saved) as Place
+      return goTo(last.current)
+    }
+    if (!location.pathname.startsWith('/read')) document.querySelector('main')?.scrollTo(0, 0)
   }, [location.key]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const refAt = (e: MouseEvent) => (e.target as HTMLElement).closest<HTMLElement>('.formula [data-ref]')

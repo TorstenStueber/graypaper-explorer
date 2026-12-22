@@ -182,7 +182,9 @@ export function wrapFormula(tex: string, limit: number, visible: (t: string) => 
   /** Lay nodes out in at most `avail` em; each line is [indent, tex]. `cont`: indent of continuation lines. */
   const fmt = (ns: Node[], avail: number, cont: number): [number, string][] => {
     while (ns.length && ns[0].t === 'space' && ns[0].w === 0) ns = ns.slice(1)
-    if (sum(ns) <= avail) return [[0, text(ns)]]
+    // The margin absorbs rounding: the same widths added in another order (below)
+    // may just fit where this sum just does not, and we would recurse forever.
+    if (sum(ns) <= avail + 1e-6) return [[0, text(ns)]]
     // An operator that ends the row (its right side is on the next one) stays on the last line.
     let z = ns.length - 1
     while (z > 0 && ns[z].t === 'space') z--
