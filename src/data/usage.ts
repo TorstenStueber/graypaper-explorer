@@ -29,6 +29,7 @@ export const bareUses: Record<string, string[]> = {
 /** Definitions that nothing else uses, and why they are there. */
 export const endResults: [RegExp, string][] = [
   [/^fn\.Upsilon$/, 'An end result: this is what the whole paper defines.'],
+  [/^fn\.authorBlock$/, 'An end result: what a block author does. No formula refers to it.'],
   [/^pred\.acceptable$/, 'An end result: which blocks a validator may build on.'],
   [/^pred\.srLookupValid$/, 'An end result: a condition that guarantors must meet. No formula refers to it.'],
   [/^pred\.preimageInvariant$/, 'An end result: a property that every state has. No formula refers to it.'],

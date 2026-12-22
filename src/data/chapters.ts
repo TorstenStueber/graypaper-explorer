@@ -475,10 +475,15 @@ The window is updated in two steps around accumulation: first the parent's state
         title: 'The transition, assembled',
         intro: t`The first chapter gave the state-transition function $\R{fn.Upsilon}$ a name, and a definition in two words: the new state, if the block is valid. Both can now be written out.
 
-The new state is nothing but its seventeen components, each of which has been defined on the way. Whether a block is valid is a long list of conditions, which the paper states wherever they arise and never collects. So this chapter adds nothing new; it is the place to check that nothing is missing, and a starting point for anyone implementing the whole.`,
+The new state is nothing but its seventeen components, each of which has been defined on the way. Whether a block is valid is a long list of conditions, which the paper states wherever they arise and never collects. So this chapter adds no new rules; it is the place to check that nothing is missing, and a starting point for anyone implementing the whole.`,
         sections: [
           { title: 'The new state', items: ids('state.sigma.next') },
           { title: 'When a block is valid', items: ids('pred.headerFieldsValid pred.blockValid') },
+          {
+            title: 'Building a block',
+            text: t`The paper says which blocks are valid, but not how to make one. Still, the conditions leave little open: the author chooses the extrinsic, and the header follows. Only the order needs care, since the seal signs a header that already contains a signature made from the seal's output.`,
+            items: ids('fn.authorBlock'),
+          },
         ],
       },
       {

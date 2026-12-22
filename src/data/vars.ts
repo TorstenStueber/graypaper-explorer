@@ -191,6 +191,7 @@ state.iota.next: **e=state
 state.authQueue.next: **e=state
 state.chi.next: **e=state
 pred.blockValid: **r=report
+fn.authorBlock: t=timeslot v=authorIndex
 derived.accStats: s=service S=stats N=reportCount X=transferCount G=gasTotal d=digest r=report t=transfer **t=transfers u=used **u=gasUsages n=accumulatedCount
 state.delta.ddagger: s=service a=account
 state.omega.next: m=phase **x=justAccumulated i=age k=elapsed
