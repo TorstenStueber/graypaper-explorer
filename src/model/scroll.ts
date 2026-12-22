@@ -16,6 +16,8 @@ export interface Place {
   count?: number
   /** Its distance from the top of the scrolling area. */
   offset?: number
+  /** The card's distance, for when the element is not found again. */
+  cardOffset?: number
 }
 
 const area = () => document.querySelector<HTMLElement>('main')
@@ -34,17 +36,19 @@ export function placeNow(at?: Element | null): Place {
   const f = clicked?.closest('.formula') ?? formulas.find(inView)
   const held = f ?? card
   if (!held) return { y }
-  return { y, card: card?.id, index: f ? formulas.indexOf(f) : undefined, count: formulas.length, offset: held.getBoundingClientRect().top - top }
+  return { y, card: card?.id, index: f ? formulas.indexOf(f) : undefined, count: formulas.length, offset: held.getBoundingClientRect().top - top, cardOffset: card ? card.getBoundingClientRect().top - top : undefined }
 }
 
-function find(p: Place): Element | undefined {
+/** What to hold on to, and at which distance from the top. */
+function find(p: Place): [Element, number] | undefined {
   const main = area()
   const card = p.card ? document.getElementById(p.card) : undefined
   if (!main || (p.card && !card) || p.offset === undefined) return undefined
-  if (p.index === undefined) return card ?? undefined
+  if (p.index === undefined) return card ? [card, p.offset] : undefined
   const formulas = (card ?? main).querySelectorAll('.formula')
   // Something that was unfolded is folded again: the numbering is off.
-  return formulas.length === p.count ? formulas[p.index] : undefined
+  if (formulas.length === p.count) return [formulas[p.index], p.offset]
+  return card && p.cardOffset !== undefined ? [card, p.cardOffset] : undefined
 }
 
 let stopLast = () => {}
@@ -63,14 +67,19 @@ export function goTo(p: Place): () => void {
   const acts = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
   const stop = () => {
     cancelAnimationFrame(frame)
-    for (const a of acts) window.removeEventListener(a, stop, true)
+    for (const a of acts) window.removeEventListener(a, acted, true)
+  }
+  // The swipe that went back still sends sideways wheel events.
+  const acted = (e: Event) => {
+    if (e instanceof WheelEvent && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
+    stop()
   }
   stopLast = stop
   main.scrollTop = p.y
   const step = () => {
-    const el = find(p)
-    if (!el) return stop()
-    const off = el.getBoundingClientRect().top - main.getBoundingClientRect().top - p.offset!
+    const held = find(p)
+    // Without anything to hold on to, the page may still have to grow to p.y.
+    const off = held ? held[0].getBoundingClientRect().top - main.getBoundingClientRect().top - held[1] : p.y - main.scrollTop
     if (Math.abs(off) >= 1) {
       main.scrollTop += off
       still = 0
@@ -78,7 +87,7 @@ export function goTo(p: Place): () => void {
     if (still > 20 || performance.now() > end) stop()
     else frame = requestAnimationFrame(step)
   }
-  for (const a of acts) window.addEventListener(a, stop, true)
+  for (const a of acts) window.addEventListener(a, acted, true)
   step()
   return stop
 }

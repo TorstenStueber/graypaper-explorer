@@ -66,8 +66,8 @@ function Shell() {
   // from scroll events instead is wrong: when the new page is shorter, the
   // browser clamps the scroll position, and the resulting scroll event can
   // arrive before the key changes and overwrite the old entry's place.
-  // The first entry of every page load has the key 'default': tell them apart by path.
-  const key = location.key === 'default' ? `default:${location.pathname}` : location.key
+  // The first entry of every page load has the key 'default': tell them apart by address.
+  const key = location.key === 'default' ? `default:${location.pathname}${location.search}` : location.key
   const last = useRef<Place>({ y: 0 })
   const lastKey = useRef(key)
   useEffect(() => {
@@ -97,7 +97,12 @@ function Shell() {
       last.current = JSON.parse(saved) as Place
       return goTo(last.current)
     }
-    if (!location.pathname.startsWith('/read')) document.querySelector('main')?.scrollTo(0, 0)
+    // A link into a chapter names the card to show. Only this effect may
+    // scroll on navigation: an effect of a page runs again after this one in
+    // StrictMode, and would undo the return to a saved place.
+    const at = location.pathname.startsWith('/read/') && new URLSearchParams(location.search).get('at')
+    if (at && document.getElementById(`def-${at}`)) return goTo({ y: 0, card: `def-${at}`, offset: 16 })
+    document.querySelector('main')?.scrollTo(0, 0)
   }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const refAt = (e: MouseEvent) => (e.target as HTMLElement).closest<HTMLElement>('.formula [data-ref]')

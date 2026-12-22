@@ -317,6 +317,10 @@ concrete mistake, listed with it.
   has its own type, read off its uses. Writing them down also turned up wrong
   types (a value used as a type, a result that is no blob), a form of `sort`
   that no body defined, and slices and ranges that were used but not defined.
+- **One place decides the scroll position.** The chapter page scrolled to the
+  top in an effect of its own, which StrictMode repeats after the position was
+  restored; a correction on the next frame hid this unless a wheel event or key
+  came first. Test Back with input arriving during the navigation.
 
 ## Gray Paper, phase 1 (inventory)
 

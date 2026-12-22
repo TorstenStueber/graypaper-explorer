@@ -1,6 +1,4 @@
-import { goTo } from '../model/scroll'
-import { useEffect } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { chapters, parts, type Section } from '../data/chapters'
 import { conventions } from '../data/conventions'
 import { chapterDefs, forwardRefs, position, sectionDefs } from '../model/reading'
@@ -140,15 +138,7 @@ export function ReaderContents() {
 
 export function ReaderChapter() {
   const { slug = '' } = useParams()
-  const [search] = useSearchParams()
-  const at = search.get('at')
   const index = chapters.findIndex((c) => c.slug === slug)
-
-  useEffect(() => {
-    // On Back, the place saved for the page replaces this one (App.tsx).
-    if (at && document.getElementById(`def-${at}`)) return goTo({ y: 0, card: `def-${at}`, offset: 16 })
-    document.querySelector('main')?.scrollTo(0, 0)
-  }, [slug, at])
 
   if (index < 0) return <div className="p-8 text-slate-500">Unknown chapter “{slug}”.</div>
   const c = chapters[index]
