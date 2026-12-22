@@ -44,7 +44,9 @@ export const parts: Part[] = [
       {
         slug: 'overview',
         title: 'The chain at a glance',
-        intro: t`A blockchain is an initial state and a state-transition function $\R{fn.Upsilon}$: given the prior state $\R{state.sigma}$ and a block $\R{block}$, it gives the posterior state $\R{state.sigma}'$. Everything else in the paper serves to define $\R{fn.Upsilon}$, one state component at a time.
+        intro: t`A blockchain is an initial state and a state-transition function $\R{fn.Upsilon}$: given the prior state $\R{state.sigma}$ and a block $\R{block}$, it gives the posterior state $\R{state.sigma}'$. JAM has exactly one such function. Two networks may start from different states, but they follow the same rules.
+
+The paper does not define $\R{fn.Upsilon}$ in one place. Here it only gets its name; everything that follows defines a piece of it, one component of the state at a time. Once all pieces are known, the chapter "The transition, assembled" puts them together.
 
 What makes JAM special is where the work happens. Services, its counterpart of smart contracts, do their heavy computation off the chain, in cores: small groups of validators, the guarantors, run it and report the result. The chain takes in these work-reports, waits until their data is available, and then accumulates the results into the state of the services. Auditors re-run reports, and validators who vouched for a wrong one are recorded as offenders.
 
@@ -459,6 +461,17 @@ The window is updated in two steps around accumulation: first the parent's state
         sections: [
           { title: 'The state as a dictionary', items: ['@State serialization'] },
           { title: 'The trie', items: ['fn.bits', '@State trie'] },
+        ],
+      },
+      {
+        slug: 'transition',
+        title: 'The transition, assembled',
+        intro: t`The first chapter gave the state-transition function $\R{fn.Upsilon}$ a name, and a definition in two words: the new state, if the block is valid. Both can now be written out.
+
+The new state is nothing but its seventeen components, each of which has been defined on the way. Whether a block is valid is a long list of conditions, which the paper states wherever they arise and never collects. So this chapter adds nothing new; it is the place to check that nothing is missing, and a starting point for anyone implementing the whole.`,
+        sections: [
+          { title: 'The new state', items: ids('state.sigma.next') },
+          { title: 'When a block is valid', items: ids('pred.headerFieldsValid pred.blockValid') },
         ],
       },
       {

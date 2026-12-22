@@ -216,6 +216,11 @@ concrete mistake, listed with it.
   them. Measuring where each notation is first used showed that about 20 are
   needed at the start; most others serve one topic. The order now follows
   the story, in 41 short chapters.
+- **A naming equation is not a definition.** The paper writes σ′ ≡ Υ(σ, B)
+  and then defines Υ piece by piece; showing only that equation made the
+  central function look like a template. Where the paper leaves the assembly
+  to the reader, write it out, mark it as ours, and let the build check that
+  no piece is missing (`src/data/assembled.ts`).
 - **Count implicit uses when ordering.** Notations written as macros or infix
   signs are not links, so the definition graph misses them. Measure on the
   rewritten formulas (readable names), where every notation is a link.

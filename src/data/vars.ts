@@ -186,6 +186,10 @@ derived.accResult: g=gasBudget **e=initialState **z=freeGas x=free
 state.theta.next: s=service h=output **b=outputs
 state.accumulated.next: **e=state
 state.delta.dagger: **e=state
+state.iota.next: **e=state
+state.authQueue.next: **e=state
+state.chi.next: **e=state
+pred.blockValid: **r=report
 derived.accStats: s=service S=stats N=reportCount X=transferCount G=gasTotal d=digest r=report t=transfer **t=transfers u=used **u=gasUsages n=accumulatedCount
 state.delta.ddagger: s=service a=account
 state.omega.next: m=phase **x=justAccumulated i=age k=elapsed

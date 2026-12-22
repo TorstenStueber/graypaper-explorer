@@ -11,7 +11,7 @@ const s = (section: string) => ({ section, file })
 const G = { transition: 'Block and state', basics: 'Time, tokens and gas', pvm: 'The PVM in brief' }
 
 /** The state components, in the order of eq. (statecomposition). */
-const components = [
+export const components = [
   'state.authPool',
   'state.recent',
   'state.theta',
@@ -40,12 +40,18 @@ export const overview: Def[] = [
     nameSource: 'ours',
     macro: 'transitionstate',
     type: String.raw`\tuple{\R{state.sigma}, \R{block}} \to \R{state.sigma}`,
-    body: String.raw`\R{state.sigma}' \equiv \R{fn.Upsilon}(\R{state.sigma}, \R{block})`,
+    body: String.raw`\R{fn.Upsilon}(\R{state.sigma}, \R{block}) \equiv \R{state.sigma.next} \quad \text{if } \R{pred.blockValid}(\R{state.sigma}, \R{block})`,
     paper: String.raw`\thestate' \equiv \transitionstate(\thestate, \block)`,
-    paperNote: 'This equation names the transition; the rest of the paper defines it, one posterior component at a time (see the Timeline).',
-    summary: 'The block-level state-transition function: the posterior state, given the prior state and a valid block.',
-    notes: ['A chain is defined by $\\R{fn.Upsilon}$ and a genesis state $\\sigma^0$.'],
-    remarks: ['Corrected: [Q-NOT-6] The prose calls the block $B$ (italic); the bold $\\R{block}$ is meant.'],
+    paperNote: 'This only names the function. The paper defines it by defining every component of the posterior state, in the sections that follow; we put them together in $\\R{state.sigma.next}$.',
+    summary: 'The state-transition function of JAM: the posterior state, given the prior state and a valid block. There is only one; chains with the same rules differ in their genesis state.',
+    notes: [
+      'For a block that is not valid there is no posterior state: the function is undefined.',
+      'A chain is defined by $\\R{fn.Upsilon}$ and a genesis state $\\sigma^0$, which the paper takes as given.',
+    ],
+    remarks: [
+      'Corrected: [Q-NOT-6] The prose calls the block $B$ (italic); the bold $\\R{block}$ is meant.',
+      'Body stated by us: the paper says in prose that the transition is given by all items of the posterior state, for a valid block.',
+    ],
     group: G.transition,
     source: s('4 Overview'),
   },

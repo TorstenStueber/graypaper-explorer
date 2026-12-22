@@ -1,4 +1,5 @@
 import type { Def } from '../model/types'
+import { assembled } from './assembled'
 import { accounts } from './accounts'
 import { authorization } from './authorization'
 import { bestChain } from './bestChain'
@@ -26,7 +27,7 @@ import { gas } from './gas'
 import { hostCalls } from './hostcalls.gen'
 import { invocations } from './invocations'
 
-const raw: Def[] = [...overview, ...notation, ...header, ...headerEncoding, ...safrole, ...history, ...authorization, ...merkle, ...accounts, ...work, ...disputes, ...reporting, ...accumulation, ...statistics, ...auditing, ...bestChain, ...utilities, ...serialization, ...merklization, ...erasure, ...pvm, ...instructions, ...gas, ...invocations, ...hostCalls, ...pendingStubs]
+const raw: Def[] = [...overview, ...notation, ...header, ...headerEncoding, ...safrole, ...history, ...authorization, ...merkle, ...accounts, ...work, ...disputes, ...reporting, ...accumulation, ...statistics, ...auditing, ...bestChain, ...utilities, ...serialization, ...merklization, ...erasure, ...pvm, ...instructions, ...gas, ...invocations, ...hostCalls, ...assembled, ...pendingStubs]
 
 /** Later sections complete definitions that earlier ones only declared. */
 const completions: Record<string, Partial<Def>> = { ...safroleCompletions, ...disputesCompletions }

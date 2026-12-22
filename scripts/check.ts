@@ -8,6 +8,7 @@ import { acknowledged, edges, nodes } from '../src/data/transition'
 import { expand, paperTex, refLabel, type Mode } from '../src/model/expand'
 import { rewrite, word } from '../src/model/notation'
 import { unnamed, visibleSymbols } from '../src/model/leftovers'
+import { notBlockConditions } from '../src/data/assembled'
 import { chapters, type Chapter } from '../src/data/chapters'
 import { conventions } from '../src/data/conventions'
 import { unsafeMathml } from '../src/model/mathmlSafe'
@@ -239,6 +240,22 @@ for (const c of chapters) for (const text of chapterTexts(c)) {
         problems.push(`chapter ${c.slug} [${mode}]: ${(e as Error).message.split('\n')[0]}`)
       }
     }
+}
+
+// The assembled transition: one new value per state component, and every
+// predicate either a condition on a block or listed as something else.
+{
+  const next = [...get('state.sigma.next')!.body!.matchAll(/\\R\{(state\.[^}]+)\.next\}/g)].map((m) => m[1]).filter((x) => x !== 'state.sigma')
+  const now = [...get('state.sigma')!.body!.matchAll(/\\R\{(state\.[^}]+)\}/g)].map((m) => m[1]).filter((x) => x !== 'state.sigma')
+  if (now.length !== 17 || next.join() !== now.join()) problems.push(`state.sigma.next: its components do not match those of the state: ${next.join()}`)
+  const body = get('pred.blockValid')!.body!
+  for (const d of defs) {
+    if (d.kind !== 'predicate') continue
+    const inBody = body.includes(`\\R{${d.id}}`)
+    if (d.id === 'pred.blockValid') continue
+    if (inBody === d.id in notBlockConditions) problems.push(`${d.id}: must be either a condition in pred.blockValid or listed in notBlockConditions (src/data/assembled.ts)`)
+  }
+  for (const id of Object.keys(notBlockConditions)) if (get(id)?.kind !== 'predicate') problems.push(`notBlockConditions: ${id} is not a predicate`)
 }
 
 /** Definitions that chapters may use before the one that defines them, and why. */
