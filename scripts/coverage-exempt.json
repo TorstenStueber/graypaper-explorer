@@ -1,0 +1,409 @@
+{
+ "accounts.tex:ef7b9d86": {
+  "defs": [
+   "serviceAccount"
+  ],
+  "why": "the fields hold the types"
+ },
+ "accounts.tex:a4a57f5d": {
+  "defs": [
+   "fn.histLookup"
+  ],
+  "why": "the preliminary specification; stated in a note"
+ },
+ "accumulation.tex:51e15ff6": {
+  "defs": [
+   "fn.packageHashes"
+  ],
+  "why": "only the type is not quoted"
+ },
+ "accumulation.tex:7bd212b3": {
+  "defs": [
+   "set.accOutputs",
+   "set.gasUsage"
+  ],
+  "why": "one row, two definitions"
+ },
+ "accumulation.tex:c2e20cea": {
+  "defs": [
+   "derived.accResult"
+  ],
+  "why": "the where-clause of the body"
+ },
+ "accumulation.tex:0ce72510": {
+  "defs": [
+   "derived.accStats"
+  ],
+  "why": "the type"
+ },
+ "auditing.tex:45bde427": {
+  "defs": [
+   "fn.auditSeed",
+   "pred.mustAudit",
+   "fn.tranche"
+  ],
+  "why": "the range n > 0, stated in the summaries and bodies"
+ },
+ "bandersnatch.tex:01cf1c5e": {
+  "defs": [
+   "fn.vrfOutput"
+  ],
+  "why": "the same rule for ring proofs; the type covers both"
+ },
+ "best_chain.tex:f2993c00": {
+  "defs": [
+   "pred.acceptable"
+  ],
+  "why": "a conjunct of the body"
+ },
+ "best_chain.tex:4871bb43": {
+  "defs": [
+   "fn.ticketedAncestors"
+  ],
+  "why": "quote written with other superscripts"
+ },
+ "erasure_coding.tex:3eb4b22d": {
+  "defs": [
+   "fn.toField"
+  ],
+  "why": "the bits of a word; the body's where-clause"
+ },
+ "erasure_coding.tex:f6c121ac": {
+  "defs": [
+   "fn.ecWords"
+  ],
+  "why": "the conditions on the polynomial p in the body"
+ },
+ "judgments.tex:275d06e7": {
+  "defs": [
+   "const.Xvalid",
+   "const.Xinvalid"
+  ],
+  "why": "quoted without the font commands"
+ },
+ "judgments.tex:aafedfa7": {
+  "defs": [
+   "pred.offensesValid"
+  ],
+  "why": "quote reformatted"
+ },
+ "judgments.tex:0e00a7f7": {
+  "defs": [
+   "pred.offensesValid"
+  ],
+  "why": "quote reformatted"
+ },
+ "judgments.tex:b635b0e0": {
+  "defs": [
+   "header.offendersMark"
+  ],
+  "why": "the body, corrected by Q-HDR-1"
+ },
+ "merklization.tex:feaab2e9": {
+  "defs": [
+   "fn.serializeState"
+  ],
+  "why": "quote abridged; the body has every row"
+ },
+ "merklization.tex:6c3e77e8": {
+  "defs": [
+   "fn.merkleTrace"
+  ],
+  "why": "quote reformatted"
+ },
+ "merklization.tex:bb02eda7": {
+  "defs": [
+   "fn.merklizeWB"
+  ],
+  "why": "only the type is not quoted"
+ },
+ "merklization.tex:70122cc9": {
+  "defs": [
+   "fn.merklizeCD"
+  ],
+  "why": "only the type is not quoted"
+ },
+ "overview.tex:90920997": {
+  "defs": [
+   "fn.Psi"
+  ],
+  "why": "the type"
+ },
+ "overview.tex:f589770c": {
+  "defs": [
+   "set.gas",
+   "set.reg"
+  ],
+  "why": "one row, two definitions"
+ },
+ "pvm.tex:17113135": {
+  "defs": [
+   "fn.deblob"
+  ],
+  "why": "only the type is not quoted"
+ },
+ "pvm.tex:e2d2c9e2": {
+  "defs": [
+   "fn.blockStart"
+  ],
+  "why": "quote reformatted, type not quoted"
+ },
+ "pvm.tex:ed246aca": {
+  "defs": [
+   "fn.Psi1"
+  ],
+  "why": "the type, corrected by Q-PVM-10"
+ },
+ "pvm.tex:ab9c6ab9": {
+  "defs": [
+   "fn.Psi1"
+  ],
+  "why": "the memory exception in the body"
+ },
+ "pvm.tex:d1c5369f": {
+  "defs": [
+   "fn.Psi1"
+  ],
+  "why": "the gas-charged flag in the body"
+ },
+ "pvm.tex:155b929b": {
+  "defs": [
+   "fn.Psi1"
+  ],
+  "why": "the defaults at the end of the body"
+ },
+ "pvm.tex:e3f9706b": {
+  "defs": [
+   "fn.signed"
+  ],
+  "why": "only the type is not quoted"
+ },
+ "pvm.tex:1893d090": {
+  "defs": [
+   "fn.unsigned"
+  ],
+  "why": "only the type is not quoted"
+ },
+ "pvm.tex:c631bfce": {
+  "defs": [
+   "fn.toBits"
+  ],
+  "why": "only the type is not quoted"
+ },
+ "pvm.tex:9f235e45": {
+  "defs": [
+   "fn.rtz"
+  ],
+  "why": "the type, corrected by Q-PVM-17"
+ },
+ "pvm.tex:1b30f442": {
+  "defs": [
+   "fn.programInit"
+  ],
+  "why": "quote reformatted"
+ },
+ "pvm.tex:85a35094": {
+  "defs": [
+   "const.ZZ",
+   "const.ZI"
+  ],
+  "why": "one row, two definitions"
+ },
+ "pvm.tex:bccf1a04": {
+  "defs": [
+   "derived.initRam"
+  ],
+  "why": "quote abridged; the body has all eight rows"
+ },
+ "pvm.tex:3ad2f391": {
+  "defs": [
+   "set.execUnits"
+  ],
+  "why": "stated in a note"
+ },
+ "pvm.tex:3b8040bc": {
+  "defs": [
+   "set.execUnits"
+  ],
+  "why": "stated in a note"
+ },
+ "pvm.tex:14f3c83a": {
+  "defs": [
+   "fn.overlapCostShift"
+  ],
+  "why": "the where-clause is reworded (Q-PVM-22)"
+ },
+ "pvm.tex:6d797dd9": {
+  "defs": [
+   "const.memCost"
+  ],
+  "why": "the quote is only the value"
+ },
+ "pvm.tex:e698dbae": {
+  "defs": [
+   "fn.branchCost"
+  ],
+  "why": "the where-clause is reworded (Q-PVM-22)"
+ },
+ "pvm_invocations.tex:24d06f41": {
+  "defs": [
+   "const.D"
+  ],
+  "why": "quoted from the index of notation; same value"
+ },
+ "pvm_invocations.tex:1888a70c": {
+  "defs": [
+   "implications.self"
+  ],
+  "why": "quote reformatted"
+ },
+ "pvm_invocations.tex:5922ae7f": {
+  "defs": [
+   "fn.PsiA.F"
+  ],
+  "why": "quote abridged; the body has every host call"
+ },
+ "pvm_invocations.tex:acd1f994": {
+  "defs": [
+   "fn.PsiA.C"
+  ],
+  "why": "quote abridged; the body has all three cases"
+ },
+ "pvm_invocations.tex:eace0c66": {
+  "defs": [
+   "fn.hostCallRules"
+  ],
+  "why": "the gas rule in the body"
+ },
+ "pvm_invocations.tex:5110fffe": {
+  "defs": [
+   "fn.hostCallRules"
+  ],
+  "why": "the defaults in the body"
+ },
+ "pvm_invocations.tex:37375be5": {
+  "defs": [
+   "fn.PsiR.F"
+  ],
+  "why": "the context of the refine host calls"
+ },
+ "pvm_invocations.tex:2966a4f9": {
+  "defs": [
+   "fn.PsiA.F"
+  ],
+  "why": "the context of the accumulate host calls"
+ },
+ "reporting_assurance.tex:acb795ec": {
+  "defs": [
+   "workReport"
+  ],
+  "why": "the fields hold the types"
+ },
+ "reporting_assurance.tex:17d2c80a": {
+  "defs": [
+   "const.WR"
+  ],
+  "why": "quoted from the index of notation; same value"
+ },
+ "reporting_assurance.tex:df7303be": {
+  "defs": [
+   "derived.assignments"
+  ],
+  "why": "the type"
+ },
+ "reporting_assurance.tex:6378b429": {
+  "defs": [
+   "pred.guarantorsValid",
+   "derived.reporters"
+  ],
+  "why": "one row, two definitions"
+ },
+ "reporting_assurance.tex:a861c4ac": {
+  "defs": [
+   "pred.anchorsValid",
+   "pred.reportsUnique",
+   "pred.reportsNew"
+  ],
+  "why": "abbreviations, given in the where-clauses"
+ },
+ "reporting_assurance.tex:dd8cd737": {
+  "defs": [
+   "pred.anchorsValid"
+  ],
+  "why": "the last conjunct of the body"
+ },
+ "safrole.tex:69095cb8": {
+  "defs": [
+   "state.tau",
+   "state.tau.next"
+  ],
+  "why": "one row, two definitions"
+ },
+ "safrole.tex:18358ba8": {
+  "defs": [
+   "state.gamma.root"
+  ],
+  "why": "the type"
+ },
+ "safrole.tex:0ccd4301": {
+  "defs": [
+   "state.gamma.accumulator",
+   "state.gamma.sealer"
+  ],
+  "why": "the types"
+ },
+ "safrole.tex:93879e67": {
+  "defs": [
+   "validatorKey.bandersnatch"
+  ],
+  "why": "the field's type and body"
+ },
+ "safrole.tex:aeb0efa1": {
+  "defs": [
+   "validatorKey.ed25519"
+  ],
+  "why": "the field's type and body"
+ },
+ "safrole.tex:48e1e3a9": {
+  "defs": [
+   "validatorKey.bls"
+  ],
+  "why": "the field's type and body"
+ },
+ "safrole.tex:3a79d351": {
+  "defs": [
+   "validatorKey.metadata"
+  ],
+  "why": "the field's type and body"
+ },
+ "serialization.tex:795fbba0": {
+  "defs": [
+   "fn.encode"
+  ],
+  "why": "the last line of the body"
+ },
+ "serialization.tex:b02e8b66": {
+  "defs": [
+   "fn.encode"
+  ],
+  "why": "the sequence case of the body"
+ },
+ "serialization.tex:ab1a0a87": {
+  "defs": [
+   "fn.encodeOperand"
+  ],
+  "why": "quote reformatted"
+ },
+ "utilities.tex:c894ac60": {
+  "defs": [
+   "fn.shuffle"
+  ],
+  "why": "the second form, last line of the body"
+ },
+ "work_packages_and_reports.tex:2db464b2": {
+  "defs": [
+   "workPackage"
+  ],
+  "why": "the fields hold the types"
+ }
+}

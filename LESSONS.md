@@ -404,3 +404,12 @@ the definition.
   expand to long names. The generator packs lines by the names' lengths and
   splits conditions at top-level ∨, ∧ and ",\ ", but a few rows still needed
   helper variables, each marked "Name ours".
+- **"Nothing is pending" is not "everything is covered".** The pending list
+  only knows the gaps we wrote down. `scripts/coverage.ts` starts from the
+  paper instead: every row of every display equation must be quoted by a
+  definition or be listed with the definition it was compared with. Its first
+  run found one missing rule (the fixed-width encoding of a sequence, which
+  `deblob` uses) and several definitions without a quote.
+- **Quote the paper verbatim.** Two thirds of the hand-checked rows were only
+  there because the quote had been retyped, split or abridged. Copying the
+  source lets a script do the comparison.

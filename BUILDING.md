@@ -193,3 +193,14 @@ Long regular tables are generated from the paper rather than typed in:
   paper macro that is the symbol of exactly one definition, that
   definition. Corrections (with triage ids) and layout-only rewrites (with
   the helper names they introduce) are listed in the script.
+
+## Equation coverage
+
+`npm run check:coverage` (also part of the build) reads the paper's LaTeX and
+checks that each row of each display equation is quoted by a definition, that
+the dependency graph equals the Timeline's edges, and that each constant in
+the index of notation has a definition. A row whose quote differs is listed in
+`scripts/coverage-exempt.json` with the definitions it was compared with by
+hand. When the paper changes a listed row, its key goes stale and the check
+fails: compare the row again. Formulas in running text are not checked, nor
+are the tables, which the generators read.

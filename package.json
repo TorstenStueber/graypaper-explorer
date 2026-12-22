@@ -5,12 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsx scripts/check.ts && tsx scripts/render-paper.ts && tsc -b && vite build",
+    "build": "tsx scripts/check.ts && tsx scripts/render-paper.ts && tsx scripts/coverage.ts && tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
     "check": "tsx scripts/check.ts",
     "gen:macros": "tsx scripts/gen-macros.ts",
-    "check:paper": "tsx scripts/render-paper.ts"
+    "check:paper": "tsx scripts/render-paper.ts",
+    "check:coverage": "tsx scripts/coverage.ts"
   },
   "dependencies": {
     "katex": "^0.19.1",
