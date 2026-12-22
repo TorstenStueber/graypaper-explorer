@@ -8,7 +8,7 @@ import { acknowledged, edges, nodes } from '../src/data/transition'
 import { expand, paperTex, refLabel, type Mode } from '../src/model/expand'
 import { group, rewrite, word } from '../src/model/notation'
 import { formProse, formTex } from '../src/model/types'
-import { unnamed, visibleSymbols } from '../src/model/leftovers'
+import { cramped, unnamed, visibleSymbols } from '../src/model/leftovers'
 import { checkUsage } from '../src/model/usage'
 import { notBlockConditions } from '../src/data/assembled'
 import { chapters, type Chapter } from '../src/data/chapters'
@@ -352,8 +352,12 @@ const leftovers = (where: string, of: Def | string | undefined, formulas: string
     // A notation reads in formulas as its definition is headed.
     for (const [, id, shown] of rewrite(t, 'names', varsOf(of)).matchAll(/\\Lk\{([^{}]+)\}\{\\(?:mathit|text)\{([^{}]+)\}\}/g))
       if (shown.trim() !== word(id)) problems.push(`${where}: ${id} is written ${shown.trim()} but named ${word(id)}`)
-    const seen = visibleSymbols(expand(t, 'names', get, varsOf(of)))
+    const shown = expand(t, 'names', get, varsOf(of))
+    const seen = visibleSymbols(shown)
     if (seen.length) problems.push(`${where}: names mode shows ${[...new Set(seen)].join(' ')} in ${t.slice(0, 60)}`)
+    // Names next to each other are words: they need a space (separate in notation.ts).
+    const touching = cramped(shown)
+    if (touching.length) problems.push(`${where}: no space between ${[...new Set(touching)].join(', ')} in ${t.slice(0, 60)}`)
   }
   if (left.size) problems.push(`${where}: no readable name for ${[...left].join(' ')} (add it to src/data/vars.ts, or link it)`)
 }

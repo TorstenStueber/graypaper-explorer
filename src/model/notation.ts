@@ -304,3 +304,90 @@ export function rewrite(tex: string, mode: Mode, vars: VarMap, left?: (token: st
 
 /** Paper macros that are layout or standard notation, not notions. */
 const SILENT = new Set(['using', 'where', 'also', 'when', 'otherwise', 'otherwhen', 'emset', 'with', 'twothirds', 'onethird', 'ie', 'eg', 'Taurus', 'Aries', 'Gemini'])
+
+/** The text a link or an upright macro shows: whether it starts and ends as a name. */
+const NAMELESS = /\\(?:mathit|mathbf|mathrm|mathsf|mathtt|text|texttt|textsf|operatorname|mathbb|mathcal|mathfrak|boldsymbol)(?![A-Za-z])|\\_|[{}\s]/g
+const edges = (tex: string): [boolean, boolean] => {
+  const t = tex.replace(/[_^](?:\{(?:[^{}]|\{[^{}]*\})*\}|\w)|'/g, '').replace(NAMELESS, '')
+  return [/^[A-Za-z]/.test(t), /[A-Za-z]$/.test(t)]
+}
+const GAP = '\\;'
+
+/**
+ * In names mode, put a word space between names that stand next to each other
+ * without a sign: `withLength sort`, not `withLengthsort`. Works on the
+ * output of `rewrite`, so it does not matter where a name comes from: a link,
+ * a macro, or a variable. `show` gives the readable name of a definition.
+ */
+export function separate(tex: string, show: (id: string) => string): string {
+  /** Whether a name, or a single letter, stands last. */
+  let last: '' | 'name' | 'letter' = ''
+  let script = 0
+  const walk = (s: string): string => {
+    let out = ''
+    let i = 0
+    /** An atom: with a space before it if two names, or a name and a letter, would touch. */
+    const atom = (text: string, starts: boolean, ends: boolean, kind: 'name' | 'letter' = 'name') => {
+      if (last && starts && (last === 'name' || kind === 'name')) out = out.replace(/(?:\\,|\s)+$/, '') + GAP
+      out += (/\\[A-Za-z]+$/.test(out) && /^[A-Za-z]/.test(text) ? ' ' : '') + text
+      last = ends ? kind : ''
+    }
+    /** Something on a line of its own, such as a script. */
+    const apart = (t: string) => { const keep = last; last = ''; const r = walk(t); last = keep; return r }
+    /** An operator written as a word. TeX leaves out the space around operators in scripts. */
+    const operator = (text: string) => { out += script ? GAP + text + GAP : text; last = '' }
+    while (i < s.length) {
+      const c = s[i]
+      if (/\s/.test(c)) { out += c; i++; continue }
+      if (c === '_' || c === '^') {
+        let j = i + 1
+        while (s[j] === ' ') j++
+        if (s[j] === '{') { const [a, n] = group(s, j); script++; out += `${c}{${apart(a)}}`; script--; i = n }
+        else { const m = /^(\\[A-Za-z¬]+|\\.|.)/.exec(s.slice(j))!; out += c + m[0]; i = j + m[0].length; while (m[0].length > 2 && s[i] === '{') { const n = group(s, i)[1]; out += s.slice(i, n); i = n } if (/^\\[A-Za-z]/.test(m[0]) && /[A-Za-z]/.test(s[i] ?? '')) out += ' ' }
+        continue
+      }
+      if (c === "'") { out += c; i++; continue }
+      if (c === '{') {
+        // A group is transparent, but a name in it may need its space outside.
+        const [a, n] = group(s, i)
+        out += `{${walk(a)}}`; i = n; continue
+      }
+      if (c === '\\') {
+        const m = /^\\([A-Za-z¬]+)/.exec(s.slice(i))
+        if (!m) { const two = s.slice(i, i + 2); out += two; if (two !== '\\,') last = ''; i += 2; continue }
+        const k = m[1]
+        let j = i + m[0].length
+        if (k === 'R' || k === 'Fd') { const [a, n] = group(s, j); i = n
+          if (k === 'R' && infixIds[a]) { operator(`\\R{${a}}`); continue }
+          const [starts, ends] = edges(show(a))
+          atom(`\\${k}{${a}}`, starts, ends); continue
+        }
+        if (k === 'Lk') { const [, n1] = group(s, j), [t, n2] = group(s, n1); atom(s.slice(i, n2), ...edges(t)); i = n2; continue }
+        if (k === 'F') {
+          const [id, n1] = group(s, j), [e, n2] = group(s, n1)
+          const starts = edges(e.replace(/^\s*\\(?:R|Fd)\{([^{}]*)\}/, (_, x) => show(x)).replace(/^\s*\\Lk\{[^{}]*\}/, '').replace(/^\s*\\F\{[^{}]*\}/, 'x'))[0] || /^\s*\\[a-z]*(alpha|beta|gamma|sigma|kappa|rho|pi|tau)/.test(e)
+          atom(`\\F{${id}}{${apart(e)}}`, starts, true); i = n2; continue
+        }
+        if ((k === 'mathbin' || k === 'mathrel') && s[j] === '{') { const n = group(s, j)[1]; operator(s.slice(i, n)); i = n; continue }
+        if (k === 'begin' || k === 'end') { const n = s[j] === '{' ? group(s, j)[1] : j; out += s.slice(i, n); last = ''; i = n; continue }
+        if (/^(mathit|mathrm|mathbf|mathsf|mathtt|textsf|texttt|text|operatorname|token)$/.test(k) && s[j] === '{') {
+          const [a, n] = group(s, j)
+          const plain = edges(a.replace(/^\s+/, '-').replace(/\s+$/, '-'))
+          atom(s.slice(i, n), ...plain, a.length === 1 ? 'letter' : 'name'); i = n; continue
+        }
+        if (/^(mathbb|mathcal|mathfrak|boldsymbol)$/.test(k) && s[j] === '{') { const n = group(s, j)[1]; atom(s.slice(i, n), true, true, 'letter'); i = n; continue }
+        if (GREEK.has(k)) { atom(m[0], true, true, 'letter'); i = j; continue }
+        // Any other command: a sign, or a layout command whose arguments stand apart.
+        const dim = /^\\(?:m?kern-?[\d.]+(?:mu|em|pt)|color\{[^{}]*\}|raisebox\{[^{}]*\})/.exec(s.slice(i))
+        if (dim) { out += dim[0]; i += dim[0].length; last = ''; continue }
+        out += m[0]; last = ''
+        while (s[j] === '{') { const [a, n] = group(s, j); out += `{${apart(a)}}`; j = n; last = '' }
+        i = j; continue
+      }
+      if (/[A-Za-z]/.test(c)) { atom(c, true, true, 'letter'); i++; continue }
+      out += c; last = ''; i++
+    }
+    return out
+  }
+  return walk(tex)
+}

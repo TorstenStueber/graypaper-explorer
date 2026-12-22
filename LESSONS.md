@@ -321,6 +321,10 @@ concrete mistake, listed with it.
   top in an effect of its own, which StrictMode repeats after the position was
   restored; a correction on the next frame hid this unless a wheel event or key
   came first. Test Back with input arriving during the navigation.
+- **Readable names are words and need word spaces.** Juxtaposition that is
+  clear with symbols (↕ before a sorted sequence) runs together with names:
+  "withLengthsort". Space them in one pass over the finished formula, not
+  where each name is written, and check the typeset output.
 
 ## Gray Paper, phase 1 (inventory)
 

@@ -1,5 +1,5 @@
 import { expandPaper } from './paperTex'
-import { infixIds, rewrite, type VarMap } from './notation'
+import { infixIds, rewrite, separate, type VarMap } from './notation'
 import { wrapFormula } from './wrap'
 import type { Def } from './types'
 
@@ -37,7 +37,8 @@ const link = (id: string, tex: string) => `\\htmlData{ref=${id}}{${tex}}`
  */
 export function expand(tex: string, mode: Mode, get: (id: string) => Def | undefined, vars: VarMap = {}, left?: (t: string) => void, limit?: number): string {
   const visible = (t: string) => expandPaper(expandLinks(t, mode, get), DEFAULT_FILE)
-  const r = rewrite(tex, mode, vars, left)
+  const own = rewrite(tex, mode, vars, left)
+  const r = mode === 'names' ? separate(own, (id) => { const d = get(id); return d ? refLabel(d, mode, get) : '' }) : own
   return visible(limit ? wrapFormula(r, limit, visible, mode === 'names') : r)
 }
 
