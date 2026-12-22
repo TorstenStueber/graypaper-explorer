@@ -898,7 +898,7 @@ export const notation: Def[] = [
     external: 'The first 32 octets of output(x) of the Bandersnatch VRF-AD specification (Hosseini et al., 2024, https://github.com/davxy/bandersnatch-vrf-spec).',
     paper: String.raw`\banderout{s \in \bssignature{k}{c}{m}} \in \hash \equiv \text{output}(x \mid x \in \bssignature{k}{c}{m})\interval{}{32}`,
     paperNote: 'Appendix G (bandersnatch.tex); likewise for ring proofs.',
-    notes: ['The paper applies it to the set of valid signatures or proofs; it means any element of that set, all of which have the same output (Conventions).'],
+    notes: ['A signature or ring proof consists of a curve point, computed from the secret key and the context alone, and a proof that this point is the right one. Only the proof depends on the message. The output is a hash of the point.', 'The paper applies it to the set of valid signatures or proofs; it means any element of that set, all of which have the same output (Conventions).'],
     group: G.crypto,
     source: s('3.8.2 Signing Schemes'),
   },
