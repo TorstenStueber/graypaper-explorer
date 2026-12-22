@@ -61,8 +61,8 @@ Take this chapter as a map. It names nearly everything that later chapters defin
           },
           {
             title: 'The order of computation',
-            text: t`The components of the new state depend on each other, and on values in between. The paper states these dependencies with one relation. The Timeline page shows the graph they form, and the stages in which a block can be processed.`,
-            items: ids('rel.precedes'),
+            text: t`The components of the new state depend on each other, and on values in between. The paper lists these dependencies, one line for each value. The Timeline page shows the graph they form, and the stages in which a block can be processed.`,
+            items: [],
           },
         ],
       },
@@ -76,7 +76,7 @@ Two things differ from what you may expect. Looking up a missing key in a dictio
           {
             title: 'Numbers, sets and missing values',
             text: t`Almost every number is a natural with an upper bound. A value that may be missing has an optional type: the set with $\R{const.none}$ added.`,
-            items: ids('set.N set.Z fn.len fn.powerset op.setScalar const.none fn.optional'),
+            items: ids('set.N set.Z fn.len fn.powerset const.none fn.optional'),
             conventions: ['nat-range'],
           },
           {
@@ -128,7 +128,7 @@ The idea to keep: an encoding carries no type information. Whoever decodes must 
 Not every slot has a block, and even whole epochs can be skipped. This is why the definitions compare epochs instead of counting blocks.`,
         sections: [
           { title: 'Slots', items: ids('set.T const.P fn.wallclock') },
-          { title: 'Epochs', items: ids('const.E const.Y state.tau state.tau.next op.quotRem derived.epoch derived.phase derived.epochNext derived.phaseNext'), conventions: ['division'] },
+          { title: 'Epochs', items: ids('const.E const.Y state.tau state.tau.next derived.epoch derived.phase derived.epochNext derived.phaseNext'), conventions: ['division'] },
         ],
       },
       {
@@ -511,7 +511,7 @@ The gas for a whole basic block is charged when the block is entered. How much t
         sections: [
           { title: 'Steps', items: ids('set.exitReason fn.Psi1 fn.Psi') },
           { title: 'Jumps', text: t`Static jumps name their target. Dynamic jumps go through the jump table, and one special address ends the program.`, items: ids('const.ZA const.haltAddress fn.sjump fn.branch fn.djump') },
-          { title: 'Signed numbers and bits', text: t`Registers hold naturals. Instructions that work on signed numbers or on bits convert back and forth.`, items: ids('fn.signed fn.unsigned fn.toBits fn.fromBits fn.toBitsRev fn.fromBitsRev fn.sext fn.smod fn.rtz'), conventions: ['abs'] },
+          { title: 'Signed numbers and bits', text: t`Registers hold naturals. Instructions that work on signed numbers or on bits convert back and forth.`, items: ids('fn.signed fn.unsigned fn.toBits fn.toBitsRev fn.sext fn.smod fn.rtz'), conventions: ['abs'] },
         ],
       },
       {

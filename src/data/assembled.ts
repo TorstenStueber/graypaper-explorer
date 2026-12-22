@@ -30,7 +30,7 @@ export const blockConditions: [string, string[]][] = [
 
 /** Predicates that are not conditions on a block, and why (checked for completeness). */
 export const notBlockConditions: Record<string, string> = {
-  'rel.precedes': 'notation', 'rel.disjoint': 'notation', 'rel.seqLess': 'notation',
+  'rel.disjoint': 'notation', 'rel.seqLess': 'notation',
   'pred.preimageInvariant': 'an invariant of the state',
   'pred.packageDeps': 'on packages, which the chain never sees', 'pred.packageBandwidth': 'on packages', 'pred.packageSize': 'on packages', 'pred.packageGas': 'on packages',
   'pred.srLookupValid': 'the guarantors\' duty; the chain checks pred.dependenciesKnown',

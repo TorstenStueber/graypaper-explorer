@@ -5,6 +5,8 @@ import { chapters } from '../data/chapters'
 import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { corrections, get, issuesOf, openIssues, presentationRemarks, locals, overloads, readingOrder, usedBy, uses } from '../model/graph'
+import { mentionedBy, notationUsed, usersOf, whyUnused } from '../model/usage'
+import { throughout } from '../data/usage'
 import type { Def } from '../model/types'
 import { IssueBoxes } from './IssueBoxes'
 import { stage, timelineKey } from '../model/transition'
@@ -465,7 +467,10 @@ export function DefPage() {
   if (!d) return <div className="p-8 text-slate-500">Unknown definition “{id}”.</div>
 
   const deps = uses.get(d.id) ?? []
-  const rev = usedBy.get(d.id) ?? []
+  const rev = usersOf(d.id)
+  const linkedBy = usedBy.get(d.id) ?? []
+  const mentions = mentionedBy(d.id)
+  const signs = notationUsed(d.id)
   const order = readingOrder(d.id)
   const over = overloads(d)
 
@@ -489,9 +494,12 @@ export function DefPage() {
         </p>
       )}
 
-      {(deps.length > 0 || rev.length > 0) && d.kind !== 'set' && (
+      {(deps.length > 0 || linkedBy.length > 0) && d.kind !== 'set' && (
         <Section title="Dependency graph (prerequisites and direct users)">
           <LocalGraph id={d.id} />
+          {rev.some((x) => !linkedBy.includes(x)) && (
+            <p className="mt-1 text-xs text-slate-500">Definitions that use this one only as notation are not drawn; the list under “Used by” is complete.</p>
+          )}
         </Section>
       )}
 
@@ -501,9 +509,33 @@ export function DefPage() {
         </Section>
       )}
 
-      <Section title={`Used by (${rev.length})`}>
-        <DefList ids={rev} />
+      {signs.length > 0 && (
+        <Section title={`Also uses, as notation (${signs.length})`}>
+          <div className="flex flex-wrap gap-x-5 gap-y-1 px-2 text-sm">
+            {signs.map((x) => (
+              <SymRef key={x} id={x} className="highlight-links" />
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {(throughout[d.id] || rev.length > 0 || whyUnused(d.id) || !mentions.length) && (
+      <Section title={rev.length ? `Used by (${rev.length})` : 'Used by'}>
+        {throughout[d.id] || (!rev.length && whyUnused(d.id)) ? (
+          <p className="px-2 text-sm text-slate-600">
+            <Prose of={d} text={throughout[d.id] ?? whyUnused(d.id)!} />
+          </p>
+        ) : (
+          <DefList ids={rev} />
+        )}
       </Section>
+      )}
+
+      {mentions.length > 0 && (
+        <Section title={`Mentioned by (${mentions.length})`}>
+          <DefList ids={mentions} />
+        </Section>
+      )}
 
       {order.length > deps.length && (
         <Section title="Reading order (all prerequisites, dependencies first)">

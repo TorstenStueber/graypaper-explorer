@@ -116,7 +116,7 @@ export const safrole: Def[] = [
     name: String.raw`\mathit{timeslot}'`,
     nameSource: 'ours',
     type: String.raw`\R{set.T}`,
-    body: String.raw`\R{state.tau}' \equiv \F{header.timeslot}{\H}`,
+    body: String.raw`\R{state.tau.next} \equiv \F{header.timeslot}{\H}`,
     paper: String.raw`\thetime' \equiv \H_\¬timeslot`,
     summary: "The new timeslot is the block's timeslot.",
     group: G.time,
@@ -126,8 +126,8 @@ export const safrole: Def[] = [
     [
       ['derived.epoch', 'e', 'epoch', String.raw`\lfloor \R{state.tau} \div \R{const.E} \rfloor`, 'The epoch of the prior block.'],
       ['derived.phase', 'm', 'slotInEpoch', String.raw`\R{state.tau} \rem \R{const.E}`, 'The slot of the prior block within its epoch.'],
-      ['derived.epochNext', "e'", "epoch'", String.raw`\lfloor \R{state.tau}' \div \R{const.E} \rfloor`, 'The epoch of this block.'],
-      ['derived.phaseNext', "m'", "slotInEpoch'", String.raw`\R{state.tau}' \rem \R{const.E}`, 'The slot of this block within its epoch.'],
+      ['derived.epochNext', "e'", "epoch'", String.raw`\lfloor \R{state.tau.next} \div \R{const.E} \rfloor`, 'The epoch of this block.'],
+      ['derived.phaseNext', "m'", "slotInEpoch'", String.raw`\R{state.tau.next} \rem \R{const.E}`, 'The slot of this block within its epoch.'],
     ] as const
   ).map(
     ([id, sym, name, body, summary]): Def => ({
@@ -410,12 +410,12 @@ export const safrole: Def[] = [
       String.raw`\quad \text{if } \R{state.gamma.sealer.next} \in \sequence{\R{set.ticket}}:`,
       String.raw`\qquad \F{set.ticket.id}{\R{pred.sealValid.i}} = \R{fn.vrfOutput}(\F{header.seal}{\H})`,
       String.raw`\qquad \wedge\ \F{header.seal}{\H} \in \R{set.bsSignature}_{\R{fn.authorKey}(\H)}^{\R{fn.encodeUnsignedHeader}(\H)}\big\langle c \big\rangle`,
-      String.raw`\qquad\quad \text{where } c = \R{const.XT} \concat \R{state.eta}'_3`,
+      String.raw`\qquad\quad \text{where } c = \R{const.XT} \concat \R{state.eta.next}_3`,
       String.raw`\qquad\qquad\qquad \R{op.append} \F{set.ticket.entryIndex}{\R{pred.sealValid.i}}`,
       String.raw`\quad \text{if } \R{state.gamma.sealer.next} \in \sequence{\R{set.bsKey}}:`,
       String.raw`\qquad \R{pred.sealValid.i} = \R{fn.authorKey}(\H)`,
       String.raw`\qquad \wedge\ \F{header.seal}{\H} \in \R{set.bsSignature}_{\R{fn.authorKey}(\H)}^{\R{fn.encodeUnsignedHeader}(\H)}\big\langle c \big\rangle`,
-      String.raw`\qquad\quad \text{where } c = \R{const.XF} \concat \R{state.eta}'_3`,
+      String.raw`\qquad\quad \text{where } c = \R{const.XF} \concat \R{state.eta.next}_3`,
     ),
     paper: String.raw`\begin{aligned}
   &\using i = \cyclic{\sealtickets'[\H_\¬timeslot]}\colon \\
@@ -445,7 +445,7 @@ export const safrole: Def[] = [
     nameSource: 'ours',
     body: String.raw`\R{pred.sealValid.i} \equiv \cyclic{\R{state.gamma.sealer.next}[\F{header.timeslot}{\H}]}`,
     summary: 'The slot-sealer entry for this block\'s slot.',
-    notes: ['Equal to $\\R{state.gamma.sealer}\'[\\R{derived.phaseNext}]$, since $\\gamma_S\'$ has $\\mathsf{E}$ entries (Q-SAF-7).'],
+    notes: ['Equal to $\\R{state.gamma.sealer.next}[\\R{derived.phaseNext}]$, since $\\gamma_S\'$ has $\\mathsf{E}$ entries (Q-SAF-7).'],
     group: G.seal,
     source: s('6.4 Sealing and Entropy Accumulation'),
   },
@@ -504,8 +504,8 @@ export const safrole: Def[] = [
     macro: 'entropy',
     type: String.raw`\sequence[4]{\R{set.H}}`,
     body: lines(
-      String.raw`\R{state.eta}'_0 \equiv \R{fn.blake2b}(\R{state.eta}_0 \concat \R{fn.vrfOutput}(\F{header.vrfSignature}{\H}))`,
-      cases(String.raw`\tup{\R{state.eta}'_1, \R{state.eta}'_2, \R{state.eta}'_3}`, [
+      String.raw`\R{state.eta.next}_0 \equiv \R{fn.blake2b}(\R{state.eta}_0 \concat \R{fn.vrfOutput}(\F{header.vrfSignature}{\H}))`,
+      cases(String.raw`\tup{\R{state.eta.next}_1, \R{state.eta.next}_2, \R{state.eta.next}_3}`, [
         [String.raw`\tup{\R{state.eta}_0, \R{state.eta}_1, \R{state.eta}_2}`, String.raw`\text{if } ${epochChange}`],
         [String.raw`\tup{\R{state.eta}_1, \R{state.eta}_2, \R{state.eta}_3}`, String.raw`\text{otherwise}`],
       ]),
@@ -527,7 +527,7 @@ export const safrole: Def[] = [
     name: String.raw`\mathit{safrole}'`,
     nameSource: 'macro+edited',
     macro: 'safrole',
-    body: lines(block(String.raw`\R{state.gamma}' \equiv `, [String.raw`\R{state.gamma.pending.next}`, String.raw`\R{state.gamma.root.next}`, String.raw`\R{state.gamma.sealer.next}`, String.raw`\R{state.gamma.accumulator.next}`], '(', ')')),
+    body: lines(block(String.raw`\R{state.gamma.next} \equiv `, [String.raw`\R{state.gamma.pending.next}`, String.raw`\R{state.gamma.root.next}`, String.raw`\R{state.gamma.sealer.next}`, String.raw`\R{state.gamma.accumulator.next}`], '(', ')')),
     steps: ['state.gamma.pending.next', 'state.gamma.root.next', 'state.gamma.sealer.next', 'state.gamma.accumulator.next'],
     paper: String.raw`\safrole \equiv \tuple{\pendingset,\, \epochroot,\, \sealtickets,\, \ticketaccumulator}`,
     paperNote: 'The paper defines each component of $\\gamma\'$ separately; this collects them.',
@@ -546,7 +546,7 @@ export const safrole: Def[] = [
       cases(String.raw`\R{state.gamma.sealer.next}`, [
         [String.raw`\R{fn.outsideIn}(\F{state.gamma.accumulator}{\R{state.gamma}})`, String.raw`\text{if } c`],
         [String.raw`\F{state.gamma.sealer}{\R{state.gamma}}`, String.raw`\text{if } \R{derived.epochNext} = \R{derived.epoch}`],
-        [String.raw`\R{fn.fallbackKeys}(\R{state.eta}'_2, \R{state.kappa}')`, String.raw`\text{otherwise}`],
+        [String.raw`\R{fn.fallbackKeys}(\R{state.eta.next}_2, \R{state.kappa.next})`, String.raw`\text{otherwise}`],
       ]),
       String.raw`\text{where } c \iff \R{derived.epochNext} = \R{derived.epoch} + 1`,
       String.raw`\qquad \wedge\ \R{derived.phase} \ge \R{const.Y}`,
@@ -655,7 +655,7 @@ export const safrole: Def[] = [
     name: String.raw`\mathsf{proof}`,
     nameSource: 'ours',
     macro: 'xt¬proof',
-    type: String.raw`\R{set.ringProof}_{\R{state.gamma.root.next}}^{\sq{}}\big\langle \R{const.XT} \concat \R{state.eta}'_2 \R{op.append} \F{ticketProof.entryIndex}{i} \big\rangle`,
+    type: String.raw`\R{set.ringProof}_{\R{state.gamma.root.next}}^{\sq{}}\big\langle \R{const.XT} \concat \R{state.eta.next}_2 \R{op.append} \F{ticketProof.entryIndex}{i} \big\rangle`,
     summary: 'A ring proof against the next epoch\'s ring root, with $\\eta\'_2$ and the entry index as context. Its VRF output is the ticket identifier.',
     group: G.tickets,
     source: s('6.7 The Extrinsic and Tickets'),

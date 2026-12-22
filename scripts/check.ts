@@ -8,6 +8,7 @@ import { acknowledged, edges, nodes } from '../src/data/transition'
 import { expand, paperTex, refLabel, type Mode } from '../src/model/expand'
 import { rewrite, word } from '../src/model/notation'
 import { unnamed, visibleSymbols } from '../src/model/leftovers'
+import { checkUsage } from '../src/model/usage'
 import { notBlockConditions } from '../src/data/assembled'
 import { chapters, type Chapter } from '../src/data/chapters'
 import { conventions } from '../src/data/conventions'
@@ -258,6 +259,13 @@ for (const c of chapters) for (const text of chapterTexts(c)) {
   for (const id of Object.keys(notBlockConditions)) if (get(id)?.kind !== 'predicate') problems.push(`notBlockConditions: ${id} is not a predicate`)
 }
 
+problems.push(...checkUsage())
+// A use that gives its own index must not add it to a name that has one.
+for (const d of defs)
+  for (const t of [d.type, d.body, d.summary, ...(d.notes ?? [])])
+    for (const m of (t ?? '').matchAll(/\\R\{([^}]+)\}_/g))
+      if (get(m[1]) && /_(\w|\{[^{}]*\})$/.test(refLabel(get(m[1])!, 'names', get))) problems.push(`${d.id}: double subscript on ${m[1]} in names mode`)
+
 /** Definitions that chapters may use before the one that defines them, and why. */
 const forwardOk = new Set([
   // Tickets and slots are defined by one another; offenders are left out of the next validator set.
@@ -265,7 +273,7 @@ const forwardOk = new Set([
   // Black boxes until the part on the PVM.
   'set.exitReason', 'fn.PsiI', 'fn.PsiR', 'fn.PsiA', 'fn.blockGas',
   // Disputes come first in a block but last in the story; accumulation and history likewise.
-  'state.rho.dagger', 'state.recentHistory.next', 'state.xi', 'state.omega',
+  'state.rho.dagger', 'state.recentHistory.next', 'state.xi', 'state.omega', 'state.authQueue.next',
 ])
 /** Used in passing (by the header, or the VRF output) before the chapter they belong to. */
 const notationElsewhere = new Set(['set.bsSignature', 'set.ringProof', 'fn.ringRoot'])

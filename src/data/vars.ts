@@ -25,18 +25,15 @@ export const globalVars: VarMap = {
  */
 const table = String.raw`
 instr.*: \varphi_A=valueA \varphi_B=valueB \varphi_D=valueD r_A=registerA r_B=registerB r_D=registerD r=registerIndex \nu_X=immediateX \nu_Y=immediateY \nu=immediate l_X=lengthX l_Y=lengthY l=length a=dividend b=divisor x=result A=A B=B D=D Y=Y X=X
-rel.precedes: f=function
 fn.subIfNone: a=candidates
 fn.powerset: **s=set **t=subset
 fn.len: **s=collection
-op.setScalar: **s=set c=scalar x=element
 op.map: f=function **s=collection x=element
 rel.disjoint: A=left B=right
 fn.optional: A=set
 set.N: a=from b=to L=Length C=Core
 set.Z: a=from b=to
 op.mod: a=dividend b=divisor
-op.quotRem: a=dividend b=divisor q=quotient r=rest
 set.dict: K=Key V=Value **d=dict v=value k=key
 set.kv: **p=pair K=Key v=value V=Value k=key
 fn.dictLookup: **d=dict v=value K=Key V=Value k=key
@@ -184,7 +181,6 @@ fn.provide: **d=accounts **p=provisions s=service **i=preimage
 fn.accOne: **e=state **t=transfers **r=reports **f=freeGas s=service g=gasLimit **i=inputs U=operands T=transfers t=transfer r=report d=digest **s=spec
 derived.accResult: g=gasBudget **e=initialState **z=freeGas x=free
 state.theta.next: s=service h=output **b=outputs
-state.accumulated.next: **e=state
 state.delta.dagger: **e=state
 state.iota.next: **e=state
 state.authQueue.next: **e=state
@@ -276,9 +272,7 @@ fn.Psi1: **c=code **k=opcodeMask **j=jumpTable g=blockCost **x=badAccesses m=low
 fn.signed: a=value n=octets
 fn.unsigned: a=value n=octets
 fn.toBits: **y=bits x=value n=octets
-fn.fromBits: **x=bits n=octets
 fn.toBitsRev: **y=bits x=value n=octets
-fn.fromBitsRev: **x=bits n=octets
 fn.sjump: b=target
 fn.branch: b=target C=condition n=nextPc
 fn.djump: a=address V=isValid t=target **j=jumpTable

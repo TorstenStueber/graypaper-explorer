@@ -166,7 +166,7 @@ export const reporting: Def[] = [
       cases(String.raw`\R{state.rho.ddagger}[c]`, [
         [String.raw`\R{const.none}`, String.raw`\text{if } p = \R{const.none} \vee r \in \R{derived.available}`],
         [String.raw`\R{const.none}`, String.raw`\text{if } \F{header.timeslot}{\H} \ge \F{assignment.reportedAt}{p} {+} \R{const.U}`],
-        [String.raw`\R{const.none}`, String.raw`\text{if } |\R{state.kappa}| \ne |\R{state.kappa}'|`],
+        [String.raw`\R{const.none}`, String.raw`\text{if } |\R{state.kappa}| \ne |\R{state.kappa.next}|`],
         ['p', String.raw`\text{otherwise}`],
       ]),
       String.raw`\text{where } p = \R{state.rho.dagger}[c]`,
@@ -222,11 +222,11 @@ export const reporting: Def[] = [
     name: String.raw`\mathit{guarantorAssignments}`,
     nameSource: 'ours',
     macro: 'guarantorassignments',
-    type: String.raw`\tuple{\sequence[|\R{state.kappa}'|]{\R{set.coreIndex}}, \sequence[|\R{state.kappa}'|]{\R{validatorKey}}}`,
+    type: String.raw`\tuple{\sequence[|\R{state.kappa.next}|]{\R{set.coreIndex}}, \sequence[|\R{state.kappa.next}|]{\R{validatorKey}}}`,
     body: lines(
       String.raw`\R{derived.assignments} \equiv \big(`,
-      String.raw`\quad \R{fn.permute}(|\R{state.kappa}'|, \R{state.eta}'_2, \R{state.tau}'),`,
-      String.raw`\quad \R{fn.Phi}(\R{state.kappa}') \,\big)`,
+      String.raw`\quad \R{fn.permute}(|\R{state.kappa.next}|, \R{state.eta.next}_2, \R{state.tau.next}),`,
+      String.raw`\quad \R{fn.Phi}(\R{state.kappa.next}) \,\big)`,
     ),
     paper: String.raw`\guarantorassignments \equiv \tup{P(\len{\activeset'}, \entropy'_2, \thetime'), \Phi(\activeset')}`,
     summary: 'For this block: each validator\'s core, and the validator keys with offenders nulled.',
@@ -244,14 +244,14 @@ export const reporting: Def[] = [
     type: String.raw`\tuple{\sequence{\R{set.coreIndex}}, \sequence{\R{validatorKey}}}`,
     body: lines(
       String.raw`\R{derived.assignmentsPrev} \equiv \big(`,
-      String.raw`\quad \R{fn.permute}(|\mathbf{k}|, e, \R{state.tau}' - \R{const.R}),`,
+      String.raw`\quad \R{fn.permute}(|\mathbf{k}|, e, \R{state.tau.next} - \R{const.R}),`,
       String.raw`\quad \R{fn.Phi}(\mathbf{k}) \,\big)`,
       ...cases(String.raw`\text{where } \tup{\mathbf{k}, e}`, [
-        [String.raw`\tup{\R{state.kappa}', \R{state.eta}'_2}`, String.raw`\text{if } \lfloor t \div \R{const.E} \rfloor = n`],
-        [String.raw`\tup{\R{state.lambda}', \R{state.eta}'_3}`, String.raw`\text{otherwise}`],
+        [String.raw`\tup{\R{state.kappa.next}, \R{state.eta.next}_2}`, String.raw`\text{if } \lfloor t \div \R{const.E} \rfloor = n`],
+        [String.raw`\tup{\R{state.lambda.next}, \R{state.eta.next}_3}`, String.raw`\text{otherwise}`],
       ]),
-      String.raw`\text{and } t = \R{state.tau}' - \R{const.R}`,
-      String.raw`\phantom{\text{and }} n = \lfloor \R{state.tau}' \div \R{const.E} \rfloor`,
+      String.raw`\text{and } t = \R{state.tau.next} - \R{const.R}`,
+      String.raw`\phantom{\text{and }} n = \lfloor \R{state.tau.next} \div \R{const.E} \rfloor`,
     ),
     paper: String.raw`\using \tup{\mathbf{k}, e} = \begin{cases} \tup{\activeset', \entropy'_2} &\when \ffrac{\thetime' - \Crotationperiod}{\Cepochlen} = \ffrac{\thetime'}{\Cepochlen}\\ \tup{\previousset', \entropy'_3} &\otherwise \end{cases} ,\quad \guarantorassignmentsunderlastrotation \equiv \tup{P(\len{\mathbf{k}}, e, \thetime' - \Crotationperiod), \Phi(\mathbf{k})}`,
     summary: 'The assignments as they were one rotation ago: with the previous epoch\'s validators and entropy if that rotation was in the previous epoch.',
@@ -331,13 +331,13 @@ export const reporting: Def[] = [
     lines(
       String.raw`\forall \tup{${r}, t, \mathbf{a}} \in \R{xt.guarantees}, \forall \tup{v, s} \in \mathbf{a} :`,
       String.raw`\quad v < |\mathbf{k}|`,
-      String.raw`\quad \wedge\ \mathbf{c}[v] = \F{workReport.coreIndex}{${r}} < |\R{state.kappa}'| \div 3`,
+      String.raw`\quad \wedge\ \mathbf{c}[v] = \F{workReport.coreIndex}{${r}} < |\R{state.kappa.next}| \div 3`,
       String.raw`\quad \wedge\ s \in \R{set.edSignature}_{\F{validatorKey.ed25519}{\mathbf{k}[v]}}\langle m \rangle`,
-      String.raw`\quad \wedge\ \R{const.R}(n - 1) \le t \le \R{state.tau}'`,
+      String.raw`\quad \wedge\ \R{const.R}(n - 1) \le t \le \R{state.tau.next}`,
       String.raw`\text{where } m = \R{const.XG} \concat \R{fn.blake2b}(\R{fn.encode}(${r}))`,
       String.raw`\quad \tup{\mathbf{c}, \mathbf{k}} = \R{derived.assignments} \text{ if } \lfloor t \div \R{const.R} \rfloor = n,`,
       String.raw`\quad \phantom{\tup{\mathbf{c}, \mathbf{k}}} = \R{derived.assignmentsPrev} \text{ otherwise}`,
-      String.raw`\quad n = \lfloor \R{state.tau}' \div \R{const.R} \rfloor`,
+      String.raw`\quad n = \lfloor \R{state.tau.next} \div \R{const.R} \rfloor`,
     ),
     String.raw`\begin{aligned}
   &\forall \tup{\g¬workreport, \g¬timeslot, \g¬credential} \in \xtguarantees, \forall \tup{v, s} \in \g¬credential : \\
@@ -395,7 +395,7 @@ export const reporting: Def[] = [
     String.raw`V_{\mathbf{I}c}`,
     'reportsOnFreeCores',
     lines(
-      String.raw`${forallR} \F{avspec.shardCount}{\F{workReport.packageSpec}{${r}}} = |\R{state.kappa}'|`,
+      String.raw`${forallR} \F{avspec.shardCount}{\F{workReport.packageSpec}{${r}}} = |\R{state.kappa.next}|`,
       String.raw`\quad \wedge\ \R{state.rho.ddagger}[\F{workReport.coreIndex}{${r}}] = \R{const.none}`,
       String.raw`\quad \wedge\ \F{workReport.authorizerHash}{${r}} \in \R{state.authPool}[\F{workReport.coreIndex}{${r}}]`,
     ),
@@ -559,8 +559,8 @@ export const reporting: Def[] = [
     nameSource: 'ours',
     type: String.raw`\sequence[\R{const.C}]{\optional{\R{assignment}}}`,
     body: lines(
-      cases(String.raw`\R{state.rho}'[c]`, [
-        [String.raw`\tup{${g}, \R{state.tau}'}`, String.raw`\text{if } \exists ${g} \in \R{xt.guarantees} :`],
+      cases(String.raw`\R{state.rho.next}[c]`, [
+        [String.raw`\tup{${g}, \R{state.tau.next}}`, String.raw`\text{if } \exists ${g} \in \R{xt.guarantees} :`],
         ['', String.raw`\quad \F{workReport.coreIndex}{\F{guarantee.report}{${g}}} = c`],
         [String.raw`\R{state.rho.ddagger}[c]`, String.raw`\text{otherwise}`],
       ]),

@@ -53,6 +53,8 @@ export const word = (id: string): string => {
 }
 const named = (id: string) => lk(id, it(word(id)))
 
+const codes = new Set(defs.flatMap((d) => /^const\.([A-Z]+)$/.exec(d.id)?.[1] ?? []).filter((c) => nameOf.get(`const.${c}`) !== undefined && defs.find((d) => d.id === `const.${c}`)!.sym === `\\mathtt{${c}}`))
+
 /** Exit reasons: elements of set.exitReason without definitions of their own. */
 const exits: Record<string, string> = {
   halt: 'HALT', panic: 'PANIC', oog: 'OUT\\_OF\\_GAS', fault: 'PAGE\\_FAULT', host: 'HOST\\_CALL', continue: 'CONTINUE', blacktriangleright: 'CONTINUE',
@@ -61,9 +63,9 @@ const exits: Record<string, string> = {
 
 /** Infix operators, by macro. */
 const infix: Record<string, string> = {
-  concat: 'op.concat', rem: 'op.mod', append: 'op.append', seqminusl: 'fn.seqMinus', disjoint: 'rel.disjoint', remainder: 'op.quotRem',
+  concat: 'op.concat', rem: 'op.mod', append: 'op.append', seqminusl: 'fn.seqMinus', disjoint: 'rel.disjoint',
 }
-export const infixIds: Record<string, string> = Object.fromEntries([...Object.values(infix), 'op.seqBuild', 'rel.precedes'].map((id) => [id, word(id)]))
+export const infixIds: Record<string, string> = Object.fromEntries([...Object.values(infix), 'op.seqBuild'].map((id) => [id, word(id)]))
 
 type Form = { opt?: boolean; n: number; f: (a: string[], opt: string) => string }
 const sub = (o: string) => (o.trim() ? `_{${o}}` : '')
@@ -197,6 +199,9 @@ export function rewrite(tex: string, mode: Mode, vars: VarMap, left?: (token: st
         if (id) { const r = `\\R{${id}}`; out += /[_^]\s*$/.test(out) ? `{${r}}` : r; i += whole ? cm[0].length : `\\mathsf{${cm[1]}}`.length; continue }
         if (names) left?.(cm[0])
       }
+      // Result codes of host calls.
+      const code = k === 'mathtt' && /^\\mathtt\{([A-Z]+)\}/.exec(tex.slice(i))
+      if (code && codes.has(code[1])) { out += /[_^]\s*$/.test(out) ? `{\\R{const.${code[1]}}}` : `\\R{const.${code[1]}}`; i += code[0].length; continue }
       if (verbatim.has(k)) {
         out += m[0]
         while (tex[j] === '[') { const n = tex.indexOf(']', j) + 1; out += tex.slice(j, n); j = n }
@@ -253,6 +258,8 @@ export function rewrite(tex: string, mode: Mode, vars: VarMap, left?: (token: st
       if (vars[m[0]] || GREEK.has(k)) { i = j; variable(m[0]); continue }
       const id = byMacro.get(k)
       if (id) {
+        // A primed macro is the posterior value, where that has a definition.
+        if (tex[j] === "'" && nameOf.has(`${id}.next`)) { out += /[_^]\s*$/.test(out) ? `{\\R{${id}.next}}` : `\\R{${id}.next}`; i = j + 1; continue }
         const r = isField.has(id) ? `\\Fd{${id}}` : `\\R{${id}}`
         out += /[_^]\s*$/.test(out) ? `{${r}}` : r
         i = j; continue

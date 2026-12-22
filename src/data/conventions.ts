@@ -33,7 +33,7 @@ export const conventions: Convention[] = [
   {
     id: 'division',
     title: 'Division is exact; rounding is explicit',
-    text: String.raw`$a \div b$ is the rational quotient. Wherever an integer is needed, the paper rounds explicitly, with $\lfloor\cdot\rfloor$, $\lceil\cdot\rceil$ or rounding towards zero. The form $q \remainder r$ is only a way of writing quotient and remainder together.`,
+    text: String.raw`$a \div b$ is the rational quotient. Wherever an integer is needed, the paper rounds explicitly, with $\lfloor\cdot\rfloor$, $\lceil\cdot\rceil$ or rounding towards zero. The form $\P{q \remainder r}$ in the paper is only a way of writing quotient and remainder together; here they are written separately.`,
     triage: ['C6-3'],
   },
   {

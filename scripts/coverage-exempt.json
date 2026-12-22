@@ -405,5 +405,17 @@
    "workPackage"
   ],
   "why": "the fields hold the types"
+ },
+ "notation.tex:695aa42e": {
+  "defs": [],
+  "why": "the sign of the dependency graph; explained on the Timeline page, used nowhere else"
+ },
+ "pvm.tex:d8e42f54": {
+  "defs": [],
+  "why": "defined but never used by the paper"
+ },
+ "pvm.tex:99041c10": {
+  "defs": [],
+  "why": "defined but never used by the paper"
  }
 }

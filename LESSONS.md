@@ -216,6 +216,15 @@ concrete mistake, listed with it.
   them. Measuring where each notation is first used showed that about 20 are
   needed at the start; most others serve one topic. The order now follows
   the story, in 41 short chapters.
+- **"Used by" must count what formulas use, not what we linked.** The list
+  held only explicit links, so notation (|x|, mod), result codes, bare
+  letters and primed values (written as a link to the prior value plus a
+  prime, which also opened the wrong page) looked unused. Uses are now read
+  from the names version of each formula (`src/model/usage.ts`).
+- **A definition nothing uses is clutter, or an end result.** The build
+  refuses an unused definition unless `src/data/usage.ts` says why it is
+  there. Notation that the paper defines and never needs is left out and
+  recorded in `scripts/coverage-exempt.json`.
 - **A naming equation is not a definition.** The paper writes σ′ ≡ Υ(σ, B)
   and then defines Υ piece by piece; showing only that equation made the
   central function look like a template. Where the paper leaves the assembly

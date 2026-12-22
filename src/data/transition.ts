@@ -14,8 +14,6 @@ export interface TNode {
   kind: NodeKind
   /** The definition, once encoded. Missing means not yet encoded. */
   def?: string
-  /** Defined together with others in one equation: that definition. */
-  jointly?: string
   /** Definitions of the value's components: a reference to one is a reference to the value. */
   parts?: string[]
 }
@@ -65,9 +63,9 @@ export const nodes: Record<string, TNode> = {
   "rho'": { sym: String.raw`\availassignments'`, kind: 'posterior', def: 'state.rho.next' },
   "omega'": { sym: String.raw`\ready'`, kind: 'posterior', def: 'state.omega.next' },
   "xi'": { sym: String.raw`\accumulated'`, kind: 'posterior', def: 'state.xi.next' },
-  "chi'": { sym: String.raw`\privileges'`, kind: 'posterior', jointly: 'state.accumulated.next' },
-  "iota'": { sym: String.raw`\stagingset'`, kind: 'posterior', jointly: 'state.accumulated.next' },
-  "phi'": { sym: String.raw`\authqueue'`, kind: 'posterior', jointly: 'state.accumulated.next' },
+  "chi'": { sym: String.raw`\privileges'`, kind: 'posterior', def: 'state.chi.next' },
+  "iota'": { sym: String.raw`\stagingset'`, kind: 'posterior', def: 'state.iota.next' },
+  "phi'": { sym: String.raw`\authqueue'`, kind: 'posterior', def: 'state.authQueue.next' },
   "theta'": { sym: String.raw`\lastaccout'`, kind: 'posterior', def: 'state.theta.next' },
   "beta_H'": { sym: String.raw`\recenthistory'`, kind: 'posterior', def: 'state.recentHistory.next' },
   "beta_B'": { sym: String.raw`\accoutbelt'`, kind: 'posterior', def: 'state.accOutLog.next' },
@@ -158,6 +156,21 @@ export const acknowledged: { out: string; extra?: string[]; missing?: string[]; 
   },
   {
     out: "theta'",
+    missing: ['R*', 'omega', 'xi', 'delta', 'chi', 'iota', 'phi', 'tau', "tau'"],
+    why: String.raw`The paper's line gives the inputs of the whole tuple $\tup{\ready', \accumulated', \accountspostxfer, \privileges', \stagingset', \authqueue', \lastaccout', \accumulationstatistics}$; this component, defined on its own, uses only some of them, and the others through $\justbecameavailable^*$ and $\accumulationstatistics$.`,
+  },
+  {
+    out: "chi'",
+    missing: ['R*', 'omega', 'xi', 'delta', 'chi', 'iota', 'phi', 'tau', "tau'"],
+    why: String.raw`The paper's line gives the inputs of the whole tuple $\tup{\ready', \accumulated', \accountspostxfer, \privileges', \stagingset', \authqueue', \lastaccout', \accumulationstatistics}$; this component, defined on its own, uses only some of them, and the others through $\justbecameavailable^*$ and $\accumulationstatistics$.`,
+  },
+  {
+    out: "iota'",
+    missing: ['R*', 'omega', 'xi', 'delta', 'chi', 'iota', 'phi', 'tau', "tau'"],
+    why: String.raw`The paper's line gives the inputs of the whole tuple $\tup{\ready', \accumulated', \accountspostxfer, \privileges', \stagingset', \authqueue', \lastaccout', \accumulationstatistics}$; this component, defined on its own, uses only some of them, and the others through $\justbecameavailable^*$ and $\accumulationstatistics$.`,
+  },
+  {
+    out: "phi'",
     missing: ['R*', 'omega', 'xi', 'delta', 'chi', 'iota', 'phi', 'tau', "tau'"],
     why: String.raw`The paper's line gives the inputs of the whole tuple $\tup{\ready', \accumulated', \accountspostxfer, \privileges', \stagingset', \authqueue', \lastaccout', \accumulationstatistics}$; this component, defined on its own, uses only some of them, and the others through $\justbecameavailable^*$ and $\accumulationstatistics$.`,
   },

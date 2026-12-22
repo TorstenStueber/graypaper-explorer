@@ -22,7 +22,7 @@ function NodeSym({ k }: { k: string }) {
 function Value({ k, hot, setHot }: { k: string; hot: Set<string>; setHot: (k: string | null) => void }) {
   const n = nodes[k]
   const d = n.def ? get(n.def) : undefined
-  const target = d && !d.pending ? d.id : n.jointly
+  const target = d && !d.pending ? d.id : undefined
   const cls = `inline-flex items-baseline gap-1 rounded border px-2 py-0.5 ${kindStyle[n.kind]} ${hot.has(k) ? 'ring-2 ring-amber-400' : ''} ${target ? '' : 'opacity-60'}`
   const inner = <NodeSym k={k} />
   return (
@@ -56,7 +56,7 @@ export function Timeline() {
       <p className="mt-2 max-w-4xl text-slate-700">
         The state transition as the paper's dependency graph states it (§4.2). Each stage needs only the block and values
         from earlier stages; values in one stage can be computed in parallel. Hover a value to see what it is computed from
-        and what uses it.
+        and what uses it. (The paper writes these dependencies with the sign ≺, for “is computed from”.)
       </p>
       <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-600">
         {(['input', 'prior', 'intermediate', 'posterior'] as NodeKind[]).map((k) => (

@@ -106,7 +106,9 @@ export function refLabel(d: Def, mode: Mode, get: (id: string) => Def | undefine
     const rec = d.of ? get(d.of) : undefined
     return rec ? `{${rec.name}}.${d.name}` : d.name
   }
-  return mode === 'names' ? d.name : (d.ref ?? d.sym)
+  // `ref` leaves out the index of a family (a for a_n), for a use to give its own; so does the name.
+  if (mode === 'names') return d.ref ? d.name.replace(/_n$/, '') : d.name
+  return d.ref ?? d.sym
 }
 
 /** Maximum nesting depth of \F projections in a string. */
