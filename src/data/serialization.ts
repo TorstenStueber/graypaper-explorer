@@ -109,6 +109,10 @@ const raw: Def[] = [
     ),
     paper: String.raw`\fnencode\colon x \mapsto \begin{cases} \sq{0} &\when x = 0 \\ \sq{2^8-2^{8-l} + \ffrac{x}{2^{8l}}} \concat \encode[l]{x \bmod 2^{8l}} &\when \exists l \in \N_8 : 2^{7l} \le x < 2^{7(l+1)} \\ \sq{2^8-1} \concat \encode[8]{x} &\otherwhen x < 2^{64} \end{cases}`,
     summary: 'The general encoding of a natural below $2^{64}$, in one to nine octets: the first octet\'s leading 1-bits say how many octets follow, and its other bits hold the top of the number.',
+    notes: [
+      'The order of the octets is mixed: the first holds the most significant part of the number, while the $l$ octets after it are little-endian. For example, $100000 = 1 \\cdot 2^{16} + 134 \\cdot 2^8 + 160$ is encoded as $\\sq{193, 160, 134}$: here $l = 2$, and $193 = 192 + 1$ holds the two leading 1-bits and the top part 1; then come the lowest octet, 160, and the middle one, 134.',
+      'The octets after the first are thus simply $\\R{fn.encodeFixed}_l$ of the remainder, and decoding needs no shifting of bits across octets.',
+    ],
     remarks: ['The natural-number case of $\\mathcal{E}$, given its own id here.'],
     group: G.codec,
     source: common('Trivial Encodings'),
