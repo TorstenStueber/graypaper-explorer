@@ -30,6 +30,26 @@ export interface SourceRef {
   eq?: string
 }
 
+/** One way a notion is written, with its type (src/data/typings.ts). */
+export interface Form {
+  /** The notation, LaTeX. */
+  form: string
+  /** Its type; one that starts with ⊂ or = says what set it is. Empty: only the note says it. */
+  type: string
+  /** What its parts may be: [part, type, explanation (prose)]. A part explained by an earlier form is not repeated. */
+  where?: [part: string, type: string, text?: string][]
+  /** Prose. */
+  note?: string
+}
+
+/** The formulas of a definition's typings. */
+export const formTex = (d: { forms?: Form[] }): string[] =>
+  (d.forms ?? []).flatMap((x) => [typed(x.form, x.type), ...(x.where ?? []).map(([a, b]) => typed(a, b))])
+/** `x : T`, or `x ⊂ T` where the type is a relation. */
+export const typed = (x: string, type: string) => (type ? (/^(\\subset|=)/.test(type) ? `${x} ${type}` : `${x} : ${type}`) : x)
+export const formProse = (d: { forms?: Form[] }): string[] =>
+  (d.forms ?? []).flatMap((x) => [...(x.note ? [x.note] : []), ...(x.where ?? []).flatMap((w) => (w[2] ? [w[2]] : []))])
+
 export interface Def {
   id: string
   kind: Kind
@@ -59,6 +79,8 @@ export interface Def {
   sub?: string
   /** Type or signature, LaTeX. */
   type?: string
+  /** Every way it is written, each with its type; `type` is then the short version. */
+  forms?: Form[]
   /** True if the paper never states the type and we inferred it. */
   typeInferred?: boolean
   /** The defining term, LaTeX (display math). Omitted for primitives. */

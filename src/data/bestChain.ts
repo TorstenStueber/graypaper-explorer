@@ -28,7 +28,7 @@ export const bestChain: Def[] = [
     sym: String.raw`V_\flat`,
     name: String.raw`\mathit{acceptableHead}`,
     nameSource: 'ours',
-    type: String.raw`\R{block} \to \{\top, \bot\}`,
+    type: String.raw`\R{block} \to \R{set.bool}`,
     body: lines(
       String.raw`\R{pred.acceptable}(\block^\flat) \iff \H^\natural \in \R{set.ancestors}(\H^\flat)`,
       String.raw`\quad \wedge\ \R{pred.audited}(\block^\flat)`,

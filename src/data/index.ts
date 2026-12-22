@@ -1,4 +1,5 @@
 import type { Def } from '../model/types'
+import { forms, typeOf, types } from './typings'
 import { assembled } from './assembled'
 import { accounts } from './accounts'
 import { authorization } from './authorization'
@@ -32,4 +33,10 @@ const raw: Def[] = [...overview, ...notation, ...header, ...headerEncoding, ...s
 /** Later sections complete definitions that earlier ones only declared. */
 const completions: Record<string, Partial<Def>> = { ...safroleCompletions, ...disputesCompletions }
 
-export const defs: Def[] = raw.map((d) => (completions[d.id] ? { ...d, ...completions[d.id] } : d))
+export const defs: Def[] = raw.map((d) => {
+  const own = completions[d.id] ? { ...d, ...completions[d.id] } : d
+  return { ...own, type: own.type ?? typeOf(d), forms: forms[d.id] }
+})
+/** Typings must not hide a type that an entry states itself. */
+export const typedTwice = Object.keys(types).filter((id) => raw.find((d) => d.id === id)?.type || completions[id]?.type)
+export const typedUnknown = [...Object.keys(types), ...Object.keys(forms)].filter((id) => !raw.some((d) => d.id === id))

@@ -296,7 +296,7 @@ export const header: Def[] = [
     sym: String.raw`V_T`,
     name: String.raw`\mathit{timeslotValid}`,
     nameSource: 'ours',
-    type: String.raw`\R{header} \to \{\top, \bot\}`,
+    type: String.raw`\R{header} \to \R{set.bool}`,
     body: lines(String.raw`\R{pred.timeslotValid}(\H) \equiv \F{header.timeslot}{\R{fn.parent}(\H)} < \F{header.timeslot}{\H}`, String.raw`\quad \wedge\ \F{header.timeslot}{\H} \cdot \R{const.P} \le \R{fn.wallclock}`),
     paper: String.raw`\H_\¬timeslot \in \timeslot \,,\quad
   \getparent{\H}_\¬timeslot < \H_\¬timeslot\ \wedge\ \H_\¬timeslot\cdot\Cslotseconds \leq \wallclock`,

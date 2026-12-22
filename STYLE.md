@@ -137,6 +137,13 @@ a bounded range (ℕ₂₅₆, {0, 1}), and ∪ 𝔹₀ or ∪ {∅} for failure
 the paper states a looser type, the remark "Type tightened: …" says so and
 why the tighter type holds. Lengths that depend on arguments stay 𝔹.
 
+A notion written in more than one way (f_n, f^#, on a set or on a sequence, with
+an argument left out) lists every form with its own type in
+`src/data/typings.ts`, and says what each part may be. Read the types off the
+places where the notion is used, not off its most general reading. The check
+refuses a script that no form covers, a letter that no form explains, and a
+definition without a type.
+
 Readable names never contain a bare underscore, which would typeset as a
 subscript. Functions are camelCase (alt_bn128_add becomes altBn128Add);
 constants keep UPPER_SNAKE with escaped underscores (`WORD\_BYTES`).

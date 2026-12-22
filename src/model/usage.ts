@@ -3,6 +3,7 @@ import { bareUses, detected, endResults, throughout } from '../data/usage'
 import { refsIn } from './expand'
 import { get, uses } from './graph'
 import { rewrite } from './notation'
+import { formTex } from './types'
 import { varsOf } from './vars'
 
 /**
@@ -21,7 +22,7 @@ const mentions = new Map<string, Set<string>>(defs.map((d) => [d.id, new Set<str
 for (const d of defs) {
   const linked = new Set([...(uses.get(d.id) ?? []), ...(d.steps ?? [])])
   const found = new Set<string>()
-  for (const t of [d.type, d.body, d.ref]) {
+  for (const t of [d.type, d.body, d.ref, ...formTex(d)]) {
     if (!t) continue
     for (const m of rewrite(t, 'names', varsOf(d)).matchAll(LINK)) found.add(m[1])
     for (const [id, re] of Object.entries(detected)) if (re.test(t)) found.add(id)

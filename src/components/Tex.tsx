@@ -4,7 +4,7 @@ import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState, 
 import { expand, refLabel, type Mode } from '../model/expand'
 import { get } from '../model/graph'
 import { unnamed } from '../model/leftovers'
-import type { Def } from '../model/types'
+import { typed, type Def } from '../model/types'
 import { group } from '../model/notation'
 import { estimate } from '../model/wrap'
 import { proseParts, varsOf } from '../model/vars'
@@ -214,11 +214,46 @@ export function PaperBox({ title, tex, className, children }: { title: string; t
 /** A definition's signature: a field is a projection from its record. */
 export const signature = (d: Def) => (d.kind === 'field' && d.of && d.type ? String.raw`\R{${d.of}} \to ${d.type}` : d.type)
 
+/** Every way a definition is written, with its type and what its parts may be. */
+export function Forms({ d, className = '' }: { d: Def; className?: string }) {
+  return (
+    <div className={`space-y-2 ${className}`}>
+      {d.forms!.map((x, i) => (
+        <div key={i} className="min-w-0 border-l-2 border-slate-200 pl-3">
+          <Tex of={d} tex={typed(x.form, x.type)} display className="signature highlight-links" />
+          {x.note && (
+            <div className="text-sm text-slate-600">
+              <Prose of={d} text={x.note} />
+            </div>
+          )}
+          {!!x.where?.length && (
+            <div className="mt-0.5 flex gap-2 text-sm text-slate-600">
+              <span className="shrink-0 pt-0.5 text-slate-500">where</span>
+              <div className="min-w-0 flex-1">
+                {x.where.map(([part, type, text], j) => (
+                  <div key={j} className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+                    <Tex of={d} tex={typed(part, type)} display className="signature highlight-links min-w-0 max-w-full" />
+                    {text && (
+                      <span>
+                        <Prose of={d} text={text} />
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 /** The type of a definition, set as a left-aligned block that wraps to its box. */
 export function TypeSig({ d, className = '' }: { d: Def; className?: string }) {
   return (
     <span className={`flex min-w-0 flex-1 items-start gap-2 ${className}`}>
-      <span>:</span>
+      {!/^(\\subset|=)/.test(signature(d) ?? '') && <span>:</span>}
       <Tex of={d} tex={signature(d) ?? ''} display className="signature min-w-0 flex-1" />
     </span>
   )

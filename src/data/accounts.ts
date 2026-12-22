@@ -141,7 +141,7 @@ export const accounts: Def[] = [
     sym: String.raw`V_{\mathbf{p}}`,
     name: String.raw`\mathit{preimagesConsistent}`,
     nameSource: 'ours',
-    type: String.raw`\R{serviceAccount} \to \{\top, \bot\}`,
+    type: String.raw`\R{serviceAccount} \to \R{set.bool}`,
     body: lines(
       String.raw`\R{pred.preimageInvariant}(${a}) \iff \forall (h \mapsto \mathbf{d}) \in \F{serviceAccount.preimages}{${a}} :`,
       String.raw`\quad h = \R{fn.blake2b}(\mathbf{d}) \wedge \tup{h, |\mathbf{d}|} \in \R{fn.keys}(\F{serviceAccount.requests}{${a}})`,
@@ -197,7 +197,7 @@ export const accounts: Def[] = [
     sym: 'I',
     name: String.raw`\mathit{availableAt}`,
     nameSource: 'ours',
-    type: String.raw`\tuple{\sequence[:3]{\R{set.T}}, \R{set.T}} \to \{\top, \bot\}`,
+    type: String.raw`\tuple{\sequence[:3]{\R{set.T}}, \R{set.T}} \to \R{set.bool}`,
     body: lines(
       String.raw`\R{fn.histLookup.I}(\sq{}, t) \equiv \bot`,
       String.raw`\R{fn.histLookup.I}(\sq{x}, t) \equiv x \le t`,

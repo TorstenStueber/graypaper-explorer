@@ -395,6 +395,27 @@ def ts(s):
     assert '`' not in s and '${' not in s, s
     return 'String.raw`' + s + '`'
 
+ACCOUNTS = r'\dictionary{\R{set.serviceId}}{\R{serviceAccount}}'
+LOOKUP = [r'\R{set.serviceId}', ACCOUNTS, r'\R{set.T}']
+EXTRA = {
+    'grow_heap': [r'\R{set.B}'],
+    'fetch': [r'\optional{\R{workPackage}}', r'\optional{\R{set.H}}', r'\optional{\R{set.B}}', r'\optional{\R{set.N}}', r'\optional{\sequence{\sequence{\R{set.segment}}}}', r'\optional{\sequence{\sequence{\R{set.B}}}}', r'\optional{\sequence{\R{operand} \cup \R{transfer}}}'],
+    'historical_lookup': LOOKUP, 'compile': LOOKUP, 'export': [r'\R{set.N}'],
+    'new': [r'\R{set.T}'], 'eject': [r'\R{set.T}'], 'solicit': [r'\R{set.T}'], 'forget': [r'\R{set.T}'],
+}
+def last_args(args, n):
+    parts, depth = [''], 0
+    for c in args:
+        depth += (c in '{(') - (c in '})')
+        if c == ',' and depth == 0: parts.append('')
+        else: parts[-1] += c
+    return [p.strip() for p in parts[-n:]] if n else []
+def host_type(name, section, args_tex):
+    ctx = 'X' if name in ('gas', 'grow_heap', 'fetch') else r'\tuple{\dictionary{\R{set.N}}{\R{pvmInstance}}, \dictionary{\R{set.N}}{\R{set.B}}, \sequence{\R{set.segment}}}' if section == 'Refine Functions' else r'\tuple{\R{implications}, \R{implications}}'
+    machine = r'\R{set.gas}, \sequence[13]{\R{set.reg}}, \R{ram}, ' + ctx
+    args = r'\tuple{' + ', '.join([machine] + [r'\isa{%s}{%s}' % x for x in zip(last_args(args_tex, len(EXTRA.get(name, []))), EXTRA.get(name, []))]) + '}'
+    return 'lines(' + ts(args) + ', ' + ts(r'\to \tuple{\set{\blacktriangleright, \panic, \oog}, ' + machine + '}') + ')'
+
 G = {'General Functions': 'Host calls: general', 'Refine Functions': 'Host calls: refine', 'Accumulate Functions': 'Host calls: accumulate'}
 src = "{ section: 'B.5 Host Functions', file: 'text/pvm_invocations.tex' }"
 dsrc = "{ section: 'Index of Notation: host-function gas costs', file: 'text/definitions.tex' }"
@@ -444,6 +465,7 @@ for f in fns:
     out.append(f"    sym: String.raw`{f['sym']}`,")
     out.append(f"    name: String.raw`\\mathtt{{{f['name'].replace('_', chr(92) + '_')}}}`,")
     out.append("    nameSource: 'paper',")
+    out.append('    type: ' + host_type(f['name'], f['section'], convert(f['args'])) + ',')
     out.append('    body: lines(' + ', '.join(ts(l) for l in body_lines(f['body'])) + '),')
     out.append('    paper: ' + ts(r'\begin{aligned}' + re.sub(r'%[^\n]*', '', f['paper']) + r'\end{aligned}') + ',')
     call = r'\R{host.%s}(%s)' % (f['name'], convert(f['args']))

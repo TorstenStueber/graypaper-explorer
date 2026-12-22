@@ -55,7 +55,7 @@ export const pvm: Def[] = [
     name: String.raw`\mathit{deblob}`,
     nameSource: 'macro',
     macro: 'deblob',
-    type: String.raw`\tuple{\R{set.B}, \R{set.reg}} \to \tuple{\R{set.B}, \R{set.bitstring}, \sequence{\R{set.reg}}} \cup \R{const.error}`,
+    type: String.raw`\tuple{\R{set.B}, \R{set.reg}} \to \tuple{\R{set.B}_{:\R{const.ZC}}, \R{set.bitstring}, \sequence[:\R{const.ZJ}]{\R{set.reg}}} \cup \set{\R{const.error}}`,
     body: lines(
       ...cases(String.raw`\R{fn.deblob}(\mathfrak{p}, \imath)`, [
         [String.raw`\tup{\mathbf{c}, \mathbf{k}, \mathbf{j}}`, String.raw`\text{if there are unique such } \mathbf{c}, \mathbf{k}, \mathbf{j}, z \text{ below}`],
@@ -73,7 +73,7 @@ export const pvm: Def[] = [
       'The bitmask marks which octets of $\\mathbf{c}$ start an instruction; it has one bit per octet, packed by $\\R{fn.encodeBits}$, so it needs no length prefix.',
       'Bound: $z \\le 4$, so each entry is below $2^{32}$.',
     ],
-    remarks: ['The paper leaves $z$ out of the unique-existence quantifier; it is bound here with the others, since the encoding determines it (Q-PVM-2).'],
+    remarks: ['Type tightened: the limits on the lengths of the code and of the jump table, which the paper has in the body, are in the type.', 'The paper leaves $z$ out of the unique-existence quantifier; it is bound here with the others, since the encoding determines it (Q-PVM-2).'],
     group: G.program,
     source: src('1 Basic Definition'),
   },
@@ -119,7 +119,7 @@ export const pvm: Def[] = [
     name: String.raw`\mathit{skip}`,
     nameSource: 'macro',
     macro: 'Fskip',
-    type: String.raw`\R{set.N} \to \R{set.N}`,
+    type: String.raw`\R{set.N} \to \R{set.N}_{25}`,
     body: String.raw`\R{fn.skip}(i) \equiv \min\big(24, \min\set{\build{j \in \R{set.N}}{(\mathbf{k} \concat \sq{1, 1, \dots})_{i + 1 + j} = 1}}\big)`,
     paper: String.raw`\Fskip\colon i \mapsto \min(24,\ j \in \N : \tup{\mathbf{k} \concat \sq{1, 1, \dots}}_{i + 1 + j} = 1)`,
     summary: 'The number of octets after the opcode at $i$ before the next opcode, at most 24: the instruction occupies $1 + \\R{fn.skip}(i)$ octets.',
@@ -127,6 +127,7 @@ export const pvm: Def[] = [
       'The bitmask $\\mathbf{k}$ is that of the program being run (Q-PVM-5); it is extended with set bits so that the last instruction has a skip too.',
       'An instruction needs at most 16 octets to define it; the cap of 24 bounds the distance to the next opcode, which is a different matter (Q-PVM-7).',
     ],
+    remarks: ['Type tightened: the paper gives $\\R{set.N}$ as the result; the body never exceeds 24.'],
     group: G.program,
     source: src('2 Instructions, Opcodes and Skip-distance'),
   },
@@ -184,7 +185,7 @@ export const pvm: Def[] = [
     sym: String.raw`\varpi`,
     name: String.raw`\mathit{blockStarts}`,
     nameSource: 'ours',
-    type: String.raw`\R{fn.powerset}(\R{set.N})`,
+    type: String.raw`\protoset{\R{set.N}_{|\mathbf{c}|}}`,
     body: lines(
       String.raw`\R{derived.basicBlocks} \equiv \big(\set{0} \cup \set{\build{n + 1 + ${skip}(n)}{n \in \R{set.N}_{|\mathbf{c}|},\ \mathbf{k}_n = 1,\ \mathbf{c}_n \in \R{set.terminators}}}\big)`,
       String.raw`\qquad \cap\ \set{\build{n}{\mathbf{k}_n = 1 \wedge \mathbf{c}_n \in \R{set.opcodes}}}`,
@@ -381,7 +382,7 @@ export const pvm: Def[] = [
     sym: String.raw`\token{sjump}`,
     name: String.raw`\mathit{staticJump}`,
     nameSource: 'ours',
-    type: String.raw`\R{set.Z} \to \tuple{\varepsilon, \imath'}`,
+    type: String.raw`\R{set.Z} \to \tuple{\set{\blacktriangleright, \panic}, \R{set.reg}}`,
     body: lines(...cases(String.raw`\R{fn.sjump}(b) \implies \tup{\varepsilon, \imath'}`, [
       [String.raw`\tup{\panic, \imath}`, String.raw`\text{if } b \notin ${BB}`],
       [String.raw`\tup{${cont}, b}`, String.raw`\text{otherwise}`],
@@ -397,7 +398,7 @@ export const pvm: Def[] = [
     sym: String.raw`\token{branch}`,
     name: String.raw`\mathit{branch}`,
     nameSource: 'ours',
-    type: String.raw`\tuple{\R{set.Z}, \R{set.bool}} \to \tuple{\varepsilon, \imath'}`,
+    type: String.raw`\tuple{\R{set.Z}, \R{set.bool}} \to \tuple{\set{\blacktriangleright, \panic}, \R{set.reg}}`,
     body: lines(...cases(String.raw`\R{fn.branch}(b, C) \implies \tup{\varepsilon, \imath'}`, [
       [String.raw`\tup{\panic, \imath}`, String.raw`\text{if } b \notin ${BB} \vee n \notin ${BB}`],
       [String.raw`\tup{${cont}, n}`, String.raw`\text{else if } \neg C`],
@@ -415,7 +416,7 @@ export const pvm: Def[] = [
     sym: String.raw`\token{djump}`,
     name: String.raw`\mathit{dynamicJump}`,
     nameSource: 'ours',
-    type: String.raw`\R{set.N}_{2^{32}} \to \tuple{\varepsilon, \imath'}`,
+    type: String.raw`\R{set.N}_{2^{32}} \to \tuple{\set{\blacktriangleright, \panic, \halt}, \R{set.reg}}`,
     body: lines(
       ...cases(String.raw`\R{fn.djump}(a) \implies \tup{\varepsilon, \imath'}`, [
         [String.raw`\tup{\halt, \imath}`, String.raw`\text{if } a = \R{const.haltAddress}`],
@@ -477,7 +478,7 @@ export const pvm: Def[] = [
     sym: String.raw`\ell`,
     name: String.raw`\mathit{skipLength}`,
     nameSource: 'ours',
-    type: String.raw`\R{set.N}`,
+    type: String.raw`\R{set.N}_{25}`,
     body: String.raw`\R{derived.ell} \equiv ${skip}(\imath)`,
     paper: String.raw`\ell \equiv \Fskip(\imath)`,
     summary: 'The skip length of the current instruction, used by the instruction tables to decode its arguments.',
@@ -538,7 +539,10 @@ export const pvm: Def[] = [
     sym: String.raw`\Psi_H`,
     name: String.raw`\mathit{runWithHostCalls}`,
     nameSource: 'ours',
-    type: String.raw`\tuple{\R{set.B}, \R{set.reg}, \R{set.gas}, \sequence[13]{\R{set.reg}}, \R{ram}, \R{set.contextMutator}\langle X \rangle, X} \to \dots`,
+    type: lines(
+      String.raw`\tuple{\R{set.B}, \R{set.reg}, \R{set.gas}, \sequence[13]{\R{set.reg}}, \R{ram}, \R{set.contextMutator}\langle X \rangle, X}`,
+      String.raw`\to \tuple{\set{\panic, \oog, \halt} \cup \set{\fault} \times \R{set.reg}, \R{set.reg}, \R{set.gas}, \R{set.bool}, \sequence[13]{\R{set.reg}}, \R{ram}, X}`,
+    ),
     body: lines(
       String.raw`\R{fn.PsiH}(\mathfrak{p}, \imath, \varrho, \varphi, \mu, f, \mathfrak{x})`,
       String.raw`\qquad \equiv \R{fn.PsiHStar}(\mathfrak{p}, \imath, \varrho, \bot, \varphi, \mu, f, \mathfrak{x})`,

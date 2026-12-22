@@ -25,10 +25,14 @@ export const globalVars: VarMap = {
  */
 const table = String.raw`
 instr.*: \varphi_A=valueA \varphi_B=valueB \varphi_D=valueD r_A=registerA r_B=registerB r_D=registerD r=registerIndex \nu_X=immediateX \nu_Y=immediateY \nu=immediate l_X=lengthX l_Y=lengthY l=length a=dividend b=divisor x=result A=A B=B D=D Y=Y X=X
+set.B: m=from
+fn.decode: l=length
+fn.isTicketed: A=ancestor
+fn.encodeLength: K=Key V=Value
 fn.subIfNone: a=candidates
 fn.powerset: **s=set **t=subset
 fn.len: **s=collection
-op.map: f=function **s=collection x=element
+op.map: f=function **s=collection x=element S=Source
 rel.disjoint: A=left B=right
 fn.optional: A=set
 set.N: a=from b=to L=Length C=Core
@@ -37,7 +41,7 @@ op.mod: a=dividend b=divisor
 set.dict: K=Key V=Value **d=dict v=value k=key
 set.kv: **p=pair K=Key v=value V=Value k=key
 fn.dictLookup: **d=dict v=value K=Key V=Value k=key
-fn.dictRemove: **d=dict **s=removed v=value K=Key k=key
+fn.dictRemove: **d=dict **s=removed v=value K=Key k=key V=Value
 fn.keys: **d=dict v=value K=Key V=Value k=key
 fn.values: **d=dict v=value V=Value K=Key k=key
 fn.dictUnion: **d=left **e=right K=Key V=Value
@@ -46,21 +50,21 @@ set.seq: m=size N=sizes
 fn.seqIndex: **s=seq
 fn.cyclic: **s=seq
 fn.last: **s=seq
-op.seqBuild: f=function **x=source **y=other
-fn.orderBy: f=key X=items
-fn.orderUniqBy: f=key X=items
+op.seqBuild: f=function **x=source **y=other S=Source R=Other
+fn.orderBy: f=key X=items K=Key y=value S=Result
+fn.orderUniqBy: f=key X=items K=Key
 rel.seqLess: **x=left **y=right
-op.concat: **x=left **y=right
+op.concat: **x=left **y=right m=leftSize
 op.concatAll: **x=seqs
 op.append: **x=seq
 fn.take: **s=seq
 fn.takeLast: **s=seq
-fn.transpose: **x=rows m=count
+fn.transpose: **x=rows m=count S=Other
 fn.seqMinus: **s=seq v=value
-fn.except: **y=result **x=original v=value
+fn.except: **y=result **x=original v=value c=component R=Record K=Key V=Value
 set.bitstring: s=length
 fn.bits: **o=octets
-op.not: **b=bits
+op.not: **b=bits b=bit
 fn.blakeMany: f=function
 set.edSignature: m=message k=publicKey
 fn.edSign: m=message k=keyPair
@@ -145,7 +149,7 @@ state.psi.O.next: c=culprit f=fault
 pred.assurancesValid: a=assurance v=validator m=message c=core k=publicKey
 derived.available: c=core a=assurance
 state.rho.ddagger: c=core p=pending r=report
-fn.rotate: **c=cores n=shift x=core
+fn.rotate: **c=cores n=shift x=core v=validators
 fn.permute: v=validators e=entropy t=time
 derived.assignmentsPrev: **k=validators e=entropy t=earlier n=rotation
 pred.guaranteesOrdered: **g=guarantee v=validator s=signature
@@ -253,8 +257,8 @@ fn.merklizeCD: **v=items H=hashFn
 fn.merkleJustPath: **v=items H=hashFn m=pathLength x=pageDepth i=page
 fn.merklePage: **v=items H=hashFn l=leaf x=pageDepth i=page
 fn.ecOriginal: v=validators d=original
-fn.split: **d=blob n=pieceSize k=pieceCount
-fn.join: **c=pieces n=pieceSize k=pieceCount
+fn.split: **d=blob n=pieceSize k=pieceCount m=count
+fn.join: **c=pieces n=pieceSize k=pieceCount m=count
 fn.erasureCode: v=validators **d=data **p=piece **P=pieces k=pieceCount
 fn.ecRecover: v=validators **c=chunks **r=recovered p=pieceIndex **x=chunk k=pieceCount
 set.gf16: \mathbb{F}=Field \alpha=root x=x

@@ -209,7 +209,7 @@ export const work: Def[] = [
     sym: String.raw`V_J`,
     name: String.raw`\mathit{reportDependenciesValid}`,
     nameSource: 'ours',
-    type: String.raw`\R{workReport} \to \{\top, \bot\}`,
+    type: String.raw`\R{workReport} \to \R{set.bool}`,
     body: lines(String.raw`\R{pred.reportDeps}(${r}) \iff |\F{workReport.srLookup}{${r}}|`, String.raw`\qquad + |\F{workContext.prerequisites}{\F{workReport.context}{${r}}}| \le \R{const.J}`),
     paper: String.raw`\forall \wrX \in \workreport : \len{\wrX_\wr¬srlookup} + \len{(\wrX_\wr¬context)_\wc¬prerequisites} \le \Cmaxreportdeps`,
     summary: 'A work-report has at most $\\R{const.J}$ dependencies.',
@@ -224,7 +224,7 @@ export const work: Def[] = [
     sym: String.raw`V_R`,
     name: String.raw`\mathit{reportSizeValid}`,
     nameSource: 'ours',
-    type: String.raw`\R{workReport} \to \{\top, \bot\}`,
+    type: String.raw`\R{workReport} \to \R{set.bool}`,
     body: lines(
       String.raw`\R{pred.reportSize}(${r}) \iff |\F{workReport.authTrace}{${r}}|`,
       String.raw`\qquad + \sum_{\mathbf{d} \in \F{workReport.digests}{${r}}} L(\F{workDigest.result}{\mathbf{d}}) \le \R{const.WR}`,
@@ -402,7 +402,7 @@ export const work: Def[] = [
     sym: String.raw`V_{\mathbf{p}J}`,
     name: String.raw`\mathit{packageDependenciesValid}`,
     nameSource: 'ours',
-    type: String.raw`\R{workPackage} \to \{\top, \bot\}`,
+    type: String.raw`\R{workPackage} \to \R{set.bool}`,
     body: lines(
       String.raw`\R{pred.packageDeps}(${p}) \iff`,
       String.raw`\quad \big|\set{\build{h}{${w} \in ${items},\ \tup{h^\boxplus, n} \in \F{workItem.imports}{${w}}}}\big|`,
@@ -420,7 +420,7 @@ export const work: Def[] = [
     sym: String.raw`V_{\mathbf{p}X}`,
     name: String.raw`\mathit{packageCountsValid}`,
     nameSource: 'ours',
-    type: String.raw`\R{workPackage} \to \{\top, \bot\}`,
+    type: String.raw`\R{workPackage} \to \R{set.bool}`,
     body: lines(
       String.raw`\R{pred.packageBandwidth}(${p}) \iff`,
       String.raw`\quad \sum_{${w} \in ${items}} \F{workItem.exportCount}{${w}} \le \R{const.WX}`,
@@ -439,7 +439,7 @@ export const work: Def[] = [
     sym: String.raw`V_{\mathbf{p}I}`,
     name: String.raw`\mathit{packageInputValid}`,
     nameSource: 'ours',
-    type: String.raw`\R{workPackage} \to \{\top, \bot\}`,
+    type: String.raw`\R{workPackage} \to \R{set.bool}`,
     body: lines(
       String.raw`\R{pred.packageSize}(${p}) \iff |\F{workPackage.authToken}{${p}}| + |\F{workPackage.authConfig}{${p}}|`,
       String.raw`\qquad + \sum_{${w} \in ${items}} S(${w}) \le \R{const.WI}`,
@@ -459,7 +459,7 @@ export const work: Def[] = [
     sym: String.raw`V_{\mathbf{p}G}`,
     name: String.raw`\mathit{packageGasValid}`,
     nameSource: 'ours',
-    type: String.raw`\R{workPackage} \to \{\top, \bot\}`,
+    type: String.raw`\R{workPackage} \to \R{set.bool}`,
     body: lines(
       String.raw`\R{pred.packageGas}(${p}) \iff`,
       String.raw`\quad \sum_{${w} \in ${items}} \F{workItem.accumulateGas}{${w}} \le \R{const.GA}`,
@@ -638,7 +638,7 @@ export const work: Def[] = [
     sym: String.raw`V_{\mathbf{l}}`,
     name: String.raw`\mathit{segmentRootsCorrect}`,
     nameSource: 'ours',
-    type: String.raw`\dictionary{\R{set.H}}{\R{set.H}} \to \{\top, \bot\}`,
+    type: String.raw`\dictionary{\R{set.H}}{\R{set.H}} \to \R{set.bool}`,
     body: lines(
       String.raw`\R{pred.srLookupValid}(\mathbf{l}) \iff \forall (h \mapsto e) \in \mathbf{l} : \exists ${p}, c, \mathbf{d}, v :`,
       String.raw`\quad \R{fn.blake2b}(\R{fn.encode}(${p})) = h`,
@@ -717,7 +717,7 @@ export const work: Def[] = [
     name: String.raw`\mathit{importJustifications}`,
     nameSource: 'ours',
     macro: 'justifysegmentdata',
-    type: String.raw`\R{workItem} \to \sequence{\R{set.B}}`,
+    type: String.raw`\R{workItem} \to \sequence{\tuple{\R{set.N}, \sequence{\R{set.H}}}}`,
     body: lines(
       String.raw`\R{fn.importJustifications}_{\mathbf{l}}(${w}) \equiv \big[\, \R{fn.encodeLength}\,\R{fn.merkleJustPath}_0(\mathbf{b}, n)`,
       String.raw`\qquad \;\big\vert\; \R{fn.merklizeCD}(\mathbf{b}) = \R{fn.segRoot}_{\mathbf{l}}(r),`,

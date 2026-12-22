@@ -66,11 +66,13 @@ function Shell() {
   // from scroll events instead is wrong: when the new page is shorter, the
   // browser clamps the scroll position, and the resulting scroll event can
   // arrive before the key changes and overwrite the old entry's place.
+  // The first entry of every page load has the key 'default': tell them apart by path.
+  const key = location.key === 'default' ? `default:${location.pathname}` : location.key
   const last = useRef<Place>({ y: 0 })
-  const lastKey = useRef(location.key)
+  const lastKey = useRef(key)
   useEffect(() => {
     const track = (e: Event) => {
-      if (lastKey.current !== location.key) return
+      if (lastKey.current !== key) return
       if (e.type === 'click') last.current = placeNow(e.target as Element)
       else if (e.target === document.querySelector('main')) last.current = placeNow()
     }
@@ -80,23 +82,23 @@ function Shell() {
       window.removeEventListener('scroll', track, { capture: true })
       window.removeEventListener('click', track, { capture: true })
     }
-  }, [location.key])
+  }, [key])
   useLayoutEffect(() => {
-    if (lastKey.current !== location.key) {
+    if (lastKey.current !== key) {
       sessionStorage.setItem(`place:${lastKey.current}`, JSON.stringify(last.current))
-      lastKey.current = location.key
+      lastKey.current = key
       last.current = { y: 0 }
     }
-  }, [location.key])
+  }, [key])
 
   useEffect(() => {
-    const saved = sessionStorage.getItem(`place:${location.key}`)
+    const saved = sessionStorage.getItem(`place:${key}`)
     if (navType === 'POP' && saved !== null) {
       last.current = JSON.parse(saved) as Place
       return goTo(last.current)
     }
     if (!location.pathname.startsWith('/read')) document.querySelector('main')?.scrollTo(0, 0)
-  }, [location.key]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const refAt = (e: MouseEvent) => (e.target as HTMLElement).closest<HTMLElement>('.formula [data-ref]')
 

@@ -272,7 +272,7 @@ export const gas: Def[] = [
     sym: String.raw`\mathfrak{S}`,
     name: String.raw`\mathit{readyToStart}`,
     nameSource: 'ours',
-    type: String.raw`\R{set.gasState} \to \R{set.N} \cup \set{\R{const.none}}`,
+    type: String.raw`\R{set.gasState} \to \optional{\R{set.N}}`,
     body: lines(
       ...cases(String.raw`\R{fn.readyToStart}(\mathbf{x})`, [
         [String.raw`\R{const.none}`, String.raw`\text{if } s = \emptyset`],

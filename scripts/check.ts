@@ -1,12 +1,13 @@
 import katex from 'katex'
 import { readdirSync, readFileSync } from 'node:fs'
-import { defs } from '../src/data'
+import { defs, typedTwice, typedUnknown } from '../src/data'
 import { check, get } from '../src/model/graph'
 import { proseParts, varsOf } from '../src/model/vars'
 import { vars } from '../src/data/vars'
 import { acknowledged, edges, nodes } from '../src/data/transition'
 import { expand, paperTex, refLabel, type Mode } from '../src/model/expand'
-import { rewrite, word } from '../src/model/notation'
+import { group, rewrite, word } from '../src/model/notation'
+import { formProse, formTex } from '../src/model/types'
 import { unnamed, visibleSymbols } from '../src/model/leftovers'
 import { checkUsage } from '../src/model/usage'
 import { notBlockConditions } from '../src/data/assembled'
@@ -185,7 +186,7 @@ function unbrace(t: string): string {
 // Every LaTeX string must render in both notation modes.
 const opts = { throwOnError: true, strict: false, trust: true } as const
 for (const d of defs) {
-  const tex = [d.sym, d.ref, d.name, d.type, d.body, d.paper && paperTex(d.paper, d.source.file)].filter(Boolean) as string[]
+  const tex = [d.sym, d.ref, d.name, d.type, d.body, ...formTex(d), d.paper && paperTex(d.paper, d.source.file)].filter(Boolean) as string[]
   const prose = [d.summary, d.paperNote ?? "", d.elementNote ?? "", ...(d.notes ?? []), ...(d.remarks ?? [])]
   for (const s of prose) for (const m of s.matchAll(/\$([^$]+)\$/g)) tex.push(m[1])
   for (const mode of ['paper', 'names'] as Mode[])
@@ -209,7 +210,7 @@ for (const d of defs) {
       .replace(/\\(mid|vert)(?![A-Za-z])|\|/g, '|')
       .replace(/[{}]/g, '')
   for (const d of defs)
-    for (const t of [d.body, d.type])
+    for (const t of [d.body, d.type, ...formTex(d)])
       if (t)
         for (const mode of ['paper', 'names'] as Mode[])
           for (const limit of [14, 24, 34, 60])
@@ -349,8 +350,8 @@ const leftovers = (where: string, of: Def | string | undefined, formulas: string
   }
   if (left.size) problems.push(`${where}: no readable name for ${[...left].join(' ')} (add it to src/data/vars.ts, or link it)`)
 }
-const texts = (d: Def) => [d.summary, d.paperNote, d.elementNote, d.external, ...(d.notes ?? []), ...(d.remarks ?? [])].filter(Boolean) as string[]
-for (const d of defs) leftovers(d.id, d, [d.name, refLabel(d, 'names', get), d.body, d.type].filter(Boolean) as string[], texts(d))
+const texts = (d: Def) => [...formProse(d), d.summary, d.paperNote, d.elementNote, d.external, ...(d.notes ?? []), ...(d.remarks ?? [])].filter(Boolean) as string[]
+for (const d of defs) leftovers(d.id, d, [d.name, refLabel(d, 'names', get), d.body, d.type, ...formTex(d)].filter(Boolean) as string[], texts(d))
 for (const c of chapters) leftovers(`chapter ${c.slug}`, `chapter.${c.slug}`, [], [c.title, ...chapterTexts(c), ...c.sections.map((x) => x.title)])
 for (const c of conventions) leftovers(`convention ${c.id}`, `convention.${c.id}`, [], [c.title, c.text])
 for (const e of edges) if (e.added) leftovers(`timeline ${e.out.join()}`, undefined, [], [e.added])
@@ -373,6 +374,59 @@ for (const d of defs)
 
 // A lone $ means a formula was cut, e.g. by a shell expanding $x in a heredoc.
 for (const d of defs) for (const t of texts(d)) if ((t.replace(/\\\$/g, '').match(/\$/g) ?? []).length % 2) problems.push(`${d.id}: unbalanced $ in "${t.slice(0, 80)}"`)
+
+// Typings (src/data/typings.ts). Everything that is a value has a type.
+// Sets and records are types; an instruction changes the machine, and its
+// arguments are typed by its format.
+for (const id of typedTwice) problems.push(`${id}: typings.ts gives a type, but the entry states one itself`)
+for (const id of typedUnknown) problems.push(`typings.ts: unknown definition ${id}`)
+for (const d of defs) {
+  if (!d.type && !(d.kind === 'record' || (d.kind === 'set' && d.body) || /^(instr|pvmfmt)\./.test(d.id))) problems.push(`${d.id}: no type; add one, or put it in src/data/typings.ts`)
+  if (/(\\to|\\times) *\\dots *$|\\\{\\top/.test(d.type ?? '')) problems.push(`${d.id}: its type is not written out`)
+}
+// Each way a function or set is written with scripts (f_n, f^#, S_{a…b}) has a form of its own.
+{
+  const shape = (s: string) => {
+    if (/^\^/.test(s)) return /\\#/.test(s) ? (/[a-z]/.test(s.replace(/\\[A-Za-z#]+/g, '')) ? '^x#' : '^#') : /-1/.test(s) ? '^-1' : '^'
+    return /\\dots/.test(s) ? '_range' : /:/.test(s) ? '_bound' : '_'
+  }
+  const written = (tex: string, of: Def) => {
+    const x = rewrite(tex, 'names', varsOf(of))
+    const out: [string, string][] = []
+    for (const m of x.matchAll(/\\(R|Lk)\{([^{}]+)\}/g)) {
+      let i = m.index! + m[0].length
+      if (m[1] === 'Lk') i = group(x, i)[1]
+      const parts: string[] = []
+      while (x[i] === '_' || x[i] === '^') {
+        const n = x[i + 1] === '{' ? group(x, i + 1)[1] : i + 1 + (/^\\(?:[A-Za-z]+|.)|^./.exec(x.slice(i + 1))?.[0].length ?? 1)
+        parts.push(shape(x.slice(i, n))); i = n
+      }
+      if (parts.length) out.push([m[2], [...new Set(parts)].sort().join(' ')])
+    }
+    return out
+  }
+  const have = new Map(defs.map((d) => [d.id, new Set((d.forms ?? []).flatMap((x) => written(x.form, d)).filter(([id]) => id === d.id).map(([, s]) => s))]))
+  const said = new Set<string>()
+  for (const d of defs)
+    for (const t of [d.body, d.type])
+      for (const [id, s] of t ? written(t, d) : []) {
+        // T^n is a form of set.tuple; ♭ and ♮ on a block are only marks.
+        const u = get(id)!
+        if (!['function', 'set', 'predicate'].includes(u.kind) || /^(state|fn\.cyclic)/.test(id) || (u.kind === 'set' && s === '^') || id === 'block' || have.get(id)!.has(s) || said.has(id + s)) continue
+        said.add(id + s)
+        problems.push(`${id}: written with ${s} (in ${d.id}), but typings.ts has no form for that`)
+      }
+}
+// Every letter in a form is explained: what may stand there.
+for (const d of defs) {
+  if (!d.forms) continue
+  const letters = (s: string) => new Set((s.replace(/\\(?:R|F|As|text|token|len)(?=\{)/g, '').replace(/\{(?:[a-z]+\.[A-Za-z0-9.]+|block|state)\}/g, ' ').match(/\\mathbf\{[a-z]\}|\\imath|(?<![\\A-Za-z{.])[A-Za-z](?![A-Za-z}])|(?<=\{)[A-Za-z](?=\})/g) ?? []).map((x) => x.replace(/[{}]/g, '')))
+  const known = new Set(d.forms.flatMap((x) => (x.where ?? []).flatMap((w) => [...letters(w[0])])))
+  for (const x of d.forms)
+    for (const s of [x.form, x.type, ...(x.where ?? []).map((w) => w[1])])
+      for (const l of letters(s))
+        if (!known.has(l) && !new RegExp(`(^|[^A-Za-z])${l.replace(/\\/g, '\\\\')}(?![A-Za-z]).{0,12}\\\\(in|orderedin)(?![A-Za-z])`).test(x.form + ' ' + x.type)) problems.push(`${d.id}: typings.ts does not say what ${l} is in ${x.form}`)
+}
 
 if (problems.length) {
   console.error(problems.join('\n'))

@@ -381,7 +381,7 @@ export const auditing: Def[] = [
     name: String.raw`\mathit{beefyCommitment}`,
     nameSource: 'ours',
     macro: 'accoutcommitment',
-    type: String.raw`\R{set.N} \to \R{set.blsSignature}`,
+    type: String.raw`\R{set.N}_{|\R{state.kappa.next}|} \to \R{set.blsSignature}`,
     body: lines(
       String.raw`\R{fn.beefyCommitment}_v \equiv \R{fn.blsSign}_{k}\big(\R{const.XB} \concat \F{blockInfo.accOutLogSuperPeak}{b}\big)`,
       String.raw`\text{where } k = \F{validatorKey.bls}{\R{state.kappa.next}[v]},\quad b = \R{fn.last}(\R{state.recentHistory})`,

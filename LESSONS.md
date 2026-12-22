@@ -312,6 +312,11 @@ concrete mistake, listed with it.
   definitions that name them. The check now allows a fixed list of ordinary
   signs and refuses the rest, and every definition must show its own name in
   its own formula.
+- **One signature does not type a notation.** `sort` had no type at all, and
+  what f_n, f^# or a default argument mean was left to the reader. Each form now
+  has its own type, read off its uses. Writing them down also turned up wrong
+  types (a value used as a type, a result that is no blob), a form of `sort`
+  that no body defined, and slices and ranges that were used but not defined.
 
 ## Gray Paper, phase 1 (inventory)
 

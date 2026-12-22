@@ -16,7 +16,7 @@ export const erasure: Def[] = [
     name: String.raw`\mathit{dataChunks}`,
     nameSource: 'ours',
     macro: 'fnecoriginalshards',
-    type: String.raw`\R{set.valCount} \to \R{set.N}`,
+    type: String.raw`\R{set.valCount} \to \R{set.N}_{1 \dots}`,
     body: lines(
       String.raw`\R{fn.ecOriginal}(v) \equiv \max\big(\big\{\, d \;\big\vert\; d \in \R{set.N}_{v \div 3 + 2},`,
       String.raw`\qquad d \ge 1,\ \R{const.WG} \rem 2d = 0 \,\big\}\big)`,

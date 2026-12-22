@@ -13,7 +13,7 @@ import { stage, timelineKey } from '../model/transition'
 import { KindBadge } from './KindBadge'
 import { paperTex } from '../model/expand'
 import { LocalGraph } from './DepGraph'
-import { PaperBox, Prose, SymRef, Tex, Primary, Secondary, TypeSig, labelWidth, useNotation } from './Tex'
+import { PaperBox, Prose, SymRef, Tex, Primary, Secondary, TypeSig, Forms, labelWidth, useNotation } from './Tex'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -219,7 +219,7 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
               : `name from the paper's macro${d.macro ? ` \\${d.macro}` : ''}${d.nameSource === 'macro+edited' ? ', edited' : ''}`}
           </span>
         )}
-        {d.type && (
+        {d.type && !d.forms && (
           <span className="flex w-full min-w-0 items-start text-lg text-slate-700">
             <TypeSig d={d} className="highlight-links" />
             {d.typeInferred && (
@@ -253,6 +253,12 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
           <Tex tex={String.raw`${d.name}.\mathsf{x}`} /> and write its application to a value{' '}
           <Tex tex={String.raw`v` + '.' + String.raw`\mathsf{x}`} />.
         </p>
+      )}
+
+      {d.forms && (
+        <Section title={d.forms.length > 1 ? 'Forms and their types' : 'Type'}>
+          <Forms d={d} />
+        </Section>
       )}
 
       {(d.body || d.paper) && (

@@ -136,7 +136,7 @@ export const safrole: Def[] = [
       sym,
       name: String.raw`\mathit{${name}}`,
       nameSource: 'ours',
-      type: String.raw`\R{set.N}`,
+      type: id.includes('phase') ? String.raw`\R{set.N}_{\R{const.E}}` : String.raw`\R{set.N}_{2^{32}}`,
       body: String.raw`\R{${id}} \equiv ${body}`,
       paper: String.raw`\mathrm{let}\quad e \remainder m = \frac{\thetime}{\Cepochlen} \,,\quad e' \remainder m' = \frac{\thetime'}{\Cepochlen}`,
       summary,
@@ -332,7 +332,7 @@ export const safrole: Def[] = [
     sym: String.raw`\Phi`,
     name: String.raw`\mathit{nullOffenders}`,
     nameSource: 'ours',
-    type: String.raw`\sequence{\R{validatorKey}} \to \sequence{\R{validatorKey}}`,
+    type: String.raw`\sequence[n]{\R{validatorKey}} \to \sequence[n]{\R{validatorKey}}`,
     body: lines(
       String.raw`\R{fn.Phi}(\mathbf{k}) \equiv \big[\, k' \;\big\vert\; k \orderedin \mathbf{k} \,\big]`,
       String.raw`\quad \text{where } k' = \R{const.nullKey} \text{ if } \F{validatorKey.ed25519}{k} \in \R{state.psi.O.next} \text{, else } k`,
@@ -404,7 +404,7 @@ export const safrole: Def[] = [
     sym: String.raw`V_S`,
     name: String.raw`\mathit{sealValid}`,
     nameSource: 'ours',
-    type: String.raw`\R{header} \to \{\top, \bot\}`,
+    type: String.raw`\R{header} \to \R{set.bool}`,
     body: lines(
       String.raw`\R{pred.sealValid}(\H) \equiv`,
       String.raw`\quad \text{if } \R{state.gamma.sealer.next} \in \sequence{\R{set.ticket}}:`,
@@ -468,7 +468,7 @@ export const safrole: Def[] = [
     sym: String.raw`V_V`,
     name: String.raw`\mathit{entropySourceValid}`,
     nameSource: 'ours',
-    type: String.raw`\R{header} \to \{\top, \bot\}`,
+    type: String.raw`\R{header} \to \R{set.bool}`,
     body: lines(
       String.raw`\R{pred.vrfValid}(\H) \equiv`,
       String.raw`\quad \F{header.vrfSignature}{\H} \in \R{set.bsSignature}_{\R{fn.authorKey}(\H)}^{\sq{}}\big\langle c \big\rangle`,
@@ -587,7 +587,7 @@ export const safrole: Def[] = [
     sym: 'F',
     name: String.raw`\mathit{fallbackSealers}`,
     nameSource: 'ours',
-    type: String.raw`\tuple{\R{set.H}, \sequence{\R{validatorKey}}} \to \sequence[\R{const.E}]{\R{set.bsKey}}`,
+    type: String.raw`\tuple{\R{set.H}, \sequence[1:]{\R{validatorKey}}} \to \sequence[\R{const.E}]{\R{set.bsKey}}`,
     body: lines(
       String.raw`\R{fn.fallbackKeys}(r, \mathbf{k}) \equiv \big[\, \F{validatorKey.bandersnatch}{\cyclic{\mathbf{k}[j_i]}} \;\big\vert\; i \orderedin \R{set.N}_{\R{const.E}} \,\big]`,
       String.raw`\quad \text{where } j_i = \R{fn.decode}_4\big(\R{fn.blake2b}(r \concat \R{fn.encodeFixed}_4(i))_{\dots 4}\big)`,

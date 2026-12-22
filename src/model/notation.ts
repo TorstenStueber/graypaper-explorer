@@ -191,7 +191,7 @@ export function rewrite(tex: string, mode: Mode, vars: VarMap, left?: (token: st
     if (c === '\\') {
       const m = /^\\([A-Za-z¬]+)/.exec(tex.slice(i))
       if (!m) {
-        if (names && tex.startsWith('\\#', i)) { out += /\^\s*$/.test(out) ? `{${named('op.map')}}` : named('op.map'); i += 2; continue }
+        if (names && tex.startsWith('\\#', i)) { out += /\^\s*$/.test(out) ? `{${named('op.map')}}` : /\^\s*\{\s*$/.test(out) ? named('op.map') : `\\,${named('op.map')}`; i += 2; continue }
         out += tex.slice(i, i + 2); i += 2; continue
       }
       const k = m[1]

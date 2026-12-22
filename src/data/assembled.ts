@@ -68,7 +68,7 @@ export const assembled: Def[] = [
     sym: String.raw`V_H`,
     name: String.raw`\mathit{headerFieldsValid}`,
     nameSource: 'ours',
-    type: String.raw`\R{header} \to \{\top, \bot\}`,
+    type: String.raw`\R{header} \to \R{set.bool}`,
     body: lines(
       String.raw`\R{pred.headerFieldsValid}(\H) \iff \text{each of these fields has the value defined for it:}`,
       ...fixedFields.map((f, i) => String.raw`\quad \F{header.${f}}{\H}${i < fixedFields.length - 1 ? ',' : ''}`),
@@ -88,7 +88,7 @@ export const assembled: Def[] = [
     sym: String.raw`V_B`,
     name: String.raw`\mathit{blockValid}`,
     nameSource: 'ours',
-    type: String.raw`\tuple{\R{state.sigma}, \R{block}} \to \{\top, \bot\}`,
+    type: String.raw`\tuple{\R{state.sigma}, \R{block}} \to \R{set.bool}`,
     body: lines(
       String.raw`\R{pred.blockValid}(\R{state.sigma}, \R{block}) \iff`,
       ...blockConditions.flatMap(([topic, cs], i) => cs.map((c, j) => String.raw`\quad ${i + j ? String.raw`\wedge\ ` : ''}${c}${j ? '' : String.raw`\qquad \text{(${topic})}`}`)),

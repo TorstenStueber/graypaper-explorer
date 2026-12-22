@@ -143,7 +143,7 @@ export const reporting: Def[] = [
     name: String.raw`\mathit{availableReports}`,
     nameSource: 'ours',
     macro: 'justbecameavailable',
-    type: String.raw`\sequence{\R{workReport}}`,
+    type: String.raw`\sequence[:\R{const.C}]{\R{workReport}}`,
     body: lines(
       String.raw`\R{derived.available} \equiv \big[\, \F{guarantee.report}{\F{assignment.guarantee}{\R{state.rho.dagger}[c]}} \;\big\vert\; c \orderedin \R{set.coreIndex},`,
       String.raw`\qquad \textstyle\sum_{a \in \R{xt.assurances}} \F{assurance.bits}{a}[c] > \tfrac{2}{3}|\R{state.kappa}| \,\big]`,
@@ -189,7 +189,7 @@ export const reporting: Def[] = [
     sym: 'R',
     name: String.raw`\mathit{rotate}`,
     nameSource: 'ours',
-    type: String.raw`\tuple{\sequence{\R{set.N}}, \R{set.N}} \to \sequence{\R{set.N}}`,
+    type: String.raw`\tuple{\sequence[v]{\R{set.N}}, \R{set.N}} \to \sequence[v]{\R{set.N}_{v \div 3}} \qquad (v \in \R{set.valCount})`,
     body: String.raw`\R{fn.rotate}(\mathbf{c}, n) \equiv \sq{\build{(x + n) \bmod (|\mathbf{c}| \div 3)}{x \orderedin \mathbf{c}}}`,
     paper: String.raw`R(\mathbf{c}, n) \equiv \sq{\build{(x + n) \bmod \frac{\len{\mathbf{c}}}{3}}{x \orderedin \mathbf{c}}}`,
     summary: 'Shift every core index by $n$, modulo the number of active cores.',
@@ -204,7 +204,7 @@ export const reporting: Def[] = [
     sym: 'P',
     name: String.raw`\mathit{coreAssignment}`,
     nameSource: 'ours',
-    type: String.raw`\tuple{\R{set.N}, \R{set.H}, \R{set.T}} \to \sequence{\R{set.coreIndex}}`,
+    type: String.raw`\tuple{\R{set.valCount}, \R{set.H}, \R{set.T}} \to \sequence{\R{set.coreIndex}}`,
     body: lines(
       String.raw`\R{fn.permute}(v, e, t) \equiv \R{fn.rotate}\big(\R{fn.shuffle}(\sq{\build{\lfloor i \div 3 \rfloor}{i \orderedin \R{set.N}_v}}, e),`,
       String.raw`\qquad \lfloor (t \rem \R{const.E}) \div \R{const.R} \rfloor\big)`,
@@ -241,7 +241,7 @@ export const reporting: Def[] = [
     name: String.raw`\mathit{previousGuarantorAssignments}`,
     nameSource: 'ours',
     macro: 'guarantorassignmentsunderlastrotation',
-    type: String.raw`\tuple{\sequence{\R{set.coreIndex}}, \sequence{\R{validatorKey}}}`,
+    type: String.raw`\tuple{\sequence[\R{set.valCount}]{\R{set.coreIndex}}, \sequence[\R{set.valCount}]{\R{validatorKey}}}`,
     body: lines(
       String.raw`\R{derived.assignmentsPrev} \equiv \big(`,
       String.raw`\quad \R{fn.permute}(|\mathbf{k}|, e, \R{state.tau.next} - \R{const.R}),`,

@@ -1,4 +1,4 @@
-import type { Def } from './types'
+import { formTex, type Def } from './types'
 import { refsIn } from './expand'
 import { defs } from '../data'
 
@@ -46,6 +46,7 @@ export const issues: Issue[] = defs.flatMap(issuesOf)
 function computeUses(d: Def): string[] {
   const ids = [
     ...refsIn(d.type),
+    ...formTex(d).flatMap((x) => refsIn(x)),
     ...refsIn(d.body),
     ...refsIn(d.ref),
   ]

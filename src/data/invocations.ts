@@ -101,7 +101,7 @@ export const invocations: Def[] = [
     name: String.raw`\mathit{memoryGas}`,
     nameSource: 'ours',
     macro: 'fnmemgas',
-    type: String.raw`\tuple{\R{set.N}, \R{set.N}} \to \R{set.gas}`,
+    type: String.raw`\tuple{\R{set.gas}, \R{set.N}} \to \R{set.gas}`,
     body: String.raw`\R{fn.memGas}(L, \ell) \equiv \lceil L \cdot \ell \div 1024 \rceil`,
     paper: String.raw`\fnmemgas(L, \ell) \equiv \ceil{\frac{L \cdot \ell}{1024}}`,
     summary: 'The gas for $\\ell$ octets at a rate of $L$ gas per 1024 octets.',
@@ -157,7 +157,7 @@ export const invocations: Def[] = [
     sym: String.raw`\Psi_I`,
     name: String.raw`\mathit{isAuthorized}`,
     nameSource: 'ours',
-    type: String.raw`\tuple{\R{workPackage}, \R{set.coreIndex}} \to \tuple{\R{set.B} \cup \R{set.workError}, \R{set.gas}}`,
+    type: String.raw`\tuple{\R{workPackage}, \R{set.coreIndex}} \to \tuple{\R{set.B} \cup \set{\oog, \panic, \token{BAD}, \token{BIG}}, \R{set.gas}}`,
     body: lines(
       ...cases(String.raw`\R{fn.PsiI}(\mathbf{p}, c)`, [
         [String.raw`\tup{\token{BAD}, 0}`, String.raw`\text{if } \F{workPackage.authCode}{\mathbf{p}} = \R{const.none}`],
@@ -170,6 +170,7 @@ export const invocations: Def[] = [
     paper: String.raw`\Psi_I \colon \tup{\wpX, c} \mapsto \begin{cases} \tup{\token{BAD}, 0} &\when \wpX_\wp¬authcode = \none \\ \tup{\token{BIG}, 0} &\otherwhen \len{\wpX_\wp¬authcode} > \Cmaxauthcodesize \\ \tup{\mathbf{r}, u} &\otherwise \end{cases} \where \tup{u, \mathbf{r}, \none} = \Psi_M(\wpX_\wp¬authcode, 0, \Cpackageauthgas, \encode[2]{c}, F, \none)`,
     notes: ['Bound: $c$ is a core index, below $\\R{const.C} < 2^{16}$.'],
     summary: 'The Is-Authorized invocation: run the package\'s authorizer code on the core index, statelessly, with a gas limit of $\\R{const.GI}$. Gives its output (the authorizer trace) or an error, and the gas used.',
+    remarks: ['Type tightened: the paper allows every $\\R{set.workError}$; only these four can come out here, the others arise in $\\R{fn.computeReport}$.'],
     group: G.inv,
     source: src('2 Is-Authorized Invocation'),
   },
@@ -223,7 +224,7 @@ export const invocations: Def[] = [
     nameSource: 'ours',
     type: lines(
       String.raw`\tuple{\R{set.coreIndex}, \R{set.N}, \R{workPackage}, \R{set.B}, \sequence{\sequence{\R{set.segment}}}, \R{set.N}}`,
-      String.raw`\to \tuple{\R{set.B} \cup \R{set.workError}, \sequence{\R{set.segment}}, \R{set.gas}}`,
+      String.raw`\to \tuple{\R{set.B} \cup \set{\oog, \panic, \token{BAD}, \token{BIG}}, \sequence{\R{set.segment}}, \R{set.gas}}`,
     ),
     body: lines(
       ...cases(String.raw`\R{fn.PsiR}(c, i, \mathbf{p}, \mathbf{r}, \overline{\mathbf{i}}, \varsigma)`, [
@@ -244,6 +245,7 @@ export const invocations: Def[] = [
       'The accounts $\\R{state.delta}$ are those of some recent state, no earlier than the package\'s lookup-anchor block.',
       'Blob argument: $\\R{fn.blake2b}(\\mathbf{p})$ hashes the encoded package (Q-INV-8).',
     ],
+    remarks: ['Type tightened: the paper allows every $\\R{set.workError}$; only these four can come out here, the others arise in $\\R{fn.computeReport}$.'],
     group: G.inv,
     source: src('3 Refine Invocation'),
   },
