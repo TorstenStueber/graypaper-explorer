@@ -321,6 +321,9 @@ const notationElsewhere = new Set(['set.bsSignature', 'set.ringProof', 'fn.ringR
   console.log(`reading order: ${chapters.length} chapters, ${forward} uses of definitions from later chapters`)
 }
 
+/** Written with brackets in both modes; the name shows the form. */
+const NOTATION_IS_NAME = new Set(['fn.dictLookup', 'fn.seqIndex'])
+
 // Names mode leaves no symbol behind: every variable of a definition has a
 // readable name (src/data/vars.ts) and every notion a link. Only counting
 // letters and formulas quoted from the paper keep their letters.
@@ -360,6 +363,13 @@ for (const d of defs) {
   const n = d.name.replace(/\\math(it|sf|rm|bf|tt)\{[^{}]*\}/g, '').replace(/\\langle|\\rangle|\\dagger|\\ddagger|\\!|\\_/g, '')
   if (/\\[A-Za-z]/.test(n)) problems.push(`${d.id}: its name ${d.name} is a symbol`)
 }
+
+// A definition writes what it defines by its name, not by the paper's sign.
+// A condition may be stated without its name, a local value by taking a tuple
+// apart, and the PVM's tables list effects.
+for (const d of defs)
+  if (d.body && !d.scope && !/^(pred|instr|pvmfmt|gascost|host)\./.test(d.id) && !NOTATION_IS_NAME.has(d.id) && !rewrite(d.body, 'names', varsOf(d)).includes(`{${d.id}}`))
+    problems.push(`${d.id}: its body never shows its name ${d.name} in names mode`)
 
 // A lone $ means a formula was cut, e.g. by a shell expanding $x in a heredoc.
 for (const d of defs) for (const t of texts(d)) if ((t.replace(/\\\$/g, '').match(/\$/g) ?? []).length % 2) problems.push(`${d.id}: unbalanced $ in "${t.slice(0, 80)}"`)

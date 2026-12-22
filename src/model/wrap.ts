@@ -18,7 +18,7 @@ type Node =
   | { t: 'group'; open: string; kids: Node[]; close: string; script: string; tex: string; w: number }
   | { t: 'env'; name: string; rows: Node[][][]; tex: string; w: number }
 
-const REL = '= \\equiv \\in \\notin \\ni \\not \\ne \\neq \\le \\ge \\leq \\geq \\subseteq \\subset < > \\to \\mapsto \\approx'.split(' ')
+const REL = '= \\equiv \\in \\notin \\ni \\not \\ne \\neq \\le \\ge \\leq \\geq \\subseteq \\subset < > \\to \\mapsto \\approx \\R{rel.seqLess}'.split(' ')
 /** Separators from the loosest to the tightest. */
 const LEVELS: string[][] = [
   ['\\mid', '\\with', '\\middle\\vert', '\\big\\vert'],
@@ -28,7 +28,7 @@ const LEVELS: string[][] = [
   ['\\vee', '\\lor'],
   ['\\wedge', '\\land'],
   REL.filter((r) => r !== '\\equiv' && r !== '\\not'),
-  ['\\cup', '\\cap', '\\setminus'],
+  ['\\cup', '\\cap', '\\setminus', '\\R{fn.dictRemove}', '\\R{fn.dictUnion}'],
   ['+', '-', '\\concat', '\\append', '\\R{op.concat}', '\\R{op.append}'],
   ['\\cdot', '\\times', '\\div', '\\R{op.mod}', '\\rem', '\\bmod'],
 ]

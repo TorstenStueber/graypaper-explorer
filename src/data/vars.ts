@@ -54,6 +54,7 @@ op.concat: **x=left **y=right
 op.concatAll: **x=seqs
 op.append: **x=seq
 fn.take: **s=seq
+fn.takeLast: **s=seq
 fn.transpose: **x=rows m=count
 fn.seqMinus: **s=seq v=value
 fn.except: **y=result **x=original v=value
@@ -257,7 +258,7 @@ fn.join: **c=pieces n=pieceSize k=pieceCount
 fn.erasureCode: v=validators **d=data **p=piece **P=pieces k=pieceCount
 fn.ecRecover: v=validators **c=chunks **r=recovered p=pieceIndex **x=chunk k=pieceCount
 set.gf16: \mathbb{F}=Field \alpha=root x=x
-const.cantorBasis: v=basis \alpha=root
+const.cantorBasis: v=\R{const.cantorBasis} \alpha=root
 fn.toField: v=basis m=word
 fn.ecWords: v=validators **m=message p=polynomial ~\imath=point I=indices d=original ~**m=messageField
 fn.ecWordsRecover: v=validators **c=codeWords **m=message x=word
@@ -281,8 +282,8 @@ fn.rtz: \mathbb{Q}=Rational x=value
 fn.PsiHStar: ^p=program f=hostCall ^x=context E=finalReasons h=callId X=Context
 fn.PsiH: ^p=program f=hostCall ^x=context X=Context
 fn.programInit: ^j=serviceBlob **a=argument ^p=program **m=metadata **o=readOnly **w=readWrite z=heapPages s=stackSize p=page b=base h=heap w=readWrite a=argument o=readOnly b_o=readOnlyBase b_w=readWriteBase b_h=heapEnd b_s=stackEnd b_a=argumentBase
-derived.initRam: ^j=serviceBlob **a=argument ^p=program **m=metadata **o=readOnly **w=readWrite z=heapPages s=stackSize p=page b=base h=heap w=readWrite a=argument o=readOnly b_o=readOnlyBase b_w=readWriteBase b_h=heapEnd b_s=stackEnd b_a=argumentBase
-derived.initRegs: ^j=serviceBlob **a=argument ^p=program **m=metadata **o=readOnly **w=readWrite z=heapPages s=stackSize p=page b=base h=heap w=readWrite a=argument o=readOnly b_o=readOnlyBase b_w=readWriteBase b_h=heapEnd b_s=stackEnd b_a=argumentBase
+derived.initRam: \mu=\R{derived.initRam} ^j=serviceBlob **a=argument ^p=program **m=metadata **o=readOnly **w=readWrite z=heapPages s=stackSize p=page b=base h=heap w=readWrite a=argument o=readOnly b_o=readOnlyBase b_w=readWriteBase b_h=heapEnd b_s=stackEnd b_a=argumentBase
+derived.initRegs: \varphi=\R{derived.initRegs} ^j=serviceBlob **a=argument ^p=program **m=metadata **o=readOnly **w=readWrite z=heapPages s=stackSize p=page b=base h=heap w=readWrite a=argument o=readOnly b_o=readOnlyBase b_w=readWriteBase b_h=heapEnd b_s=stackEnd b_a=argumentBase
 fn.PsiM: ^j=serviceBlob **a=argument f=hostCall ^x=context R=finish ^p=program u=gasUsed o=output y=initialized X=Context
 set.execUnits: a=first b=second \mathbb{E}=ExecUnits
 fn.srcRegs: **c=code **k=opcodeMask

@@ -116,7 +116,7 @@ export const invocations: Def[] = [
     name: String.raw`\mathit{hostCall}`,
     nameSource: 'ours',
     body: lines(
-      String.raw`\tup{\varepsilon^*, \varrho^*, \varphi^*, \mu^*, ${ctx}^*} = \Omega_\square(\varrho, \varphi, \mu, ${ctx}, \dots)`,
+      String.raw`\tup{\varepsilon^*, \varrho^*, \varphi^*, \mu^*, ${ctx}^*} = \R{fn.hostCallRules}(\varrho, \varphi, \mu, ${ctx}, \dots)`,
       String.raw`\varrho^* \equiv \max(\varrho - g, 0) \quad \text{unless the host function defines it}`,
       ...cases(String.raw`\tup{\varepsilon^*, \varphi^*, \mu^*, ${ctx}^*}`, [
         [String.raw`\tup{\oog, \varphi, \mu, ${ctx}}`, String.raw`\text{if } \varrho < g`],
@@ -131,7 +131,7 @@ export const invocations: Def[] = [
       'Several cases under one "except" are independent updates; all that hold apply (Q-INV-16).',
       'A $\\using$ binding is evaluated only where it is used (Q-HOST-6).',
     ],
-    remarks: ['Name ours: the paper writes $\\Omega_\\square$ for any host function.'],
+    remarks: ['Name ours: the paper writes $\\P{\\Omega_\\square}$ for any host function.'],
     group: G.rules,
     source: src('5 Host Functions'),
   },

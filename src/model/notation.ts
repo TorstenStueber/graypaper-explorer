@@ -65,7 +65,7 @@ const exits: Record<string, string> = {
 const infix: Record<string, string> = {
   concat: 'op.concat', rem: 'op.mod', append: 'op.append', seqminusl: 'fn.seqMinus', disjoint: 'rel.disjoint',
 }
-export const infixIds: Record<string, string> = Object.fromEntries([...Object.values(infix), 'op.seqBuild'].map((id) => [id, word(id)]))
+export const infixIds: Record<string, string> = Object.fromEntries([...Object.values(infix), 'op.seqBuild', 'fn.dictRemove', 'fn.dictUnion', 'rel.seqLess'].map((id) => [id, word(id)]))
 
 type Form = { opt?: boolean; n: number; f: (a: string[], opt: string) => string }
 const sub = (o: string) => (o.trim() ? `_{${o}}` : '')
@@ -74,6 +74,7 @@ const angle = (s: string) => `\\langle ${s}\\rangle`
 const forms: Record<string, Form> = {
   len: { n: 1, f: ([x]) => `\\R{fn.len}(${x})` },
   sequence: { opt: true, n: 1, f: ([t], o) => named('set.seq') + sub(o) + angle(t) },
+  tuple: { n: 1, f: ([t]) => named('set.tuple') + angle(t) },
   dictionary: { n: 2, f: ([k, v]) => named('set.dict') + angle(`${k}, ${v}`) },
   keyvalue: { n: 2, f: ([k, v]) => named('set.kv') + angle(`${k}, ${v}`) },
   optional: { n: 1, f: ([t]) => named('fn.optional') + angle(t) },
@@ -106,6 +107,14 @@ const forms: Record<string, Form> = {
   zeropad: { n: 2, f: ([n, x]) => `\\R{fn.zeroPad}_{${n}}(${x})` },
   effectivesupervisor: { n: 2, f: ([d, s]) => `\\R{fn.effectiveSupervisor}(${d}, ${s})` },
   is: { n: 2, f: ([a, b]) => `${a}\\!: ${b}` },
+}
+const truth = (t: string) => lk('set.bool', `\\mathrm{${t}}`)
+/** Signs written as words. */
+const signs: Record<string, () => string> = {
+  top: () => truth('TRUE'), bot: () => truth('FALSE'),
+  neg: () => named('op.not') + '\\;', lnot: () => named('op.not') + '\\;',
+  // Marks on a value: of the candidate or the final block, of a package hash, of any host call.
+  flat: () => it('candidate'), natural: () => it('final'), boxplus: () => it('package'),
 }
 /** The same macros in paper mode: only the link is added. */
 const linkOnly: Record<string, string> = {
@@ -226,6 +235,22 @@ export function rewrite(tex: string, mode: Mode, vars: VarMap, left?: (token: st
         else if (/^\\[A-Za-z¬]+$/.test(a) && macroLink(a.slice(1))) name(`\\R{${macroLink(a.slice(1))}}`)
         else out += `${m[0]}{${a}}`
         continue
+      }
+      // Signs the paper gives a meaning of its own; ordinary signs (∪, ∧, ∀) stay.
+      if (names && signs[k]) { const r = signs[k](); out += /[_^]\s*$/.test(out) ? `{${r}}` : r; i = j; continue }
+      // \As{id}{paper}{args}: the paper's way of writing id(args), where it is no plain macro.
+      if (k === 'As') {
+        const [id, n1] = group(tex, j), [paper, n2] = group(tex, n1), [args, n3] = group(tex, n2)
+        out += names ? `\\R{${id}}(${go(args)})` : lk(id, go(paper)); i = n3; continue
+      }
+      // The first or last n elements: an arrow over the sequence, n as a superscript.
+      const arrow = ({ overrightarrow: 'fn.take', overleftarrow: 'fn.takeLast' } as Record<string, string>)[k]
+      if (arrow && tex[j] === '{') {
+        const [seq, n1] = group(tex, j)
+        if (tex[n1] === '^') {
+          const [n, n2] = tex[n1 + 1] === '{' ? group(tex, n1 + 1) : [tex[n1 + 1], n1 + 2]
+          out += names ? `\\R{${arrow}}_{${go(n)}}(${go(seq)})` : lk(arrow, `\\${k}{${go(seq)}}^{${go(n)}}`); i = n2; continue
+        }
       }
       const form = names ? forms[k] : undefined
       if (form) {

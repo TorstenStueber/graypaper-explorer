@@ -52,8 +52,8 @@ function expandLinks(tex: string, mode: Mode, get: (id: string) => Def | undefin
       const d = get(id)
       if (!d) out += `\\color{red}{\\text{??${id}}}`
       else {
-        const op = mode === 'names' && infixIds[id]
-        const shown = op ? `\\mathit{${op}}` : refLabel(d, mode, get)
+        const op = infixIds[id]
+        const shown = op && mode === 'names' ? `\\mathit{${op}}` : refLabel(d, mode, get)
         out += op ? `\\mathbin{${link(id, shown)}}` : `{${link(id, expandLinks(shown, mode, get))}}`
       }
       i = next
@@ -128,7 +128,7 @@ export function depth(tex: string): number {
 export function refsIn(s: string | undefined): string[] {
   if (!s) return []
   const ids: string[] = []
-  const re = /\\[RF]\{([^}]+)\}/g
+  const re = /\\(?:[RF]|As)\{([^}]+)\}/g
   let m: RegExpExecArray | null
   while ((m = re.exec(s))) ids.push(m[1])
   return ids

@@ -72,6 +72,9 @@ Paper mode always shows the paper's own symbol (`sym`, `ref`).
 
 - Written with `\R{id}` for references and `\F{field}{expr}` for projections: no bare symbols
   for anything that has a definition.
+- A sign the paper gives a meaning of its own shows as its name in names mode (`signs` in
+  notation.ts). Where the sign also has its ordinary meaning (∪, ∖ and < on dictionaries and
+  sequences), write `\R{fn.dictUnion}` etc.; where it is an accent, `\As{id}{paper}{args}`.
 - Faithful to the paper's meaning, not its layout: split long conjunctions into named parts,
   name unnamed relations, reference instead of repeating. Any change of structure must be
   visible by comparing with `paper`.

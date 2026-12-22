@@ -339,6 +339,9 @@ assert len(fns) == 30, len(fns)
 
 def body_lines(body):
     body = re.sub(r'%[^\n]*', '', body)
+    # Union and difference of dictionaries, which have names of their own.
+    body = body.replace(r'\cup \set{\kv{', r'\R{fn.dictUnion} \set{\kv{')
+    body = re.sub(r'(\\mathbf\{m\}|\\pvm¬module¬map) \\setminus', lambda m: m[1] + r' \R{fn.dictRemove}', body)
     out = []
     for row in split_top(body, r'\\'):
         row = row.strip()

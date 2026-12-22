@@ -307,6 +307,11 @@ concrete mistake, listed with it.
   forever on one formula at one width, because the same widths added in two
   orders fell on both sides of the limit. `scripts/check-wrap.ts` now breaks
   every formula at every width.
+- **Signs are names too.** The check for leftover symbols looked only at
+  letters, so ¬, ⊤, ⟮…⟯, arrows and tildes stayed in names mode, even in the
+  definitions that name them. The check now allows a fixed list of ordinary
+  signs and refuses the rest, and every definition must show its own name in
+  its own formula.
 
 ## Gray Paper, phase 1 (inventory)
 

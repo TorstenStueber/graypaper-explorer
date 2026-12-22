@@ -329,7 +329,7 @@ A report may arrive just after a rotation, so the previous assignment stays vali
         slug: 'authorization',
         title: 'Authorizer pools',
         intro: t`A work-package may run on a core only if one of the core's authorizers accepts it. Each core has a small pool $\R{state.authPool}$ of current authorizers, refilled every timeslot from a longer queue $\R{state.authQueue}$. An authorizer that was used in this block is removed from the pool. The queues are filled by the privileged service that manages the core, so that core time can be sold or shared in whatever way that service decides.`,
-        sections: [{ title: 'Pool and queue', items: ids('const.O const.Q state.authPool state.authQueue fn.seqMinus fn.authPoolUsed state.authPool.next') }],
+        sections: [{ title: 'Pool and queue', items: ids('fn.takeLast const.O const.Q state.authPool state.authQueue fn.seqMinus fn.authPoolUsed state.authPool.next') }],
       },
       {
         slug: 'availability',
