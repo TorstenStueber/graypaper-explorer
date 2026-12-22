@@ -11,7 +11,6 @@ const G = {
   extrinsic: 'Disputes extrinsic',
   verdicts: 'Verdicts and offenders',
 }
-export const disputesGroups = Object.values(G)
 
 type FieldRow = [name: string, sub: string, macro: string, type: string, summary: string]
 const record = (id: string, sym: string, name: string, rows: FieldRow[], paper: string, summary: string, section: string, extra: Partial<Def> = {}): Def[] => [

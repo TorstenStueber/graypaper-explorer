@@ -9,7 +9,6 @@ const G = {
   validators: 'Validator statistics',
   cores: 'Core and service statistics',
 }
-export const statisticsGroups = Object.values(G)
 
 type FieldRow = [name: string, sub: string, macro: string, type: string, summary: string]
 const fieldsOf = (rec: string, sym: string, rows: FieldRow[], group: string, section: string): Def[] =>

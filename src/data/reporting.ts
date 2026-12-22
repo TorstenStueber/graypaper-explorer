@@ -16,7 +16,6 @@ const G = {
   guarantees: 'Guarantees',
   validity: 'Validity of reports',
 }
-export const reportingGroups = Object.values(G)
 
 const r = String.raw`\mathbf{r}`
 const g = String.raw`\mathbf{g}`

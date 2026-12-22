@@ -9,7 +9,6 @@ const file = 'text/overview.tex'
 const s = (section: string) => ({ section, file })
 
 const G = { transition: 'Block and state', basics: 'Time, tokens and gas', pvm: 'The PVM in brief' }
-export const overviewGroups = Object.values(G)
 
 /** The state components, in the order of eq. (statecomposition). */
 const components = [

@@ -7,7 +7,6 @@ const src = (sub: string) => ({ section: `A.${sub}`, file: 'text/pvm.tex' })
 const idx = { section: 'Index of Notation', file: 'text/definitions.tex' }
 
 const G = { program: 'PVM programs', step: 'PVM single step', ints: 'PVM integers and jumps', host: 'PVM host calls and invocation' }
-export const pvmGroups = Object.values(G)
 
 const cont = String.raw`\blacktriangleright`
 const skip = String.raw`\R{fn.skip}`

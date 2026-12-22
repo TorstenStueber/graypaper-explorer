@@ -6,7 +6,6 @@ const stateSrc = (sub: string) => ({ section: `D State Merklization: ${sub}`, fi
 const treeSrc = (sub: string) => ({ section: `E.1 Binary Merkle Trees${sub ? ': ' + sub : ''}`, file: 'text/merklization.tex' })
 
 const G = { serial: 'State serialization', trie: 'State trie', trees: 'Binary Merkle trees' }
-export const merklizationGroups = Object.values(G)
 
 const E = String.raw`\R{fn.encode}`
 const E4 = String.raw`\R{fn.encodeFixed}_4`

@@ -2,7 +2,6 @@
 import type { Def } from '../model/types'
 import { lines } from './layout'
 
-export const hostCallGroups = ["Host calls: general", "Host calls: refine", "Host calls: accumulate", "Host-call gas costs"]
 export const hostCalls: Def[] = [
   {
     id: 'const.gasunknown',

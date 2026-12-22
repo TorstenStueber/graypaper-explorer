@@ -19,7 +19,6 @@ const G = {
   compute: 'Computing a work report',
   availability: 'Availability specifier',
 }
-export const workGroups = Object.values(G)
 
 type F = [name: string, sub: string, macro: string, type: string, summary: string]
 

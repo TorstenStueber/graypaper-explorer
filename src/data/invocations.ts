@@ -473,4 +473,3 @@ export const invocations: Def[] = [
   },
 ]
 
-export const invocationGroups = [G.results, G.inv, G.acc]

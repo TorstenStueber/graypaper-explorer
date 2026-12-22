@@ -1,4 +1,4 @@
-import { chapters, type Chapter } from '../data/chapters'
+import { chapters, type Chapter, type Section } from '../data/chapters'
 import { defs } from '../data'
 import type { Def } from './types'
 import { locals, uses } from './graph'
@@ -29,25 +29,36 @@ for (const d of defs) {
 
 const order = new Map(defs.map((d, i) => [d.id, i]))
 const top = defs.filter(isTopLevel)
-const extraHome = new Map(chapters.flatMap((c) => (c.extra ?? []).map((id) => [id, c.slug] as const)))
 
-function members(c: Chapter): Def[] {
-  return top.filter((d) => extraHome.get(d.id) === c.slug || (!extraHome.has(d.id) && c.groups.includes(d.group)))
+/** Definitions a section names by id or pattern; '@Group' takes only the others. */
+const named = new Set<string>()
+for (const c of chapters) for (const s of c.sections) for (const it of s.items) {
+  if (typeof it !== 'string') for (const d of top) { if (it.test(d.id)) named.add(d.id) }
+  else if (!it.startsWith('@')) named.add(it)
+}
+
+function members(s: Section): Def[] {
+  return s.items.flatMap((it) => {
+    if (typeof it !== 'string') return top.filter((d) => it.test(d.id))
+    if (it.startsWith('@')) return top.filter((d) => d.group === it.slice(1) && !named.has(d.id))
+    const d = byId.get(it)
+    return d && isTopLevel(d) ? [d] : []
+  })
 }
 
 /**
- * Within a chapter, each definition comes after everything in the chapter it
- * uses (stable topological order; ties and cycles keep the data order).
+ * Within a section, each definition comes after everything in the section it
+ * uses (stable topological order; ties and cycles keep the given order).
  */
 function sorted(list: Def[]): Def[] {
   const ids = new Set(list.map((d) => d.id))
   const deps = new Map(list.map((d) => [d.id, new Set([...(allUses.get(d.id) ?? [])].filter((x) => ids.has(x)))]))
   const out: Def[] = []
   const done = new Set<string>()
-  const pending = [...list].sort((a, b) => order.get(a.id)! - order.get(b.id)!)
+  const pending = [...list]
   while (pending.length) {
     let i = pending.findIndex((d) => [...deps.get(d.id)!].every((x) => done.has(x)))
-    if (i < 0) i = 0 // cycle: take the first in data order
+    if (i < 0) i = 0 // cycle: take the first in the given order
     const [d] = pending.splice(i, 1)
     out.push(d)
     done.add(d.id)
@@ -55,12 +66,21 @@ function sorted(list: Def[]): Def[] {
   return out
 }
 
-export const chapterDefs = new Map(chapters.map((c) => [c.slug, sorted(members(c))]))
+/** Definitions of each section, by chapter. */
+export const sectionDefs = new Map(chapters.map((c) => [c.slug, c.sections.map((s) => sorted(members(s)))]))
+export const chapterDefs = new Map(chapters.map((c) => [c.slug, sectionDefs.get(c.slug)!.flat()]))
 
 /** Chapter index (0-based) and position of every top-level definition. */
 export const position = new Map<string, { chapter: number; index: number }>()
 chapters.forEach((c, ci) => chapterDefs.get(c.slug)!.forEach((d, i) => position.set(d.id, { chapter: ci, index: i })))
 
+/** The chapter a definition is shown in, nested ones with their parent. */
+export const chapterOf = (d: Def): Chapter => chapters[position.get(home(d).id)!.chapter]
+
+/** Every definition of a chapter in reading order, nested ones after their parent. */
+const nested = new Map<string, Def[]>()
+for (const d of [...defs].sort((a, b) => order.get(a.id)! - order.get(b.id)!)) if (!isTopLevel(d)) nested.set(home(d).id, [...(nested.get(home(d).id) ?? []), d])
+export const chapterIndex = new Map(chapters.map((c) => [c.slug, chapterDefs.get(c.slug)!.flatMap((d) => [d, ...(nested.get(d.id) ?? [])])]))
 
 /** Uses of `d` (lifted to top level) that the reading path only reaches later. */
 export function forwardRefs(d: Def): string[] {
@@ -79,6 +99,10 @@ export function checkReading(): string[] {
   const errs: string[] = []
   const slugs = chapters.map((c) => c.slug)
   slugs.forEach((x, i) => slugs.indexOf(x) !== i && errs.push(`chapter ${x}: duplicate slug`))
+  for (const c of chapters) for (const s of c.sections) for (const it of s.items) {
+    if (typeof it === 'string' && !it.startsWith('@') && !(byId.has(it) && isTopLevel(byId.get(it)!))) errs.push(`chapter ${c.slug}: ${it} is not a top-level definition`)
+    if (!members({ title: '', items: [it] }).length) errs.push(`chapter ${c.slug}: ${it} matches nothing`)
+  }
   const seen = new Map<string, string>()
   for (const c of chapters)
     for (const d of chapterDefs.get(c.slug)!) {

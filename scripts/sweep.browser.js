@@ -72,4 +72,10 @@ window.sweep = async (paths) => {
   }
   window.__done = true
 }
-window.sweepPages = ['overview', 'notation', 'header', 'safrole', 'recent-history', 'authorization', 'services', 'work', 'disputes', 'reporting', 'accumulation', 'statistics', 'off-chain', 'appendix-utilities', 'appendix-serialization', 'appendix-merklization', 'appendix-erasure', 'appendix-pvm', 'appendix-pvm-instructions', 'appendix-pvm-gas', 'appendix-invocations', 'appendix-host-calls'].map((s) => '/read/' + s).concat('/', '/read', '/timeline', '/issues', '/notation', '/graph')
+/** All chapters, read off the contents page, and the other pages. */
+window.sweepPages = async () => {
+  location.hash = '#/read'
+  await new Promise((r) => setTimeout(r, 1000))
+  const read = [...document.querySelectorAll('main a[href^="#/read/"]')].map((a) => a.getAttribute('href').slice(1))
+  return [...new Set(read)].concat('/', '/read', '/timeline', '/issues', '/notation', '/graph')
+}

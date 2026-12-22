@@ -1,4 +1,4 @@
-import { chapters } from '../data/chapters'
+import { chapters, parts } from '../data/chapters'
 import { Link } from 'react-router-dom'
 import { defs } from '../data'
 import { Prose, Tex, Primary, Secondary } from './Tex'
@@ -16,7 +16,7 @@ export function Home() {
         readable names.
       </p>
       <p className="mt-2 text-sm text-slate-500">
-        The whole paper is encoded: the notation and overview (§3–§4), the header, Safrole, recent history and authorization (§5–§8), service accounts (§9), disputes (§10), reports, assurances and work packages (§11, §14), accumulation (§12), statistics (§13), guaranteeing, auditing, BEEFY and the best chain (§15–§19), and the appendices: the PVM with its instructions and gas model (A), the invocations and host calls (B), serialization (C), Merklization (D, E), shuffling (F), Bandersnatch (G) and erasure coding (H). The PVM instructions and host calls are generated from the paper's tables. Definitions from outside the paper (Blake2b, Keccak, …) are marked{' '}
+        The whole paper is encoded, arranged by topic rather than in the paper's order: the notation and overview (§3–§4), the header, Safrole, recent history and authorization (§5–§8), service accounts (§9), disputes (§10), reports, assurances and work packages (§11, §14), accumulation (§12), statistics (§13), guaranteeing, auditing, BEEFY and the best chain (§15–§19), and the appendices: the PVM with its instructions and gas model (A), the invocations and host calls (B), serialization (C), Merklization (D, E), shuffling (F), Bandersnatch (G) and erasure coding (H). The PVM instructions and host calls are generated from the paper's tables. Definitions from outside the paper (Blake2b, Keccak, …) are marked{' '}
         <span className="font-mono">ext</span> and point to their specification. Obvious slips in the paper are fixed and
         listed under <Link to="/issues?kind=correction" className="underline">Corrections</Link>; places where the right reading is
         not obvious are listed under <Link to="/issues?kind=open" className="underline">Open issues</Link>, with the reading
@@ -26,7 +26,7 @@ export function Home() {
       <Link to="/read" className="mt-6 block rounded-xl border border-blue-200 bg-blue-50 px-5 py-4 hover:bg-blue-100">
         <div className="font-semibold text-blue-900">New to the Gray Paper? Read it in order →</div>
         <div className="text-sm text-blue-900/80">
-          {chapters.length} chapters, each with an introduction for context, then its definitions in full. Every definition of
+          {chapters.length} short chapters in {parts.length} parts, each with an introduction for context, then its definitions in full. Every definition of
           the paper appears exactly once.
         </div>
       </Link>

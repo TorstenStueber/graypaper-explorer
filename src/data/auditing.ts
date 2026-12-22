@@ -14,7 +14,6 @@ const G = {
   judging: 'Audit judgments',
   beefy: 'BEEFY',
 }
-export const auditingGroups = Object.values(G)
 
 const r = String.raw`\mathbf{r}`
 const kv = String.raw`\R{state.kappa}[v]`

@@ -8,10 +8,10 @@ import { acknowledged, edges, nodes } from '../src/data/transition'
 import { expand, paperTex, refLabel, type Mode } from '../src/model/expand'
 import { rewrite, word } from '../src/model/notation'
 import { unnamed, visibleSymbols } from '../src/model/leftovers'
-import { chapters } from '../src/data/chapters'
+import { chapters, type Chapter } from '../src/data/chapters'
 import { conventions } from '../src/data/conventions'
 import { unsafeMathml } from '../src/model/mathmlSafe'
-import { checkReading } from '../src/model/reading'
+import { chapterDefs, chapterOf, checkReading, home, position } from '../src/model/reading'
 import { unacknowledged } from '../src/model/transition'
 
 const problems = [...check(), ...checkReading(), ...unacknowledged()]
@@ -31,7 +31,7 @@ for (const d of defs)
 
 // The same for the conventions page and the chapter intros.
 for (const c of conventions) if (IMPL.test(c.text)) problems.push(`convention ${c.id}: mentions an implementation`)
-for (const c of chapters) if (IMPL.test(c.intro)) problems.push(`chapter ${c.slug}: mentions an implementation`)
+for (const c of chapters) if (IMPL.test([c.intro, ...c.sections.map((x) => x.text ?? '')].join(' '))) problems.push(`chapter ${c.slug}: mentions an implementation`)
 
 // A name derived from a macro says which macro.
 for (const d of defs)
@@ -226,10 +226,11 @@ for (const d of defs) {
             }
 }
 
-// Chapter intros: every link resolves, every formula renders.
-for (const c of chapters) {
-  for (const m of c.intro.matchAll(/\\[RF]\{([^}]+)\}/g)) if (!get(m[1])) problems.push(`chapter ${c.slug}: unknown reference ${m[1]}`)
-  for (const m of c.intro.matchAll(/\$([^$]+)\$/g))
+// Chapter and section texts: every link resolves, every formula renders.
+const chapterTexts = (c: Chapter) => [c.intro, ...c.sections.flatMap((x) => (x.text ? [x.text] : []))]
+for (const c of chapters) for (const text of chapterTexts(c)) {
+  for (const m of text.matchAll(/\\[RF]\{([^}]+)\}/g)) if (!get(m[1])) problems.push(`chapter ${c.slug}: unknown reference ${m[1]}`)
+  for (const m of text.matchAll(/\$([^$]+)\$/g))
     for (const mode of ['paper', 'names'] as Mode[]) {
       try {
         const bad = unsafeMathml(katex.renderToString(expand(m[1], mode, get), opts))
@@ -238,6 +239,61 @@ for (const c of chapters) {
         problems.push(`chapter ${c.slug} [${mode}]: ${(e as Error).message.split('\n')[0]}`)
       }
     }
+}
+
+/** Definitions that chapters may use before the one that defines them, and why. */
+const forwardOk = new Set([
+  // Tickets and slots are defined by one another; offenders are left out of the next validator set.
+  'header', 'set.ringProof', 'state.gamma.next', 'state.psi.O.next',
+  // Black boxes until the part on the PVM.
+  'set.exitReason', 'fn.PsiI', 'fn.PsiR', 'fn.PsiA', 'fn.blockGas',
+  // Disputes come first in a block but last in the story; accumulation and history likewise.
+  'state.rho.dagger', 'state.recentHistory.next', 'state.xi', 'state.omega',
+])
+/** Used in passing (by the header, or the VRF output) before the chapter they belong to. */
+const notationElsewhere = new Set(['set.bsSignature', 'set.ringProof', 'fn.ringRoot'])
+
+// The reading order. Uses include notations written as macros or infix signs,
+// which the graph of explicit links does not show.
+{
+  const used = new Map<string, Set<string>>()
+  for (const d of defs) {
+    const h = home(d).id
+    const set = used.get(h) ?? new Set<string>()
+    used.set(h, set)
+    for (const t of [d.type, d.body, d.ref])
+      for (const m of t ? rewrite(t, 'names', varsOf(d)).matchAll(/\\(?:R|Lk|F|Fd)\{([^{}]+)\}/g) : []) {
+        const u = get(m[1])
+        if (u && home(u).id !== h) set.add(home(u).id)
+      }
+  }
+  const chapterNo = (id: string) => position.get(id)!.chapter
+  const firstUse = new Map<string, string>()
+  const seenForward = new Set<string>()
+  let forward = 0
+  for (const c of chapters)
+    for (const d of chapterDefs.get(c.slug)!)
+      for (const u of used.get(d.id) ?? []) {
+        if (!firstUse.has(u)) firstUse.set(u, c.slug)
+        if (chapterNo(u) <= chapterNo(d.id)) continue
+        forward++
+        // The overview is a map of what follows, and the header names a bit of everything.
+        if (c.slug === 'overview' || c.slug === 'blocks') continue
+        seenForward.add(u)
+        if (!forwardOk.has(u)) problems.push(`reading order: ${d.id} (chapter ${c.slug}) uses ${u}, which comes later, in ${chapterOf(get(u)!).slug}`)
+      }
+  for (const u of forwardOk) if (!seenForward.has(u)) problems.push(`reading order: ${u} is allowed as a forward reference but is none`)
+  // A notation of the paper's §3 is introduced where it is first needed.
+  for (const d of defs) {
+    if (!position.has(d.id) || !/^3\b/.test(d.source.section) || !firstUse.has(d.id)) continue
+    const at = chapterOf(d).slug
+    if (['first-notations', 'encoding'].includes(at) || firstUse.get(d.id) === at || notationElsewhere.has(d.id)) continue
+    problems.push(`reading order: the notation ${d.id} is introduced in ${at} but first used in ${firstUse.get(d.id)}`)
+  }
+  const shown = chapters.flatMap((c) => c.sections.flatMap((x) => x.conventions ?? []))
+  for (const c of conventions) if (shown.filter((x) => x === c.id).length !== 1) problems.push(`convention ${c.id}: must be shown in exactly one section`)
+  for (const x of shown) if (!conventions.some((c) => c.id === x)) problems.push(`chapters: unknown convention ${x}`)
+  console.log(`reading order: ${chapters.length} chapters, ${forward} uses of definitions from later chapters`)
 }
 
 // Names mode leaves no symbol behind: every variable of a definition has a
@@ -267,7 +323,7 @@ const leftovers = (where: string, of: Def | string | undefined, formulas: string
 }
 const texts = (d: Def) => [d.summary, d.paperNote, d.elementNote, d.external, ...(d.notes ?? []), ...(d.remarks ?? [])].filter(Boolean) as string[]
 for (const d of defs) leftovers(d.id, d, [d.name, refLabel(d, 'names', get), d.body, d.type].filter(Boolean) as string[], texts(d))
-for (const c of chapters) leftovers(`chapter ${c.slug}`, `chapter.${c.slug}`, [], [c.title, c.intro])
+for (const c of chapters) leftovers(`chapter ${c.slug}`, `chapter.${c.slug}`, [], [c.title, ...chapterTexts(c), ...c.sections.map((x) => x.title)])
 for (const c of conventions) leftovers(`convention ${c.id}`, `convention.${c.id}`, [], [c.title, c.text])
 for (const e of edges) if (e.added) leftovers(`timeline ${e.out.join()}`, undefined, [], [e.added])
 for (const e of acknowledged) leftovers(`timeline ${e.out}`, undefined, [], [e.why])

@@ -3,7 +3,6 @@ import { cases, lines } from './layout'
 
 /** Appendix F, Shuffling (utilities.tex). */
 const source = { section: 'F Shuffling', file: 'text/utilities.tex' }
-export const utilitiesGroups = ['Shuffling']
 
 export const utilities: Def[] = [
   {

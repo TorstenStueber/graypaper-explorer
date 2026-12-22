@@ -1,16 +1,16 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { groups } from '../data'
+import { chapters } from '../data/chapters'
+import { chapterOf } from '../model/reading'
 import { issues, type Issue } from '../model/graph'
 import { firstSentence } from '../model/text'
 import { IssueBadge, issueStyle } from './IssueBoxes'
 import { Primary, Prose, Secondary } from './Tex'
 
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
-
 type Kind = Issue['kind'] | 'all'
 
-function byTheme(list: Issue[]): [string, Issue[]][] {
-  return groups.map((g) => [g, list.filter((i) => i.def.group === g)] as [string, Issue[]]).filter(([, l]) => l.length)
+/** By chapter of the reading path. */
+function byTheme(list: Issue[]) {
+  return chapters.map((c) => [c, list.filter((i) => chapterOf(i.def) === c)] as const).filter(([, l]) => l.length)
 }
 
 function KindFilter({ kind, set }: { kind: Kind; set: (k: Kind) => void }) {
@@ -76,10 +76,10 @@ export function Issues() {
       </p>
       <KindFilter kind={kind} set={(k) => setParams(k === 'all' ? {} : { kind: k })} />
       {byTheme(list).map(([theme, l]) => (
-        <section key={theme} className="mt-6">
+        <section key={theme.slug} className="mt-6">
           <h2 className="flex items-baseline gap-3 border-b border-slate-200 pb-1 text-lg font-semibold">
-            <Link to={`/issues/${slug(theme)}`} className="hover:underline">
-              {theme}
+            <Link to={`/issues/${theme.slug}`} className="hover:underline">
+              {theme.title}
             </Link>
             <span className="text-sm font-normal text-slate-500">
               {l.length} {l.length === 1 ? 'issue' : 'issues'}
@@ -100,8 +100,8 @@ export function Issues() {
 /** One theme's issues in full. */
 export function IssueTheme() {
   const { theme } = useParams()
-  const name = groups.find((g) => slug(g) === theme) ?? theme
-  const list = issues.filter((i) => slug(i.def.group ?? '') === theme)
+  const name = chapters.find((c) => c.slug === theme)?.title ?? theme
+  const list = issues.filter((i) => chapterOf(i.def).slug === theme)
   return (
     <article className="mx-auto max-w-[1400px] p-8">
       <Link to="/issues" className="text-sm text-slate-500 hover:underline">

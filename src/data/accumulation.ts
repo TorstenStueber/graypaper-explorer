@@ -17,7 +17,6 @@ const G = {
   final: 'Final state integration',
   preimages: 'Preimage integration',
 }
-export const accumulationGroups = Object.values(G)
 
 const R = String.raw`\mathbf{R}`
 const hashOf = (r: string) => String.raw`\F{avspec.hash}{\F{workReport.packageSpec}{${r}}}`

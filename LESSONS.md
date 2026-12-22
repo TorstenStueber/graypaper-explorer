@@ -210,6 +210,15 @@ concrete mistake, listed with it.
   the data (state, transactions, blocks), then execution, then block-level
   validation, encodings and signatures last (as black boxes until then),
   history and obsolete parts at the end.
+- **A reading path in the paper's order is only half a reading path.** Ours
+  first followed the paper: one chapter with 62 notations, and codec, Merkle
+  trees and erasure coding as appendices, although earlier chapters used
+  them. Measuring where each notation is first used showed that about 20 are
+  needed at the start; most others serve one topic. The order now follows
+  the story, in 41 short chapters.
+- **Count implicit uses when ordering.** Notations written as macros or infix
+  signs are not links, so the definition graph misses them. Measure on the
+  rewritten formulas (readable names), where every notation is a link.
 - **Within a chapter, sort topologically** (each definition after what it
   uses in the chapter), counting uses through fields, steps and locals of a
   definition: Υ's use of Λ and Θ is in its procedure steps.

@@ -189,8 +189,8 @@ what overflows; `#/dev/widths` checks the bodies alone.
 A remark "Corrected: [id] …" or "Open issue: [id] …" is a defect. It shows
 in its own box on the definition page (red for corrections, amber for open
 issues), separate from presentation remarks, and on the Issues page:
-everything on one page, one line per issue, grouped by theme (the
-definition's group), with a page per theme for the full text.
+everything on one page, one line per issue, grouped by chapter of
+the reading path, with a page per chapter for the full text.
 
 ## Steps and the timeline
 

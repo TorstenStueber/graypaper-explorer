@@ -17,7 +17,6 @@ const G = {
   bits: 'Bits and octets',
   crypto: 'Cryptography',
 }
-export const notationGroups = Object.values(G)
 
 export const notation: Def[] = [
   // ───────────────────────── §3.2 Functions and operators

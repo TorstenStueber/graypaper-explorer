@@ -4,8 +4,6 @@ import { lines } from './layout'
 
 const src = { section: 'A.5 Instruction Tables', file: 'text/pvm.tex' }
 
-export const instructionGroups = ["Instructions without Arguments", "Instructions with Arguments of One Immediate", "Instructions with Arguments of One Register and One Extended Width Immediate", "Instructions with Arguments of Two Immediates", "Instructions with Arguments of One Offset", "Instructions with Arguments of One Register & One Immediate", "Instructions with Arguments of One Register & Two Immediates", "Instructions with Arguments of One Register, One Immediate and One Offset", "Instructions with Arguments of Two Registers", "Instructions with Arguments of Two Registers & One Immediate", "Instructions with Arguments of Two Registers & One Offset", "Instruction with Arguments of Two Registers and Two Immediates", "Instructions with Arguments of Three Registers"]
-export const gasCostGroups = ['PVM gas cost tables']
 export const opcodes: number[] = [0, 1, 2, 10, 20, 30, 31, 32, 33, 40, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 70, 71, 72, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 170, 171, 172, 173, 174, 175, 180, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230]
 
 export const instructions: Def[] = [

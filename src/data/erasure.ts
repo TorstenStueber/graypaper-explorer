@@ -5,7 +5,6 @@ import { lines } from './layout'
 const src = (sub: string) => ({ section: `H Erasure Coding${sub ? ': ' + sub : ''}`, file: 'text/erasure_coding.tex' })
 
 const G = { blobs: 'Erasure coding', field: 'Code words' }
-export const erasureGroups = Object.values(G)
 
 const T = String.raw`\R{fn.transpose}`
 

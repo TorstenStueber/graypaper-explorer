@@ -41,7 +41,7 @@ step.
 4. **Make a table of contents** of the paper's definitions per section, and
    find the regular tables that should be generated rather than hand-written
    (the PVM instructions, constants, the state components).
-5. **Draft the chapter list of the reading path** (§6): learning order,
+5. **Draft the parts and chapters of the reading path** (§6): learning order,
    which section goes where. Revise it later, but have it from the start.
 6. **Choose the vertical slice** for step 3: one self-contained piece that
    exercises records, functions, a procedure and a predicate.
@@ -135,24 +135,31 @@ rest sequentially, with one checkpoint after the first large section.
 
 ## 6. The reading path
 
-- **Chapters** live in `src/data/chapters.ts`: slug, title, groups (and
-  `extra` ids moved in from other groups), and an intro.
+- **Parts, chapters, sections** live in `src/data/chapters.ts`. A section has
+  a title, an optional text, and its definitions: ids, `@Group` for a whole
+  group of the data files, or a pattern for generated families. The sidebar
+  and the Issues page follow the same structure.
 - **Intro content:** motivation, how the chapter's pieces fit together, and
   what to watch for. The paper's narrative prose goes here, in our own words
   and accurate.
-- **Order:**
-  1. the big picture;
-  2. conventions;
-  3. the data;
-  4. execution;
-  5. block-level validation;
-  6. encodings and cryptography;
-  7. history and obsolete material.
-- **Within a chapter,** definitions are sorted automatically (each after
-  what it uses, including through its steps and locals). Forward references
-  are shown on each card.
-- **When reordering chapters,** measure the number of forward references
-  (`forwardRefs` in `src/model/reading.ts`) and keep it low.
+- **Order by the story, not by the paper.** Here: the big picture; who makes
+  blocks; what services are; the life of a piece of work (packaged, computed,
+  guaranteed, available, audited, accumulated); closing the block; the
+  machine; what programs can ask of it.
+- **No notation chapter.** Start with the few notations every formula needs
+  (about 20). Introduce each other one in the chapter that first uses it.
+- **Move tools out of the appendix** to just before their first use (codec,
+  hashing, Merkle trees, erasure coding, shuffling). Show a record's
+  encoding with the record.
+- **Keep black boxes for whole subsystems** that need much explanation and
+  whose signature is enough (the PVM).
+- **Within a section,** definitions are sorted automatically, each after what
+  it uses, including through its steps and locals; otherwise the listed order
+  counts. Forward references are shown on each card.
+- **The build enforces the order** (`scripts/check.ts`): a definition may use
+  one from a later chapter only if that is on the list `forwardOk`, and a
+  notation must be introduced in the chapter that first uses it. The overview
+  and the header are exempt: they name a bit of everything.
 - **Intros are not checked against the paper mechanically.** Have them
   reviewed.
 

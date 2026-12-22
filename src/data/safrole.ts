@@ -17,7 +17,6 @@ const G = {
   seal: 'Sealing and entropy',
   tickets: 'Tickets',
 }
-export const safroleGroups = Object.values(G)
 
 const epochChange = String.raw`\R{derived.epochNext} > \R{derived.epoch}`
 

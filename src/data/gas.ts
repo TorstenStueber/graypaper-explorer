@@ -398,4 +398,3 @@ export const gas: Def[] = [
   },
 ]
 
-export const gasGroups = [G.model]

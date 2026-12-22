@@ -7,7 +7,6 @@ const s = (section: string) => ({ section, file })
 const idx = { section: 'Index of Notation', file: 'text/definitions.tex' }
 
 const G = { accounts: 'Service accounts', lookups: 'Preimage lookups', footprint: 'Footprint and deposits', privileges: 'Privileges and supervisors' }
-export const accountsGroups = Object.values(G)
 
 const a = String.raw`\mathbf{a}`
 

@@ -343,7 +343,7 @@ host.solicit: d=service o=address z=length h=hash **d=accounts x=since y=until
 host.forget: d=service o=address z=length h=hash **d=accounts **r=history x=since y=until w=again
 host.yield: o=address h=output
 host.provide: o=address z=length **d=accounts s=service **i=preimage **a=account
-chapter.appendix-erasure: v=validators
+chapter.erasure-coding: v=validators
 convention.hash-of-encoding: H=hashFn r=report x=value
 convention.nat-range: a=from b=to c=length x=element
 convention.mod: a=dividend b=divisor

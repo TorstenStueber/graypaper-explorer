@@ -6,7 +6,6 @@ const common = (sub: string) => ({ section: `C.1 Common Terms: ${sub}`, file: 't
 const blockSrc = { section: 'C.2 Block Serialization', file: 'text/serialization.tex' }
 
 const G = { codec: 'Codec', blocks: 'Block and record encodings' }
-export const serializationGroups = Object.values(G)
 
 const E = String.raw`\R{fn.encode}`
 const E1 = String.raw`\R{fn.encodeFixed}_1`
