@@ -22,8 +22,6 @@ const markersPaper = String.raw`\H_\¬epochmark \in \optional{\tuple{\hash, \has
   \H_\¬winnersmark \in \optional{\sequence[\Cepochlen]{\safroleticket}}\,,\quad
   \H_\¬offendersmark \in \sequence{\edkey}`
 
-const sigNote = 'Its full type, a Bandersnatch signature by the author\'s key over a specific message, is given in §6.8 (Safrole, sealing).'
-
 // Header fields in the order of the paper's definition, eq. (header).
 const headerFields: FieldSpec[] = [
   {
@@ -101,14 +99,14 @@ const headerFields: FieldSpec[] = [
     name: 'vrfSignature',
     type: String.raw`\R{set.bsSignature}`,
     summary: 'The entropy-yielding VRF signature of the author.',
-    notes: [sigNote],
+    notes: ['Key: the author\'s, $\\R{fn.authorKey}(\\H)$. Context: $\\R{const.XE} \\concat \\R{fn.vrfOutput}(\\F{header.seal}{\\H})$. Message: empty. Checked by $\\R{pred.vrfValid}$.'],
   },
   {
     macro: '¬sealsig',
     name: 'seal',
     type: String.raw`\R{set.bsSignature}`,
     summary: "The block seal: the author's Bandersnatch signature over the unsigned header $\\R{fn.encodeUnsignedHeader}(\\H)$.",
-    notes: [sigNote],
+    notes: ['Key: the author\'s, $\\R{fn.authorKey}(\\H)$. Context: $\\R{const.XT} \\concat \\R{state.eta.next}_3$ and the entry index of the slot\'s ticket, or just $\\R{const.XF} \\concat \\R{state.eta.next}_3$ if the epoch has no tickets. Message: the unsigned header. Checked by $\\R{pred.sealValid}$.'],
   },
 ]
 

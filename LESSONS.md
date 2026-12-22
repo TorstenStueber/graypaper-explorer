@@ -328,6 +328,9 @@ concrete mistake, listed with it.
 - **A type does not say where a value comes from.** An input of the block has
   no body, so its page looked unfinished. State that it is an input, who
   supplies it, and which predicate constrains it.
+- **A signature means nothing without its inputs.** Wherever a value is a
+  signature, state the key, the context (for a VRF) and the message, and link
+  the predicate that checks it.
 
 ## Gray Paper, phase 1 (inventory)
 

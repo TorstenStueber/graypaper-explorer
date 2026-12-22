@@ -17,6 +17,7 @@ import { reporting } from './reporting'
 import { accumulation } from './accumulation'
 import { statistics } from './statistics'
 import { disputes, disputesCompletions } from './disputes'
+import { signatureNotes } from './signatures'
 import { auditing } from './auditing'
 import { utilities } from './utilities'
 import { serialization } from './serialization'
@@ -31,7 +32,7 @@ import { invocations } from './invocations'
 const raw: Def[] = [...overview, ...notation, ...header, ...headerEncoding, ...safrole, ...history, ...authorization, ...merkle, ...accounts, ...work, ...disputes, ...reporting, ...accumulation, ...statistics, ...auditing, ...bestChain, ...utilities, ...serialization, ...merklization, ...erasure, ...pvm, ...instructions, ...gas, ...invocations, ...hostCalls, ...assembled, ...pendingStubs]
 
 /** Later sections complete definitions that earlier ones only declared. */
-const completions: Record<string, Partial<Def>> = { ...safroleCompletions, ...disputesCompletions }
+const completions: Record<string, Partial<Def>> = { ...safroleCompletions, ...disputesCompletions, ...signatureNotes }
 
 export const defs: Def[] = raw.map((d) => {
   const own = completions[d.id] ? { ...d, ...completions[d.id] } : d

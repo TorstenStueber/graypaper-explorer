@@ -207,7 +207,7 @@ derived.trancheIndex: t=elapsed
 set.announcements: **x=announced v=validator **r=report **a=toAudit n=tranche k=publicKey
 fn.announced: **r=report u=announcer n=tranche
 fn.judgedBy: b=value **r=report u=judge J=judgedBy
-fn.auditSeed: **r=report m=context v=validator n=tranche k=publicKey
+fn.auditSeed: **r=report c=context v=validator n=tranche k=publicKey
 pred.mustAudit: **r=report **m=noShows n=tranche x=draw
 fn.tranche: **r=report n=tranche
 fn.candidateBundle: **r=report v=validators k=pieces
