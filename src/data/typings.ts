@@ -203,7 +203,8 @@ export const forms: Record<string, Form[]> = {
   ],
   'fn.encodeFixed': [
     f(t`\R{fn.encodeFixed}_l`, t`${N}_{2^{8l}} \to ${B}_l`, [['l', t`${N}_9`, 'the length in octets']]),
-    f(t`\R{fn.encodeFixed}_l`, t`\sequence[n]{${N}_{2^{8l}}} \to ${B}_{nl}`, [['n', N]], 'on a sequence or tuple of $n$ naturals: each in turn'),
+    f(t`\R{fn.encodeFixed}_l(a, b, \dots)`, t`${B}_{nl}`, [['a, b', t`${N}_{2^{8l}}`, 'several naturals'], ['n', N, 'how many there are']], 'each in turn'),
+    f(t`\R{fn.encodeFixed}_l`, t`\sequence[n]{${N}_{2^{8l}}} \to ${B}_{nl}`, [], 'on a sequence: each element in turn'),
   ],
   'fn.encodeLength': [
     f(t`\R{fn.encodeLength}\, x`, t`\tuple{${N}_{2^{64}}, \sequence{T}}`, [['x', t`\sequence{T}`], any], 'also a blob or a bit string'),
