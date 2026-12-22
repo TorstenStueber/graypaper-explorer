@@ -136,7 +136,9 @@ Not every slot has a block, and even whole epochs can be skipped. This is why th
         title: 'Validators, keys and cores',
         intro: t`Validators do everything: they author blocks, run work in cores, keep data available, and audit each other. The chain knows each one only as a bundle of keys, one per purpose.
 
-Four sets of validators matter at any time. Staged keys $\R{state.iota}$ are proposed by a privileged service. At each epoch change they become pending, the pending ones become active, $\R{state.kappa}$, and the active ones become the previous set, $\R{state.lambda}$, which is kept so that work begun before the change can still be checked. The pending set is part of the block-production state, and so is defined with it.`,
+Four sets of validators matter at any time. The staged set $\R{state.iota}$ is proposed by a privileged service, the pending set $\R{state.gamma.pending}$ takes over in the next epoch, the active set $\R{state.kappa}$ is on duty now, and the previous set $\R{state.lambda}$ was on duty in the last epoch.
+
+At each epoch change every set moves on by one step: the staged set becomes pending, the pending one active, and the active one previous. The previous set is kept so that work begun before the change can still be checked. The pending set is part of the block-production state, and so is defined with it, in a later chapter.`,
         sections: [
           {
             title: 'Public keys',
