@@ -185,3 +185,11 @@ Long regular tables are generated from the paper rather than typed in:
   the cost table and the instruction tables name the same instructions,
   and derives each instruction's source and destination registers from
   its mutation (the paper gives them in prose only).
+- `scripts/gen-hostcalls.py` reads the host-function tables (B.5) and the
+  host-call gas costs (definitions.tex) and writes
+  `src/data/hostcalls.gen.ts`. It expands the file's local macros, links
+  paper macros through `scripts/macro-ids.json`, and breaks rows like source
+  code. Run `npx tsx scripts/dump-macro-ids.ts` first: it lists, for each
+  paper macro that is the symbol of exactly one definition, that
+  definition. Corrections (with triage ids) and layout-only rewrites (with
+  the helper names they introduce) are listed in the script.

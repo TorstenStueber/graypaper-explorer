@@ -44,8 +44,10 @@ export interface Def {
    *   macro:        the paper's macro name, camel-cased (`macro` gives it);
    *   macro+edited: derived from the macro, words expanded or reordered;
    *   ours:         no macro; invented here ("Name ours").
+   *   paper:        an identifier the paper itself gives, such as a host
+   *                 call's name (\texttt{fetch}).
    */
-  nameSource?: 'macro' | 'macro+edited' | 'ours'
+  nameSource?: 'macro' | 'macro+edited' | 'ours' | 'paper'
   /** The paper's macro for this symbol, without backslash (e.g. "rh¬headerhash"). */
   macro?: string
   /** For records whose type the paper names (𝔸, 𝕂): that symbol. Paper-mode references use it. */

@@ -16,8 +16,7 @@ export function Home() {
         readable names.
       </p>
       <p className="mt-2 text-sm text-slate-500">
-        Encoded so far: the overview (§4), the notation (§3), the header, Safrole (§6), recent history, authorization, Merkle mountain ranges, service accounts (§9), work packages, reports, guarantees and assurances (§11, §14), disputes (§10), accumulation (§12), statistics (§13), guaranteeing, auditing and BEEFY (§15–§18), and the shuffle, Bandersnatch, serialization, Merklization and erasure-coding appendices and the best chain (§19). Symbols
-        from later sections are marked pending. Definitions from outside the paper (Blake2b, Keccak, …) are marked{' '}
+        The whole paper is encoded: the notation and overview (§3–§4), the header, Safrole, recent history and authorization (§5–§8), service accounts (§9), disputes (§10), reports, assurances and work packages (§11, §14), accumulation (§12), statistics (§13), guaranteeing, auditing, BEEFY and the best chain (§15–§19), and the appendices: the PVM with its instructions and gas model (A), the invocations and host calls (B), serialization (C), Merklization (D, E), shuffling (F), Bandersnatch (G) and erasure coding (H). The PVM instructions and host calls are generated from the paper's tables. Definitions from outside the paper (Blake2b, Keccak, …) are marked{' '}
         <span className="font-mono">ext</span> and point to their specification. Obvious slips in the paper are fixed and
         listed under <Link to="/issues?kind=correction" className="underline">Corrections</Link>; places where the right reading is
         not obvious are listed under <Link to="/issues?kind=open" className="underline">Open issues</Link>, with the reading

@@ -95,8 +95,10 @@ Only good as a fallback.
    names.
 5. Where-clause locals and anything without a macro get our own names marked
    "Name ours", as in the YP app.
-6. PVM instructions keep the paper's mnemonics.
-7. Each name records its provenance (`macro`, `macro+edited`, `ours`), so the
+6. PVM instructions keep the paper's mnemonics, and host calls the paper's
+   identifiers (`fetch`, `grow_heap`).
+7. Each name records its provenance (`macro`, `macro+edited`, `ours`, or
+   `paper` for an identifier the paper itself gives), so the
    "Name ours" remark is generated, not hand-written, and a later paper
    version can be diffed against the table.
 

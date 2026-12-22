@@ -211,6 +211,8 @@ export function DefContent({ d, inReader = false }: { d: Def; inReader?: boolean
           <span className="text-xs text-slate-500" title="Where the readable name comes from (NAMING.md)">
             {d.nameSource === 'ours'
               ? 'Name ours'
+              : d.nameSource === 'paper'
+              ? "the paper's own identifier"
               : `name from the paper's macro${d.macro ? ` \\${d.macro}` : ''}${d.nameSource === 'macro+edited' ? ', edited' : ''}`}
           </span>
         )}

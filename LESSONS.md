@@ -394,3 +394,13 @@ the definition.
   script that only spells out local macros and adds links. Typing them in
   would have invited copy errors that no check can catch; the generator's
   corrections are explicit, each with its triage id.
+- **Link macros only where the symbol is unambiguous.** The first macro map
+  took the first definition with a given symbol, so `\fnencode` linked to the
+  header encoder. The map now skips symbols that several definitions share,
+  with an explicit preference list, and only the paper's own macros count
+  (not plain TeX like `\varphi`).
+- **Generated layout needs the readable-names width, not the paper width.**
+  Almost every overflow in Appendix B came from names mode, where constants
+  expand to long names. The generator packs lines by the names' lengths and
+  splits conditions at top-level ∨, ∧ and ",\ ", but a few rows still needed
+  helper variables, each marked "Name ours".

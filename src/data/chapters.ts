@@ -176,9 +176,15 @@ Host calls are handled by $\R{fn.PsiH}$ with a handler for the calling context; 
     intro: String.raw`Gas is charged per basic block, before the block runs: $\R{fn.blockGas}$ simulates a simple out-of-order CPU decoding and executing the block, and charges the cycles it takes. Each instruction has a cost in cycles, decode slots and execution units, given by its cost class.`,
   },
   {
-    slug: 'not-yet-encoded',
-    title: 'Not yet encoded',
-    groups: ['Not yet encoded'],
-    intro: String.raw`Symbols that the chapters above use but that belong to later sections of the paper. Each is marked pending and names the section that will define it.`,
+    slug: 'appendix-invocations',
+    title: 'Appendix: PVM invocations',
+    groups: ['Host-call results', 'PVM invocations', 'Accumulate invocation'],
+    intro: String.raw`The protocol runs code in three places: Is-Authorized ($\R{fn.PsiI}$) and Refine ($\R{fn.PsiR}$) in guaranteeing, and Accumulate ($\R{fn.PsiA}$) on chain. Each runs a program through $\R{fn.PsiM}$ with a handler that dispatches its host calls; Accumulate keeps two contexts, so that a panic or lack of gas can revert to the last checkpoint.`,
+  },
+  {
+    slug: 'appendix-host-calls',
+    title: 'Appendix: host calls',
+    groups: ['Host calls: general', 'Host calls: refine', 'Host calls: accumulate', 'Host-call gas costs'],
+    intro: String.raw`Each host function takes gas, registers, RAM and the invocation's context, and lists only what it changes; $\R{fn.hostCallRules}$ gives what they share. Arguments are read from registers 7 to 12, and the result goes to register 7.`,
   },
 ]
