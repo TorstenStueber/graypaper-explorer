@@ -174,7 +174,7 @@ Every author must include such a signature in the header, made so that its outpu
           {
             title: 'Verifiable random functions',
             text: t`A Bandersnatch signature is made with a secret key from two inputs, a context and a message, and proves that the key's holder signed both. It also has an output $\R{fn.vrfOutput}$ of 32 octets, which depends on the key and the context but not on the message. There is exactly one output for each key and context, so the signer cannot try for a better one. Only the signer can compute it in advance; everyone else can read it off the signature.`,
-            items: ids('set.bsSignature fn.vrfOutput'),
+            items: ids('set.bsSignature fn.bsSign fn.vrfOutput'),
             conventions: ['vrf-output'],
           },
           { title: 'The entropy accumulator', items: ids('const.XE pred.vrfValid state.eta state.eta.next') },

@@ -284,7 +284,7 @@ const forwardOk = new Set([
   'state.rho.dagger', 'state.recentHistory.next', 'state.xi', 'state.omega', 'state.authQueue.next',
 ])
 /** Used in passing (by the header, or the VRF output) before the chapter they belong to. */
-const notationElsewhere = new Set(['set.bsSignature', 'set.ringProof', 'fn.ringRoot'])
+const notationElsewhere = new Set(['set.bsSignature', 'fn.bsSign', 'set.ringProof', 'fn.ringRoot'])
 
 // The reading order. Uses include notations written as macros or infix signs,
 // which the graph of explicit links does not show.

@@ -331,6 +331,9 @@ concrete mistake, listed with it.
 - **A signature means nothing without its inputs.** Wherever a value is a
   signature, state the key, the context (for a VRF) and the message, and link
   the predicate that checks it.
+- **Checking and making are different.** A set of valid signatures is right
+  where one is checked; where someone makes one, use a signing function whose
+  result is in that set. Never use the set as if it were a value.
 
 ## Gray Paper, phase 1 (inventory)
 

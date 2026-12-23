@@ -47,7 +47,7 @@ const fixedFields = ['parent', 'priorStateRoot', 'extrinsicHash', 'epochMark', '
 const B = 'fn.authorBlock'
 const sealing = { section: '6.4 Sealing and Entropy Accumulation', file: 'text/safrole.tex' }
 const at = (x: string) => String.raw`\R{${B}.${x}}`
-const sig = (m: string, c: string) => String.raw`\R{set.bsSignature}_{${at('k')}}^{${m}}\big\langle ${c} \big\rangle`
+const sign = (m: string, c: string) => String.raw`\R{fn.bsSign}_{${at('k')}}^{${m}}\big\langle ${c} \big\rangle`
 const isTicket = String.raw`${at('i')} \in \R{set.ticket}`
 
 /** How an author makes the header, read off the conditions that check it. */
@@ -67,7 +67,7 @@ const authoring: Def[] = [
     summary: 'How validator $v$ makes a block for timeslot $t$ on top of a prior state, once it has chosen the extrinsic.',
     notes: [
       'The result satisfies $\\R{pred.blockValid}$ if the extrinsic meets its conditions and the timeslot meets $\\R{pred.timeslotValid}$.',
-      'The conditions leave no other choice, except for the proofs inside the two signatures: several may be valid, but their VRF outputs are the same.',
+      'The conditions leave no other choice, except for the proofs inside the two signatures, which need not be the same each time ($\\R{fn.bsSign}$).',
     ],
     remarks: ['Body stated by us: the paper says when a block is valid, not how to make one. The steps are read off $\\R{pred.sealValid}$, $\\R{pred.vrfValid}$ and $\\R{pred.headerFieldsValid}$.'],
     group,
@@ -81,19 +81,19 @@ const authoring: Def[] = [
         [String.raw`\R{const.XT} \concat \R{state.eta.next}_3 \R{op.append} \F{set.ticket.entryIndex}{${at('i')}}`, String.raw`\text{if } ${isTicket}`],
         [String.raw`\R{const.XF} \concat \R{state.eta.next}_3`, String.raw`\text{otherwise}`],
       ])), 'The context of the seal.'],
-      ['y', 'y', 'sealOutput', String.raw`${at('y')} \equiv \R{fn.vrfOutput}\big(${sig(String.raw`\sq{}`, at('c'))}\big)`, 'The VRF output that the seal will have. It does not depend on the message, here empty, so it is known before the header is.'],
+      ['y', 'y', 'sealOutput', String.raw`${at('y')} \equiv \R{fn.vrfOutput}\big(${sign(String.raw`\sq{}`, at('c'))}\big)`, 'The VRF output that the seal will have. It does not depend on the message, so signing an empty one in the same context gives it before the header exists.'],
       ['a', 'a', 'ownsSlot', lines(...cases(at('a'), [
         [String.raw`\F{set.ticket.id}{${at('i')}} = ${at('y')}`, String.raw`\text{if } ${isTicket}`],
         [String.raw`${at('i')} = ${at('k')}`, String.raw`\text{otherwise}`],
       ])), 'Whether the slot belongs to this validator. If not, it cannot author a block in it.'],
-      ['e', 's_V', 'entropySignature', String.raw`${at('e')} \in ${sig(String.raw`\sq{}`, String.raw`\R{const.XE} \concat ${at('y')}`)}`, 'The entropy signature, made from the output of the seal that is yet to come.'],
+      ['e', 's_V', 'entropySignature', String.raw`${at('e')} \equiv ${sign(String.raw`\sq{}`, String.raw`\R{const.XE} \concat ${at('y')}`)}`, 'The entropy signature, made from the output of the seal that is yet to come.'],
       ['h', String.raw`\H`, 'unsignedHeader', lines(
         String.raw`\F{header.timeslot}{\H} = t`,
         String.raw`\F{header.authorIndex}{\H} = v`,
         String.raw`\F{header.vrfSignature}{\H} = ${at('e')}`,
         String.raw`\R{pred.headerFieldsValid}(\H)`,
       ), 'The header except for its seal. The other fields follow from the prior state and the extrinsic.'],
-      ['s', 's_S', 'sealSignature', String.raw`${at('s')} \in ${sig(String.raw`\R{fn.encodeUnsignedHeader}(\H)`, at('c'))}`, 'The seal: a signature of the finished header.'],
+      ['s', 's_S', 'sealSignature', String.raw`${at('s')} \equiv ${sign(String.raw`\R{fn.encodeUnsignedHeader}(\H)`, at('c'))}`, 'The seal: a signature of the finished header.'],
     ] as const
   ).map(([x, sym, name, body, summary]): Def => ({
     id: `${B}.${x}`,

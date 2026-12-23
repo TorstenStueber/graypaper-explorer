@@ -72,6 +72,7 @@ set.bsSignature: m=message k=publicKey x=context
 set.ringProof: r=ringRoot m=message x=context
 fn.vrfOutput: m=message x=context
 set.blsSignature: m=message k=publicKey
+fn.bsSign: m=message k=keyPair x=context
 fn.blsSign: m=message k=keyPair
 header.epochMark: **k=nextKeys k=validator
 header.winnersMark: c=complete

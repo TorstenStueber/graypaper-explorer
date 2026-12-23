@@ -190,6 +190,7 @@ export const forms: Record<string, Form[]> = {
     f(t`\R{fn.blake2b}^{\#}`, t`\sequence[n]{${B}} \to \sequence[n]{${H}}`, [['n', N]], 'on each element, also written $\\R{fn.blakeMany}$'),
   ],
   'fn.edSign': [f(t`\R{fn.edSign}_{k}(m)`, t`\R{set.edSignature}_{k}\langle m \rangle`, [['k', t`\R{set.edKey}`, 'the public key of the signer, who needs its secret key'], ['m', B]])],
+  'fn.bsSign': [f(t`\R{fn.bsSign}_{k}^{m}\langle x \rangle`, t`\R{set.bsSignature}_{k}^{m}\langle x \rangle`, [['k', t`\R{set.bsKey}`, 'the public key of the signer, who needs its secret key'], ['m', B, 'the message, often empty'], ['x', B, 'the context']])],
   'fn.blsSign': [f(t`\R{fn.blsSign}_{k}(m)`, t`\R{set.blsSignature}_{k}\langle m \rangle`, [['k', t`\R{set.blsKey}`, 'the public key of the signer, who needs its secret key'], ['m', B]])],
 
   // ── Serialization
@@ -325,6 +326,7 @@ export const types: Record<string, string> = {
   'op.not': t`${Bool} \to ${Bool}`,
   'fn.decode': t`${B} \to T`,
   'fn.edSign': t`\tuple{\R{set.edKey}, ${B}} \to \R{set.edSignature}`,
+  'fn.bsSign': t`\tuple{\R{set.bsKey}, ${B}, ${B}} \to \R{set.bsSignature}`,
   'fn.blsSign': t`\tuple{\R{set.blsKey}, ${B}} \to \R{set.blsSignature}`,
   'set.bsKey': t`\subset ${B}_{32}`,
   'set.blsSignature': t`\subset ${B}`,
