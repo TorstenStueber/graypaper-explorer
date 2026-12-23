@@ -42,7 +42,10 @@ export const bestChain: Def[] = [
   \not\exists \header^A, \header^B &: \header^A \ne \header^B \wedge \header^A_\¬timeslot = \header^B_\¬timeslot \wedge \header^A \in \ancestors(\header^\flat) \wedge \header^A \not\in \ancestors(\header^\natural)
 \end{aligned}`,
     summary: 'A candidate head is acceptable if it builds on the finalized block, is audited, and no unfinalized block in its chain has an equivocation (another block at the same timeslot).',
-    notes: [superscriptNote],
+    notes: [
+      superscriptNote,
+      'The paper defines no punishment for an equivocation: the only offences $\\R{xt.disputes}$ can report are wrong guarantees and wrong judgments.',
+    ],
     remarks: [
       'Open issue: [Q-BC-2] $\\H^B$ is unconstrained, and some header with any given timeslot can always be made up, so read literally no chain with an unfinalized block would be acceptable. Read here: $\\H^B$ ranges over the valid blocks the node has seen.',
       'Open issue: [Q-BC-3] §17 (auditing.tex:172) adds a criterion that this list lacks: chains containing a block that accumulates a report known to be judged invalid by at least a third of the validators are disregarded. Read here as a fourth condition.',

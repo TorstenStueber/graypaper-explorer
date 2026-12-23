@@ -493,7 +493,11 @@ The new state is nothing but its seventeen components, each of which has been de
 
 Validators also sign each finalized block's commitment to the accumulation outputs with BLS. Another chain needs to check only one aggregated signature to trust the log; this is what BEEFY is for.`,
         sections: [
-          { title: 'Choosing the best chain', items: ['@Best chain'] },
+          {
+            title: 'Choosing the best chain',
+            text: t`Forks need no misbehaviour. Safrole fixes who may author in each slot, but not the parent to build on: if a block arrives late, the next author builds on an older one, and both blocks are valid. Two blocks by one author for the same slot are different. That is an equivocation, and once seen, neither block is built on.`,
+            items: ['@Best chain'],
+          },
           { title: 'Finality for other chains', items: ids('set.blsSignature fn.blsSign const.XB fn.beefyCommitment fn.last') },
         ],
       },
