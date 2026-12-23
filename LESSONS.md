@@ -115,6 +115,13 @@ concrete mistake, listed with it.
   its fields belong to the record. The check refuses a local whose parent
   does not use it.
 
+- **Every variable is introduced where it is read.** Splitting the paper's
+  running text into pages cuts variables off from the sentence that names
+  them: a tuple's sibling component, the parts of a result defined earlier,
+  "the validator", the running program. Say where they come from in a "where"
+  that links the source. The missing links had also hidden dependencies: the
+  timeline claimed that the staging set does not depend on the prior state.
+
 ## Notation (the most important lessons)
 
 - **Two notations, one toggle.** Paper notation and readable names. Readable

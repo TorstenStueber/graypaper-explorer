@@ -142,7 +142,7 @@ export const erasure: Def[] = [
       String.raw`v_{15} = \alpha^{15} + \alpha^{12} + \alpha^{11} + \alpha^{8} + \alpha^{4} + \alpha^{3} + \alpha^{2} + \alpha`,
     ),
     summary: 'The Cantor basis in which field elements are represented, for faster encoding and decoding than the standard basis $1, \\alpha, \\dots, \\alpha^{15}$.',
-    notes: ['This $v$ is unrelated to the number of validators (Q-EC-5). A check compares this table with the paper\'s.'],
+    notes: ['$\\alpha$ is the root that generates $\\R{set.gf16}$.', 'This $v$ is unrelated to the number of validators (Q-EC-5). A check compares this table with the paper\'s.'],
     group: G.field,
     source: src('Code Word representation'),
   },

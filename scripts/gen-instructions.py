@@ -246,7 +246,7 @@ for f in formats:
     what = what[0].lower() + what[1:]
     summ = "These instructions take no arguments." if 'without' in f['title'] else f"How the arguments of instructions with {what.lower()} are decoded from the octets after the opcode: register indices $r$, immediates $\\nu$ and their lengths $l$."
     out.append('    summary: ' + json.dumps(summ) + ',')
-    out.append('    notes: ["Registers are written $\\\\varphi_A \\\\equiv \\\\varphi_{r_A}$; a register index above 12 is read as 12."],')
+    out.append('    notes: ["Registers are written $\\\\varphi_A \\\\equiv \\\\varphi_{r_A}$; a register index above 12 is read as 12. The counter $\\\\imath$ is that of the running program (Conventions)."],')
     out.append(f"    group: {json.dumps(f['group'])},")
     out.append('    source: src,')
     out.append('  },')

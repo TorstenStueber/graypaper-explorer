@@ -352,7 +352,7 @@ export const instructions: Def[] = [
     nameSource: 'ours',
     body: String.raw`\text{no arguments}`,
     summary: "These instructions take no arguments.",
-    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12."],
+    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12. The counter $\\imath$ is that of the running program (Conventions)."],
     group: "Instructions without Arguments",
     source: src,
   },
@@ -366,7 +366,7 @@ export const instructions: Def[] = [
     paper: String.raw`\using l_X = \min(4, \ell) \,,\quad
   \immed_X \equiv \sext{l_X}{\decode[l_X]{\instructions\subrange{\imath+1}{l_X}}}`,
     summary: "How the arguments of instructions with one immediate are decoded from the octets after the opcode: register indices $r$, immediates $\\nu$ and their lengths $l$.",
-    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12."],
+    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12. The counter $\\imath$ is that of the running program (Conventions)."],
     group: "Instructions with Arguments of One Immediate",
     source: src,
   },
@@ -381,7 +381,7 @@ export const instructions: Def[] = [
   \reg'_A \equiv \reg'_{r_A} \,,\quad
   \immed_X \equiv \decode[8]{\instructions\subrange{\imath+2}{8}}`,
     summary: "How the arguments of instructions with one register and one extended width immediate are decoded from the octets after the opcode: register indices $r$, immediates $\\nu$ and their lengths $l$.",
-    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12."],
+    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12. The counter $\\imath$ is that of the running program (Conventions)."],
     group: "Instructions with Arguments of One Register and One Extended Width Immediate",
     source: src,
   },
@@ -397,7 +397,7 @@ export const instructions: Def[] = [
     \using l_Y &= \min(4, \max(0, \ell - l_X - 1)) \,,\quad&
     \immed_Y &\equiv \sext{l_Y}{\decode[l_Y]{\instructions\subrange{\imath+2+l_X}{l_Y}}}\end{aligned}`,
     summary: "How the arguments of instructions with two immediates are decoded from the octets after the opcode: register indices $r$, immediates $\\nu$ and their lengths $l$.",
-    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12."],
+    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12. The counter $\\imath$ is that of the running program (Conventions)."],
     group: "Instructions with Arguments of Two Immediates",
     source: src,
   },
@@ -411,7 +411,7 @@ export const instructions: Def[] = [
     paper: String.raw`\using l_X = \min(4, \ell) \,,\quad
   \immed_X \equiv \imath + \signfunc{l_X}(\decode[l_X]{\instructions\subrange{\imath+1}{l_X}})`,
     summary: "How the arguments of instructions with one offset are decoded from the octets after the opcode: register indices $r$, immediates $\\nu$ and their lengths $l$.",
-    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12."],
+    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12. The counter $\\imath$ is that of the running program (Conventions)."],
     group: "Instructions with Arguments of One Offset",
     source: src,
   },
@@ -428,7 +428,7 @@ export const instructions: Def[] = [
     \using l_X &= \min(4, \max(0, \ell - 1)) \,,\quad&
     \immed_X &\equiv \sext{l_X}{\decode[l_X]{\instructions\subrange{\imath+2}{l_X}}}\end{aligned}`,
     summary: "How the arguments of instructions with one register and one immediate are decoded from the octets after the opcode: register indices $r$, immediates $\\nu$ and their lengths $l$.",
-    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12."],
+    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12. The counter $\\imath$ is that of the running program (Conventions)."],
     group: "Instructions with Arguments of One Register & One Immediate",
     source: src,
   },
@@ -447,7 +447,7 @@ export const instructions: Def[] = [
     \using l_Y &= \min(4, \max(0, \ell - l_X - 1)) \,,\quad&
     \immed_Y &= \sext{l_Y}{\decode[l_Y]{\instructions\subrange{\imath+2+l_X}{l_Y}}}\end{aligned}`,
     summary: "How the arguments of instructions with one register and two immediates are decoded from the octets after the opcode: register indices $r$, immediates $\\nu$ and their lengths $l$.",
-    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12."],
+    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12. The counter $\\imath$ is that of the running program (Conventions)."],
     group: "Instructions with Arguments of One Register & Two Immediates",
     source: src,
   },
@@ -466,7 +466,7 @@ export const instructions: Def[] = [
       \using l_Y &= \min(4, \max(0, \ell - l_X - 1)) \,,\quad&
       \immed_Y &= \imath + \signfunc{l_Y}(\decode[l_Y]{\instructions\subrange{\imath+2+l_X}{l_Y}})\end{aligned}`,
     summary: "How the arguments of instructions with one register, one immediate and one offset are decoded from the octets after the opcode: register indices $r$, immediates $\\nu$ and their lengths $l$.",
-    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12."],
+    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12. The counter $\\imath$ is that of the running program (Conventions)."],
     group: "Instructions with Arguments of One Register, One Immediate and One Offset",
     source: src,
   },
@@ -484,7 +484,7 @@ export const instructions: Def[] = [
   \reg_A &\equiv \reg_{r_A} \,,\quad
   \reg'_A \equiv \reg'_{r_A} \\\end{aligned}`,
     summary: "How the arguments of instructions with two registers are decoded from the octets after the opcode: register indices $r$, immediates $\\nu$ and their lengths $l$.",
-    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12."],
+    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12. The counter $\\imath$ is that of the running program (Conventions)."],
     group: "Instructions with Arguments of Two Registers",
     source: src,
   },
@@ -504,7 +504,7 @@ export const instructions: Def[] = [
   \using l_X &= \min(4, \max(0, \ell - 1)) \,,\quad&
   \immed_X &\equiv \sext{l_X}{\decode[l_X]{\instructions\subrange{\imath+2}{l_X}}}\end{aligned}`,
     summary: "How the arguments of instructions with two registers and one immediate are decoded from the octets after the opcode: register indices $r$, immediates $\\nu$ and their lengths $l$.",
-    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12."],
+    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12. The counter $\\imath$ is that of the running program (Conventions)."],
     group: "Instructions with Arguments of Two Registers & One Immediate",
     source: src,
   },
@@ -524,7 +524,7 @@ export const instructions: Def[] = [
     \using l_X &= \min(4, \max(0, \ell - 1)) \,,\quad&
     \immed_X &\equiv \imath + \signfunc{l_X}(\decode[l_X]{\instructions\subrange{\imath+2}{l_X}})\end{aligned}`,
     summary: "How the arguments of instructions with two registers and one offset are decoded from the octets after the opcode: register indices $r$, immediates $\\nu$ and their lengths $l$.",
-    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12."],
+    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12. The counter $\\imath$ is that of the running program (Conventions)."],
     group: "Instructions with Arguments of Two Registers & One Offset",
     source: src,
   },
@@ -546,7 +546,7 @@ export const instructions: Def[] = [
     \using l_Y &= \min(4, \max(0, \ell - l_X - 2)) \,,\quad&
     \immed_Y &= \sext{l_Y}{\decode[l_Y]{\instructions\subrange{\imath+3+l_X}{l_Y}}}\end{aligned}`,
     summary: "How the arguments of instructions with two registers and two immediates are decoded from the octets after the opcode: register indices $r$, immediates $\\nu$ and their lengths $l$.",
-    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12."],
+    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12. The counter $\\imath$ is that of the running program (Conventions)."],
     group: "Instruction with Arguments of Two Registers and Two Immediates",
     source: src,
   },
@@ -567,7 +567,7 @@ export const instructions: Def[] = [
   \reg_D &\equiv \reg_{r_D} \,,\quad
   \reg'_D \equiv \reg'_{r_D} \\\end{aligned}`,
     summary: "How the arguments of instructions with three registers are decoded from the octets after the opcode: register indices $r$, immediates $\\nu$ and their lengths $l$.",
-    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12."],
+    notes: ["Registers are written $\\varphi_A \\equiv \\varphi_{r_A}$; a register index above 12 is read as 12. The counter $\\imath$ is that of the running program (Conventions)."],
     group: "Instructions with Arguments of Three Registers",
     source: src,
   },

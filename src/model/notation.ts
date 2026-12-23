@@ -199,7 +199,7 @@ export function rewrite(tex: string, mode: Mode, vars: VarMap, left?: (token: st
       const dim = /^\\m?kern-?[\d.]+(mu|em|pt)/.exec(tex.slice(i))
       if (dim) { out += dim[0]; i += dim[0].length; continue }
       if (k === 'P') { const [a, n] = group(tex, j); out += `{${a}}`; i = n; continue }
-      if (k === 'R') { const [a, n] = group(tex, j); out += `\\R{${a}}`; i = n; continue }
+      if (k === 'R' || k === 'Fd') { const [a, n] = group(tex, j); out += `\\${k}{${a}}`; i = n; continue }
       if (k === 'F') { const [a, n1] = group(tex, j); const [e, n2] = group(tex, n1); out += `\\F{${a}}{${go(e)}}`; i = n2; continue }
       const cm = k === 'mathsf' && /^\\mathsf\{([A-Z])\}(?:_(?:\{([A-Z])\}|([A-Z])))?/.exec(tex.slice(i))
       if (cm) {

@@ -11,6 +11,7 @@ import { formProse, formTex } from '../src/model/types'
 import { cramped, unnamed, visibleSymbols } from '../src/model/leftovers'
 import { checkUsage } from '../src/model/usage'
 import { notBlockConditions } from '../src/data/assembled'
+import { unbound } from '../src/model/bound'
 import { chapters, type Chapter } from '../src/data/chapters'
 import { conventions } from '../src/data/conventions'
 import { unsafeMathml } from '../src/model/mathmlSafe'
@@ -443,6 +444,16 @@ for (const d of defs) {
     for (const s of [x.form, x.type, ...(x.where ?? []).map((w) => w[1])])
       for (const l of letters(s))
         if (!known.has(l) && !new RegExp(`(^|[^A-Za-z])${l.replace(/\\/g, '\\\\')}(?![A-Za-z]).{0,12}\\\\(in|orderedin)(?![A-Za-z])`).test(x.form + ' ' + x.type)) problems.push(`${d.id}: typings.ts does not say what ${l} is in ${x.form}`)
+}
+
+// Every variable of a definition is introduced in it, or in the one it is local to.
+// These are read wrongly by the heuristic: the variable is bound in another way.
+const BOUND_OTHERWISE = new Set(['set.tuple', 'fn.segRoot', 'pred.acceptable', 'set.gf16', 'const.cantorBasis', 'fn.PsiHStar', 'fn.blockGas', 'fn.overlapCostShift', 'fn.PsiA.F'])
+for (const d of defs) {
+  // Instructions share the context stated by the convention running-program.
+  if (/^(instr|pvmfmt|gascost)\./.test(d.id)) continue
+  const free = unbound(d)
+  if (free.length && !BOUND_OTHERWISE.has(d.id)) problems.push(`${d.id}: nothing introduces ${free.join(' ')}`)
 }
 
 if (problems.length) {

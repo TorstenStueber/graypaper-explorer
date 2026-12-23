@@ -369,9 +369,12 @@ export const reporting: Def[] = [
     body: lines(
       String.raw`k \in \R{derived.reporters} \iff \exists \tup{${r}, t, \mathbf{a}} \in \R{xt.guarantees}, \exists \tup{v, s} \in \mathbf{a} :`,
       String.raw`\quad k = \F{validatorKey.ed25519}{\mathbf{k}[v]}`,
+      String.raw`\text{where } \tup{\mathbf{c}, \mathbf{k}} = \R{derived.assignments}`,
+      String.raw`\qquad \text{if } \lfloor t \div \R{const.R} \rfloor = \lfloor \R{state.tau.next} \div \R{const.R} \rfloor,`,
+      String.raw`\quad \phantom{\text{where }} \tup{\mathbf{c}, \mathbf{k}} = \R{derived.assignmentsPrev} \text{ otherwise}`,
     ),
     summary: 'The Ed25519 keys of the validators who signed guarantees in this block; used for statistics.',
-    notes: ['$\\mathbf{k}$ is as in $\\R{pred.guarantorsValid}$, so a reporter may be a validator of the previous epoch (Q-REP-9).'],
+    notes: ['The assignment is chosen as in $\\R{pred.guarantorsValid}$, so a reporter may be a validator of the previous epoch (Q-REP-9).'],
     group: G.guarantees,
     source: s('11.4 Work Report Guarantees'),
   },

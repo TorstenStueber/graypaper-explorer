@@ -669,7 +669,7 @@ export const safrole: Def[] = [
     name: String.raw`\mathsf{proof}`,
     nameSource: 'ours',
     macro: 'xt¬proof',
-    type: String.raw`\R{set.ringProof}_{\R{state.gamma.root.next}}^{\sq{}}\big\langle \R{const.XT} \concat \R{state.eta.next}_2 \R{op.append} \F{ticketProof.entryIndex}{i} \big\rangle`,
+    type: String.raw`\R{set.ringProof}_{\R{state.gamma.root.next}}^{\sq{}}\big\langle \R{const.XT} \concat \R{state.eta.next}_2 \R{op.append} \Fd{ticketProof.entryIndex} \big\rangle`,
     summary: 'A ring proof against the next epoch\'s ring root, with $\\eta\'_2$ and the entry index as context. Its VRF output is the ticket identifier.',
     group: G.tickets,
     source: s('6.7 The Extrinsic and Tickets'),

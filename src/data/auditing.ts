@@ -17,6 +17,7 @@ const G = {
 
 const r = String.raw`\mathbf{r}`
 const kv = String.raw`\R{state.kappa}[v]`
+const ownIndex = String.raw`\quad v \text{ the index of the auditing validator}`
 const vrfIn = String.raw`\R{const.XU} \concat \R{fn.vrfOutput}(\F{header.vrfSignature}{\H})`
 
 const constant = (id: string, sym: string, name: string, macro: string, value: string, summary: string, group: string): Def => ({
@@ -109,6 +110,7 @@ export const auditing: Def[] = [
     body: lines(
       String.raw`\R{derived.auditSeed0} \equiv \R{fn.bsSign}_{k}^{\sq{}}\big\langle ${vrfIn} \big\rangle`,
       String.raw`\text{where } k = \F{validatorKey.bandersnatch}{${kv}}`,
+      ownIndex,
     ),
     paper: String.raw`\local¬seed\sub{0} \in \bssignature{\activeset\subb{v}_\vk¬bs}{\Xaudit \concat \banderout{\H_\¬vrfsig}}{\sq{}}`,
     summary: 'The validator\'s VRF signature that selects its first audits, with the block\'s own VRF output as context, on an empty message.',
@@ -159,6 +161,7 @@ export const auditing: Def[] = [
     body: lines(
       String.raw`\R{set.announcements} \equiv \R{set.edSignature}_{k}\big\langle \R{const.XI} \append n \concat \mathbf{x}_n \concat \R{fn.blake2b}(\R{fn.encode}(\H)) \big\rangle`,
       String.raw`\text{where } k = \F{validatorKey.ed25519}{${kv}}`,
+      ownIndex,
       String.raw`\quad \mathbf{x}_n = \R{fn.encode}\big(\big\{\, \R{fn.encodeFixed}_2(\F{workReport.coreIndex}{${r}})`,
       String.raw`\qquad \concat \R{fn.blake2b}(\R{fn.encode}(${r})) \;\big\vert\; ${r} \in \R{fn.tranche}_n \,\big\}\big)`,
     ),
@@ -220,6 +223,7 @@ export const auditing: Def[] = [
     body: lines(
       String.raw`\R{fn.auditSeed}_n(${r}) \equiv \R{fn.bsSign}_{k}^{\sq{}}\langle c \rangle`,
       String.raw`\text{where } k = \F{validatorKey.bandersnatch}{${kv}}`,
+      ownIndex,
       String.raw`\quad c = ${vrfIn}`,
       String.raw`\qquad \concat \R{fn.blake2b}(\R{fn.encode}(${r})) \append n`,
     ),
@@ -326,6 +330,7 @@ export const auditing: Def[] = [
       String.raw`\R{derived.auditJudgments} \equiv \big\{\, \R{fn.edSign}_{k}\big(\R{fn.judgmentContext}(\R{fn.evaluate}_n(${r})) \concat \R{fn.blake2b}(\R{fn.encode}(${r}))\big)`,
       String.raw`\qquad \;\big\vert\; ${r} \in \R{fn.tranche}_n \,\big\}`,
       String.raw`\text{where } k = \F{validatorKey.ed25519}{${kv}}`,
+      ownIndex,
     ),
     paper: String.raw`\mathbf{j}\sub{n} = \set{\build{\edsigndata{\activeset\subb{v}\sub{\vk¬ed}}{\Xvalidif{e\sub{n}(\wrX)} \concat \blake{\wrX}}}{\wrX \in \local¬tranche\sub{n}}}`,
     summary: 'The validator\'s judgments of tranche $n$, published to all validators.',

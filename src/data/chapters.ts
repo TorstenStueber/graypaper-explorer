@@ -511,7 +511,7 @@ Validators also sign each finalized block's commitment to the accumulation outpu
 A program is a blob, and $\R{fn.deblob}$ splits it into the code, a bitmask that marks where instructions begin, and a table of permitted jump targets. The code falls into basic blocks: runs of instructions that are only entered at the start. They matter because jumps may only go to the start of one, and because gas is paid block by block.`,
         sections: [
           { title: 'Registers and memory', items: ids('set.reg const.ZP ram fn.readable fn.writable') },
-          { title: 'Programs', items: ['@PVM programs'] },
+          { title: 'Programs', items: ['@PVM programs'], conventions: ['running-program'] },
         ],
       },
       {

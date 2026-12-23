@@ -91,7 +91,6 @@ pred.vrfValid: c=context
 state.gamma.sealer.next: c=contestComplete
 fn.outsideIn: **s=tickets
 fn.fallbackKeys: r=entropy **k=validators j=picks
-ticketProof.proof: e=entryIndex
 state.gamma.accumulator.next: **a=earlierTickets x=ticket
 state.recentHistory.next: **e=entry
 state.recentHistory.next.p: g=guarantee
@@ -155,7 +154,7 @@ fn.permute: v=validators e=entropy t=time
 derived.assignmentsPrev: **k=validators e=entropy t=earlier n=rotation
 pred.guaranteesOrdered: **g=guarantee v=validator s=signature
 pred.guarantorsValid: **r=report t=slot **a=credentials v=validator s=signature **k=validators **c=cores m=message n=rotation
-derived.reporters: **r=report t=slot **a=credentials v=validator s=signature **k=validators k=key
+derived.reporters: **r=report t=slot **a=credentials v=validator s=signature **k=validators k=key **c=cores
 derived.incoming: **g=guarantee
 pred.reportsOnFreeCores: **r=report
 pred.reportsGas: **r=report **d=digest a=account s=service
@@ -185,16 +184,17 @@ fn.selectPrivilege: o=holder a=managersChoice b=holdersChoice
 pred.providable: **d=accounts s=service **i=preimage
 fn.provide: **d=accounts **p=provisions s=service **i=preimage
 fn.accOne: **e=state **t=transfers **r=reports **f=freeGas s=service g=gasLimit **i=inputs U=operands T=transfers t=transfer r=report d=digest **s=spec
-derived.accResult: g=gasBudget **e=initialState **z=freeGas x=free
-state.theta.next: s=service h=output **b=outputs
-state.delta.dagger: **e=state
-state.iota.next: **e=state
-state.authQueue.next: **e=state
-state.chi.next: **e=state
+derived.accResult: g=gasBudget **e=initialState **z=freeGas x=free **b=outputs **u=gasUsages **t=transfers n=accumulatedCount
+state.theta.next: s=service h=output **b=outputs **e=state **u=gasUsages **t=transfers n=accumulatedCount
+state.delta.dagger: **e=state **b=outputs **u=gasUsages **t=transfers n=accumulatedCount
+state.iota.next: **e=state **b=outputs **u=gasUsages **t=transfers n=accumulatedCount
+state.authQueue.next: **e=state **b=outputs **u=gasUsages **t=transfers n=accumulatedCount
+state.chi.next: **e=state **b=outputs **u=gasUsages **t=transfers n=accumulatedCount
 pred.blockValid: **r=report
 fn.authorBlock: t=timeslot v=authorIndex
-derived.accStats: s=service S=stats N=reportCount X=transferCount G=gasTotal d=digest r=report t=transfer **t=transfers u=used **u=gasUsages n=accumulatedCount
+derived.accStats: s=service S=stats N=reportCount X=transferCount G=gasTotal d=digest r=report t=transfer **t=transfers u=used **u=gasUsages n=accumulatedCount **e=state **b=outputs
 state.delta.ddagger: s=service a=account
+state.xi.next: **e=state **b=outputs **u=gasUsages **t=transfers n=accumulatedCount i=index
 state.omega.next: m=phase **x=justAccumulated i=age k=elapsed
 pred.preimagesValid: s=service **d=preimage
 state.pi.V.dagger: v=validator a=assurance
@@ -356,6 +356,7 @@ convention.division: a=dividend b=divisor q=quotient r=rest
 convention.abs: x=value
 convention.except: **x=original v=value
 convention.repeat: x=item **x=seq n=count
+convention.running-program: **c=code **k=opcodeMask **j=jumpTable
 convention.vrf-output: m=message k=publicKey x=context
 `
 

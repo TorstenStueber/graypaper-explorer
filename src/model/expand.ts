@@ -129,7 +129,7 @@ export function depth(tex: string): number {
 export function refsIn(s: string | undefined): string[] {
   if (!s) return []
   const ids: string[] = []
-  const re = /\\(?:[RF]|As)\{([^}]+)\}/g
+  const re = /\\(?:[RF]|Fd|As)\{([^}]+)\}/g
   let m: RegExpExecArray | null
   while ((m = re.exec(s))) ids.push(m[1])
   return ids

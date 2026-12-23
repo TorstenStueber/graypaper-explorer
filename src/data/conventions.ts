@@ -67,6 +67,12 @@ export const conventions: Convention[] = [
     triage: ['Q-NOT-13'],
   },
   {
+    id: 'running-program',
+    title: 'The running program and the machine state are not arguments',
+    text: String.raw`The definitions that make up a step of the machine, $\R{fn.Psi1}$, do not name them as arguments. In them, $\mathbf{c}$, $\mathbf{k}$ and $\mathbf{j}$ are the code, the opcode bitmask and the jump table of the program being run, and $\imath$, $\varphi$ and $\mu$ the instruction counter, the registers and the RAM before the instruction. With a prime they are the values after it.`,
+    triage: ['Q-PVM-5'],
+  },
+  {
     id: 'vrf-output',
     title: 'The VRF output of a set of signatures',
     text: String.raw`The paper applies $\R{fn.vrfOutput}$ to the set of valid signatures or proofs, e.g. $\R{fn.vrfOutput}(\R{set.bsSignature}_k^m\langle x\rangle)$. It means the output of any element of that set; all of them have the same output.`,

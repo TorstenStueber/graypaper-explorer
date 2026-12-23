@@ -16,8 +16,6 @@ export const detected: Record<string, RegExp> = {
 
 /** Definitions used by a bare letter or an overloaded sign: definition → its users. */
 export const bareUses: Record<string, string[]> = {
-  // The results n, e′, b, u, t of a block's accumulation.
-  'derived.accResult': ['state.delta.dagger', 'state.iota.next', 'state.authQueue.next', 'state.chi.next', 'state.theta.next', 'derived.accStats', 'state.xi.next'],
   // a₀ and n of the tranches.
   'derived.tranche0': ['set.announcements', 'fn.evaluate', 'derived.auditJudgments'],
   'derived.trancheIndex': ['set.announcements', 'fn.tranche', 'derived.auditJudgments'],

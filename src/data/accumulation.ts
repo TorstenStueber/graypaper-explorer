@@ -90,6 +90,8 @@ const outRows: FieldRow[] = [
 ]
 
 const e = String.raw`\mathbf{e}`
+/** Where the definitions after accumulation get their variables from. */
+const accWhere = String.raw`\text{where } \tup{n, ${e}', \mathbf{b}, \mathbf{u}, \mathbf{t}} = \R{derived.accResult}`
 const o = String.raw`\mathbf{o}`
 const Pkg = String.raw`\R{fn.packageHashes}`
 const E = String.raw`\R{fn.queueEdit}`
@@ -676,11 +678,12 @@ export const accumulation: Def[] = [
     id: 'derived.accResult',
     kind: 'intermediate',
     sym: String.raw`\tup{n, ${e}', \mathbf{b}, \mathbf{u}, \mathbf{t}}`,
+    ref: String.raw`\text{accumulation}`,
     name: String.raw`\mathit{accumulation}`,
     nameSource: 'ours',
     type: String.raw`\tuple{\R{set.N}, \R{partialState}, \R{set.accOutputs}, \R{set.gasUsage}, \sequence{\R{transfer}}}`,
     body: lines(
-      String.raw`\R{derived.accResult}`,
+      String.raw`\R{derived.accResult} = \tup{n, ${e}', \mathbf{b}, \mathbf{u}, \mathbf{t}}`,
       String.raw`\quad \equiv \R{fn.accSeq}(g, \sq{}, \R{derived.accumulatable}, ${e}, \mathbf{z})`,
       String.raw`\text{where } g = \max\big(\R{const.GT},`,
       String.raw`\qquad \R{const.GA} \cdot \R{const.C}`,
@@ -714,7 +717,10 @@ export const accumulation: Def[] = [
     name: String.raw`\mathit{lastAccumulationOutputs}'`,
     nameSource: 'ours',
     type: String.raw`\sequence{\tuple{\R{set.serviceId}, \R{set.H}}}`,
-    body: String.raw`\R{state.theta.next} \equiv \sq{\tup{s, h} \in \mathbf{b}}`,
+    body: lines(
+      String.raw`\R{state.theta.next} \equiv \sq{\tup{s, h} \in \mathbf{b}}`,
+      accWhere,
+    ),
     paper: String.raw`\lastaccout' \equiv \sq{\tup{s, h} \in \mathbf{b}}`,
     summary: 'The accumulation outputs of this block, as a sequence.',
     remarks: ['Open issue: [Q-ACM-1] The order of the sequence is not stated. Read here: ascending by service, then hash.'],
@@ -729,7 +735,10 @@ export const accumulation: Def[] = [
     nameSource: 'macro+edited',
     macro: 'accountspostacc',
     type: String.raw`\dictionary{\R{set.serviceId}}{\R{serviceAccount}}`,
-    body: String.raw`\R{state.delta.dagger} \equiv \F{partialState.accounts}{${e}'}`,
+    body: lines(
+      String.raw`\R{state.delta.dagger} \equiv \F{partialState.accounts}{${e}'}`,
+      accWhere,
+    ),
     paper: String.raw`\tup{\is\ps¬accounts{\accountspostacc}, \is\ps¬stagingset{\stagingset'}, \is\ps¬authqueue{\authqueue'}, \is\ps¬privileges{\privileges'}} \equiv \psX'`,
     summary: 'The service accounts after accumulation.',
     group: G.final,
@@ -742,7 +751,10 @@ export const accumulation: Def[] = [
     name: String.raw`\mathit{stagingValidators}'`,
     nameSource: 'ours',
     type: String.raw`\sequence[\R{set.valCount}]{\R{validatorKey}}`,
-    body: String.raw`\R{state.iota.next} \equiv \F{partialState.staging}{${e}'}`,
+    body: lines(
+      String.raw`\R{state.iota.next} \equiv \F{partialState.staging}{${e}'}`,
+      accWhere,
+    ),
     paper: String.raw`\tup{\is\ps¬accounts{\accountspostacc}, \is\ps¬stagingset{\stagingset'}, \is\ps¬authqueue{\authqueue'}, \is\ps¬privileges{\privileges'}} \equiv \psX'`,
     summary: 'The staged validator keys after the block, as accumulation leaves them.',
     group: G.final,
@@ -755,7 +767,10 @@ export const accumulation: Def[] = [
     name: String.raw`\mathit{authQueue}'`,
     nameSource: 'ours',
     type: String.raw`\sequence[\R{const.C}]{\sequence[\R{const.Q}]{\R{set.H}}}`,
-    body: String.raw`\R{state.authQueue.next} \equiv \F{partialState.authQueue}{${e}'}`,
+    body: lines(
+      String.raw`\R{state.authQueue.next} \equiv \F{partialState.authQueue}{${e}'}`,
+      accWhere,
+    ),
     paper: String.raw`\tup{\is\ps¬accounts{\accountspostacc}, \is\ps¬stagingset{\stagingset'}, \is\ps¬authqueue{\authqueue'}, \is\ps¬privileges{\privileges'}} \equiv \psX'`,
     summary: 'The authorizer queues after the block, as accumulation leaves them.',
     group: G.final,
@@ -768,7 +783,10 @@ export const accumulation: Def[] = [
     name: String.raw`\mathit{privileges}'`,
     nameSource: 'ours',
     type: String.raw`\R{privileges}`,
-    body: String.raw`\R{state.chi.next} \equiv \F{partialState.privileges}{${e}'}`,
+    body: lines(
+      String.raw`\R{state.chi.next} \equiv \F{partialState.privileges}{${e}'}`,
+      accWhere,
+    ),
     paper: String.raw`\tup{\is\ps¬accounts{\accountspostacc}, \is\ps¬stagingset{\stagingset'}, \is\ps¬authqueue{\authqueue'}, \is\ps¬privileges{\privileges'}} \equiv \psX'`,
     summary: 'The privileged services after the block, as accumulation leaves them.',
     group: G.final,
@@ -788,6 +806,7 @@ export const accumulation: Def[] = [
       String.raw`\quad N(s) = |\sq{\build{d}{r \orderedin \R{derived.accumulatable}[\dots n],\ d \orderedin \F{workReport.digests}{r},\ \F{workDigest.service}{d} = s}}|`,
       String.raw`\quad X(s) = |\sq{\build{t}{t \orderedin \mathbf{t},\ \F{transfer.dest}{t} = s}}|`,
       String.raw`\quad G(s) = \textstyle\sum_{\tup{s, u} \in \mathbf{u}} u`,
+      accWhere.replace(String.raw`\text{where }`, String.raw`\quad `),
     ),
     paper: String.raw`\accumulationstatistics \equiv \set{\build{\kv{s}{S(s)}}{S(s) \ne \tup{0, 0, 0}}} \where S(s) \equiv \tup{N(s), X(s), G(s)} ,\ N(s) \equiv \len{\sq{\build{d}{r \orderedin \justbecameavailable^*\sub{\dots n}, d \orderedin r_\wr¬digests, d_\wd¬serviceindex = s}}} ,\ X(s) \equiv \len{\sq{\build{t}{t \orderedin \local¬processedtransfers, t_\dx¬dest = s}}} ,\ G(s) \equiv \sum_{\tup{s, u} \in \mathbf{u}}(u)`,
     summary: 'For each service accumulated: the number of digests and transfers accumulated and the gas used.',
@@ -826,6 +845,7 @@ export const accumulation: Def[] = [
       String.raw`\R{state.xi.next}[\R{const.E} - 1]`,
       String.raw`\quad = ${Pkg}(\R{derived.accumulatable}[\dots n])`,
       String.raw`\forall i \in \R{set.N}_{\R{const.E} - 1} : \R{state.xi.next}[i] \equiv \R{state.xi}[i + 1]`,
+      accWhere,
     ),
     paper: String.raw`\accumulated'_{\Cepochlen - 1} = \local¬fnsrmap(\justbecameavailable^*\sub{\dots n}) ,\quad \forall i \in \Nmax{\Cepochlen - 1}: \accumulated'\sub{i} \equiv \accumulated\sub{i + 1}`,
     summary: 'Shift the history by one, dropping the oldest, and add the packages accumulated now.',
