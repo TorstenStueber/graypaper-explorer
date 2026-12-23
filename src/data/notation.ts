@@ -840,6 +840,10 @@ export const notation: Def[] = [
     external: 'The Thin VRF of the Bandersnatch VRF-AD specification (Hosseini et al., 2024, https://github.com/davxy/bandersnatch-vrf-spec), loosely after the IETF ECVRF (RFC 9381): verify(k, x, m, s).',
     paper: String.raw`\bssignature{k \in \bskey}{c \in \blob}{m \in \blob} \subset \blob[96] \equiv \set{\build{x}{x \in \blob[96], \text{verify}(k, c, m, x) = \top }}`,
     paperNote: 'Appendix G (bandersnatch.tex).',
+    notes: [
+      'The 96 octets are an output point (32) and a proof (64). The point is the context, hashed to the curve, times the secret key; $\\R{fn.vrfOutput}$ hashes it to the random value.',
+      'The proof is what makes this a signature. It shows that one secret key belongs to both the public key and the output point, and it covers the message. As in a Schnorr signature, it consists of a commitment to a secret number (32) and a response (32).',
+    ],
     group: G.crypto,
     source: s('3.8.2 Signing Schemes'),
   },
@@ -897,6 +901,7 @@ export const notation: Def[] = [
     external: 'The Pedersen VRF ring proofs of the Bandersnatch VRF-AD specification (Hosseini et al., 2024, https://github.com/davxy/bandersnatch-vrf-spec), with the zk-SNARK of Burdges et al., "Ring Verifiable Random Functions and Zero-Knowledge Continuations" (https://eprint.iacr.org/2023/002): verify(r, x, m, p).',
     paper: String.raw`\bsringproof{r \in \ringroot}{c \in \blob}{m \in \blob} \subset \blob[784] \equiv \set{\build{x}{x \in \blob[784], \text{verify}(r, c, m, x) = \top }}`,
     paperNote: 'Appendix G (bandersnatch.tex).',
+    notes: ['The 784 octets are an output point (32), as in $\\R{set.bsSignature}$, and a proof (752). The proof is longer because it hides which key of the ring was used.'],
     group: G.crypto,
     source: s('3.8.2 Signing Schemes'),
   },
