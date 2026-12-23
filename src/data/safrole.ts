@@ -736,6 +736,7 @@ export const safrole: Def[] = [
     ),
     paper: String.raw`\mathbf{n} = \sqorderuniqby{x_\st¬id}{x \in \mathbf{n}} \,,\quad \set{ \build{ x_\st¬id }{ x \in \mathbf{n} }} \disjoint \set{ \build { x_\st¬id }{ x \in \ticketaccumulator }} \,,\quad \mathbf{n} \subseteq \ticketaccumulator'`,
     summary: 'Submitted tickets are sorted by identifier without duplicates, are new, and all make it into the accumulator (no useless tickets).',
+    notes: ['Refusing duplicates is enough to hold each validator to its $\\R{ticketProof.n}$ tickets, although a ring proof hides who made it: the identifier depends only on the key, the epoch\'s entropy and the entry index, so a second proof for the same index gives the same identifier.'],
     remarks: ['Name ours: the paper states three separate conditions; $V_A$ is our symbol.'],
     group: G.tickets,
     source: s('6.7 The Extrinsic and Tickets'),
