@@ -81,7 +81,7 @@ const authoring: Def[] = [
         [String.raw`\R{const.XT} \concat \R{state.eta.next}_3 \R{op.append} \F{set.ticket.entryIndex}{${at('i')}}`, String.raw`\text{if } ${isTicket}`],
         [String.raw`\R{const.XF} \concat \R{state.eta.next}_3`, String.raw`\text{otherwise}`],
       ])), 'The context of the seal.'],
-      ['y', 'y', 'sealOutput', String.raw`${at('y')} \equiv \R{fn.vrfOutput}\big(${sign(String.raw`\sq{}`, at('c'))}\big)`, 'The VRF output that the seal will have. It does not depend on the message, so signing an empty one in the same context gives it before the header exists.'],
+      ['y', 'y', 'sealOutput', String.raw`${at('y')} \equiv \R{fn.vrfOutput}\big(${sign(String.raw`\sq{}`, at('c'))}\big)`, 'The VRF output that the seal will have. It does not depend on the message, so signing an empty one in the same context gives it before the header exists. This signature is not part of the block.'],
       ['a', 'a', 'ownsSlot', lines(...cases(at('a'), [
         [String.raw`\F{set.ticket.id}{${at('i')}} = ${at('y')}`, String.raw`\text{if } ${isTicket}`],
         [String.raw`${at('i')} = ${at('k')}`, String.raw`\text{otherwise}`],

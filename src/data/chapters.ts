@@ -177,7 +177,7 @@ Every author must include such a signature in the header, made so that its outpu
             items: ids('set.bsSignature fn.bsSign fn.vrfOutput'),
             conventions: ['vrf-output'],
           },
-          { title: 'The entropy accumulator', items: ids('const.XE pred.vrfValid state.eta state.eta.next') },
+          { title: 'The entropy accumulator', text: t`The seal of a block, explained in the next chapters, also has an unbiasable output. It is no source of fresh randomness, though: with tickets it equals the ticket's identifier, which is public an epoch earlier. So the author makes a second signature, whose output nobody else knows before the block appears. Two limits remain. An author who dislikes its output can withhold the block, at the price of the slot. And without tickets, an author's output is the same in all its blocks of an epoch.`, items: ids('const.XE pred.vrfValid state.eta state.eta.next') },
         ],
       },
       {
