@@ -628,6 +628,7 @@ export const safrole: Def[] = [
     fields: ['ticketProof.entryIndex', 'ticketProof.proof'],
     paper: String.raw`\tuple{\isa{\xt¬entryindex}{\Nmax{n}},\, \isa{\xt¬proof}{\bsringproof{\epochroot'}{\Xticket \concat \entropy'_2 \append \xt¬entryindex}{\sq{}}}}`,
     summary: 'One submitted ticket: an entry index and a ring proof that some validator of the next epoch made it.',
+    notes: ['Why $\\R{state.eta.next}_2$ and not $\\R{state.eta.next}_1$: the paper does not say. Presumably as for $\\R{derived.assignments}$: forks at the end of an epoch may disagree on $\\R{state.eta.next}_1$, and a proof made with it would be valid on only one of them.'],
     remarks: ['Name ours: the paper writes the tuple type inline.'],
     group: G.tickets,
     source: s('6.7 The Extrinsic and Tickets'),
