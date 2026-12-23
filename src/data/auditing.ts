@@ -343,7 +343,7 @@ export const auditing: Def[] = [
     type: String.raw`\R{workReport} \to \R{set.bool}`,
     body: lines(
       String.raw`\R{pred.reportAudited}(${r}) \iff`,
-      String.raw`\qquad \big(\R{fn.judgedBy}_\bot(${r}) = \emptyset`,
+      String.raw`\qquad \big(\R{fn.judgedBy}_\bot(${r}) = \emset`,
       String.raw`\qquad\quad \wedge\ \exists n : \R{fn.announced}_n(${r}) \subseteq \R{fn.judgedBy}_\top(${r})\big)`,
       String.raw`\qquad \vee\ |\R{fn.judgedBy}_\top(${r})| > \tfrac{2}{3}|\R{state.kappa}|`,
     ),

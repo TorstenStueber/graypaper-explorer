@@ -237,7 +237,7 @@ export const invocations: Def[] = [
       String.raw`\quad \mathfrak{j} = \R{fn.histLookup}(\R{state.delta}[\F{workItem.service}{w}], t, \F{workItem.codeHash}{w})`,
       String.raw`\quad t = \F{workContext.lookupAnchorSlot}{(\F{workPackage.context}{\mathbf{p}})}`,
       String.raw`\quad \mathbf{a} = \R{fn.encode}(c, i, \F{workItem.service}{w}, \R{fn.encodeLength}\,\F{workItem.payload}{w}, \R{fn.blake2b}(\mathbf{p}))`,
-      String.raw`\quad \tup{u, \mathbf{o}, \tup{\mathbf{m}, \mathbf{c}, \mathbf{e}}} = \R{fn.PsiM}(\mathfrak{j}, 0, \F{workItem.refineGas}{w}, \mathbf{a}, \R{fn.PsiR.F}, \tup{\emptyset, \emptyset, \sq{}})`,
+      String.raw`\quad \tup{u, \mathbf{o}, \tup{\mathbf{m}, \mathbf{c}, \mathbf{e}}} = \R{fn.PsiM}(\mathfrak{j}, 0, \F{workItem.refineGas}{w}, \mathbf{a}, \R{fn.PsiR.F}, \tup{\emset, \emset, \sq{}})`,
     ),
     paper: String.raw`\Psi_R \colon \tup{c, i, p, \mathbf{r}, \overline{\mathbf{i}}, \segoff} \mapsto \begin{cases} \tup{\token{BAD}, \sq{}, 0} &\when w_\wi¬serviceindex \not\in \keys{\accounts} \vee \jam¬blob = \none \\ \tup{\token{BIG}, \sq{}, 0} &\otherwhen \len{\jam¬blob} > \Cmaxservicecodesize \\ &\otherwise: \using \mathbf{a} = \encode{c, i, w_\wi¬serviceindex, \var{w_\wi¬payload}, \blake{p}} \also \tup{u, \mathbf{o}, \tup{\mathbf{m}, \pvm¬module¬map, \mathbf{e}}} = \Psi_M(\jam¬blob, 0, w_\wi¬refgaslimit, \mathbf{a}, F, \tup{\emptyset, \emptyset, \sq{}}) \colon \\ \tup{\mathbf{o}, \sq{}, u} &\quad\when \mathbf{o} \in \set{ \oog, \panic } \\ \tup{\mathbf{o}, \mathbf{e}, u} &\quad\otherwise \end{cases} \where w = p_\wp¬workitems\subb{i}\;,\ \jam¬blob = \histlookup(\accounts\subb{w_\wi¬serviceindex}, (p_\wp¬context)_\wc¬lookupanchortime, w_\wi¬codehash)`,
     summary: 'The Refine invocation: run work-item $i$ of package $\\mathbf{p}$ on core $c$, with the authorizer trace $\\mathbf{r}$, all items\' imports $\\overline{\\mathbf{i}}$ and the number $\\varsigma$ of segments exported before it. The code is looked up historically at the lookup anchor. Gives the refinement output or an error, the exported segments, and the gas used.',
@@ -349,8 +349,8 @@ export const invocations: Def[] = [
     type: String.raw`\tuple{\R{partialState}, \R{set.T}, \R{set.serviceId}, \R{set.gas}, \sequence{\R{operand} \cup \R{transfer}}} \to \R{accOutput}`,
     body: lines(
       ...cases(String.raw`\R{fn.PsiA}(\mathbf{e}, t, s, g, \mathbf{i})`, [
-        [String.raw`\tup{\mathbf{e}, \emptyset, \sq{}, \R{const.none}, 0, \emptyset}`, String.raw`\text{if } s \notin \R{fn.keys}(\F{partialState.accounts}{\mathbf{e}})`],
-        [String.raw`\tup{\mathbf{s}, \mathbf{w}, \sq{}, \R{const.none}, 0, \emptyset}`, String.raw`\text{else if } \mathfrak{c} = \R{const.none}`],
+        [String.raw`\tup{\mathbf{e}, \emset, \sq{}, \R{const.none}, 0, \emset}`, String.raw`\text{if } s \notin \R{fn.keys}(\F{partialState.accounts}{\mathbf{e}})`],
+        [String.raw`\tup{\mathbf{s}, \mathbf{w}, \sq{}, \R{const.none}, 0, \emset}`, String.raw`\text{else if } \mathfrak{c} = \R{const.none}`],
         ['', String.raw`\quad \vee |\mathfrak{c}| > \R{const.WC}`],
         [String.raw`\R{fn.PsiA.C}(\mathbf{r})`, String.raw`\text{otherwise}`],
       ]),
@@ -371,7 +371,7 @@ export const invocations: Def[] = [
       '$\\mathbf{w}$ is $\\set{s}$ when there are transfers, else empty.',
       'The sums of credited amounts may exceed the balance type $\\R{set.balance}$ (Q-INV-11).',
     ],
-    remarks: ['Corrected: [Q-INV-3] The paper gives the provisions, a set, as the empty sequence $\\sq{}$; it is $\\emptyset$.', 'Name ours: $\\mathfrak{c}$ for the code, which the paper calls $\\mathfrak{j}$; $\\mathbf{a}$, $\\mathbf{b}$, $\\mathbf{r}$ and $\\mathbf{x}_0$.'],
+    remarks: ['Corrected: [Q-INV-3] The paper gives the provisions, a set, as the empty sequence $\\sq{}$; it is $\\emset$.', 'Name ours: $\\mathfrak{c}$ for the code, which the paper calls $\\mathfrak{j}$; $\\mathbf{a}$, $\\mathbf{b}$, $\\mathbf{r}$ and $\\mathbf{x}_0$.'],
     group: G.acc,
     source: src('4 Accumulate Invocation'),
   },
@@ -384,7 +384,7 @@ export const invocations: Def[] = [
     nameSource: 'ours',
     type: String.raw`\tuple{\R{partialState}, \protoset{\R{set.serviceId}}, \R{set.serviceId}} \to \R{implications}`,
     body: lines(
-      String.raw`\R{fn.PsiA.I}(\mathbf{e}, \mathbf{w}, s) \equiv \tup{s, \mathbf{e}, \mathbf{w}, i, \sq{}, \R{const.none}, \emptyset}`,
+      String.raw`\R{fn.PsiA.I}(\mathbf{e}, \mathbf{w}, s) \equiv \tup{s, \mathbf{e}, \mathbf{w}, i, \sq{}, \R{const.none}, \emset}`,
       String.raw`\text{where } i = \R{fn.PsiA.check}((\R{fn.decode}_4(h) \rem n) + \R{const.S})`,
       String.raw`\quad n = 2^{32} - \R{const.S} - 2^8`,
       String.raw`\quad h = \R{fn.blake2b}(\R{fn.encode}(s, \R{state.eta.next}_0, \R{header.timeslot}))_{\dots 4}`,

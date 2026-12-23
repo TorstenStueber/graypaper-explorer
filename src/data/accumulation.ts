@@ -367,7 +367,7 @@ export const accumulation: Def[] = [
     name: String.raw`\mathit{partitionTransfers}`,
     nameSource: 'ours',
     type: String.raw`\tuple{\sequence{\R{transfer}}, \R{fn.powerset}(\R{set.serviceId}), \dictionary{\R{set.serviceId}}{\R{serviceAccount}}} \to \tuple{\sequence{\R{transfer}}, \sequence{\R{transfer}}}`,
-    body: String.raw`\R{fn.partitionTransfers}(\mathbf{t}, \mathbf{s}, \mathbf{d}) \equiv \R{fn.partitionTransfers.star}(\mathbf{t}, \mathbf{s}, \emptyset, \mathbf{d})`,
+    body: String.raw`\R{fn.partitionTransfers}(\mathbf{t}, \mathbf{s}, \mathbf{d}) \equiv \R{fn.partitionTransfers.star}(\mathbf{t}, \mathbf{s}, \emset, \mathbf{d})`,
     paper: String.raw`\local¬fnpartitionxfers(\mathbf{t}, \mathbf{s}, \mathbf{d}) \equiv \local¬fnpartitionxfers^*(\mathbf{t}, \mathbf{s}, \emptyset, \mathbf{d})`,
     summary: 'Split deferred transfers into those that may be accumulated now, alongside the services $\\mathbf{s}$, and those that must wait for a later round.',
     notes: ['A transfer\'s effect cannot be discarded without losing funds, so a transfer is never accumulated in the same round as its receiver\'s supervisor.'],

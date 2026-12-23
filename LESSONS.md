@@ -134,6 +134,11 @@ concrete mistake, listed with it.
 - **Nested subscripts:** KaTeX flattens {x_a}_b; lower outer subscripts
   explicitly (done in `expand`/`paperTex`).
 
+- **One symbol, two meanings.** The paper's ∅ is both "no value" and the
+  empty set. A macro's name says nothing about which is meant: disjointness
+  was defined with "none". The empty set is now always `\emset` ({ }) in our
+  text, and the check refuses ∅ and set operations compared with "none".
+
 ## Paper errors and gaps
 
 - Keep two categories apart:

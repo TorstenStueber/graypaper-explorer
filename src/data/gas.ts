@@ -226,7 +226,7 @@ export const gas: Def[] = [
       String.raw`\quad ${x('decode', String.raw`\mathbf{x}'`)} = ${x('decode')} - 1`,
       String.raw`\quad \forall j \in \R{set.N}_{|\mathbf{r}|} :`,
       ...cases(String.raw`\qquad ${r('j', 'regs', String.raw`\mathbf{r}'`)}`, [
-        [String.raw`${r('j', 'regs')} \cup w`, String.raw`\text{if } ${r('j', 'regs')} \cap s \ne \emptyset`],
+        [String.raw`${r('j', 'regs')} \cup w`, String.raw`\text{if } ${r('j', 'regs')} \cap s \ne \emset`],
         [String.raw`${r('j', 'regs')} \setminus w`, String.raw`\text{otherwise}`],
       ]),
       String.raw`\text{where } \mathbf{r} = ${x('rob')},\quad \mathbf{r}' = ${x('rob', String.raw`\mathbf{x}'`)}`,
@@ -254,7 +254,7 @@ export const gas: Def[] = [
       String.raw`\quad ${x('decode', String.raw`\mathbf{x}'`)} = ${x('decode')} - ${at('costDecode')}`,
       String.raw`\quad ${x('rob', String.raw`\mathbf{x}'`)} = \mathbf{r} \append \tup{\text{DEC}, ${at('costCycles')}, p, w, ${at('costUnits')}}`,
       String.raw`\text{where } w = ${at('dstRegs')}`,
-      String.raw`\quad p = \set{i \mid i \in \R{set.N}_{|${x('rob')}|}, ${at('srcRegs')} \cap ${r('i', 'regs', x('rob'))} \ne \emptyset}`,
+      String.raw`\quad p = \set{i \mid i \in \R{set.N}_{|${x('rob')}|}, ${at('srcRegs')} \cap ${r('i', 'regs', x('rob'))} \ne \emset}`,
       String.raw`\quad \mathbf{r} = ${x('rob')} \text{ except: } \forall j : ${r('j', 'regs')} = ${r('j', 'regs', x('rob'))} \setminus w`,
     ),
     paper: String.raw`\gas¬sim^{\text{dec}}\colon \tup{\mathbf{c}, \mathbf{k}, \gas¬sim¬state} \mapsto \gas¬sim¬state' \where \gas¬sim¬state' = \gas¬sim¬state\text{ except: } \gas¬sim¬state'_{\imath} = \begin{cases} \none &\when \instructions_{\imath} \in T \\ \gas¬sim¬state_{\imath} + 1 + \Fskip(\gas¬sim¬state_{\imath}) &\otherwise \end{cases},\ \gas¬sim¬state'_{\remaining¬decodeslots} = \gas¬sim¬state_{\remaining¬decodeslots} - \cost¬decodeslots(\mathbf{c}, \mathbf{k}, \gas¬sim¬state_{\imath}),\ \rob = \in¬rob\text{ except: } \forall j \in \in¬rob¬len : \rob¬entry¬field{\rob}{j}{\rob¬regs} = \in¬rob¬field{j}{\rob¬regs} \setminus \rob¬regs,\ \rob¬regs = \inst¬dstregs(\mathbf{c}, \mathbf{k}, \gas¬sim¬state_{\imath}),\ \rob¬cyclesleft = \cost¬cycles(\mathbf{c}, \mathbf{k}, \gas¬sim¬state_{\imath}),\ \rob¬execunits = \cost¬execunits(\mathbf{c}, \mathbf{k}, \gas¬sim¬state_{\imath}),\ \rob¬deps = \set{\build{i}{ i \in \in¬rob¬len, \inst¬srcregs(\mathbf{c}, \mathbf{k}, \gas¬sim¬state_{\imath}) \cap \in¬rob¬field{i}{\rob¬regs} \neq \emptyset }},\ \gas¬sim¬state'_{\rob} = \rob \append \tuple{\state¬decoding, \rob¬cyclesleft, \rob¬deps, \rob¬regs, \rob¬execunits}`,
@@ -275,7 +275,7 @@ export const gas: Def[] = [
     type: String.raw`\R{set.gasState} \to \optional{\R{set.N}}`,
     body: lines(
       ...cases(String.raw`\R{fn.readyToStart}(\mathbf{x})`, [
-        [String.raw`\R{const.none}`, String.raw`\text{if } s = \emptyset`],
+        [String.raw`\R{const.none}`, String.raw`\text{if } s = \emset`],
         [String.raw`\min(s)`, String.raw`\text{otherwise}`],
       ]),
       String.raw`\text{where } s = \big\{ j \in \R{set.N}_{|\mathbf{r}|} \;\big\vert\; ${r('j', 'state')} = \text{WAIT} \wedge ${r('j', 'units')} \le ${x('units')}`,
@@ -350,7 +350,7 @@ export const gas: Def[] = [
     nameSource: 'ours',
     type: String.raw`\tuple{\R{set.N}, \R{set.N}, \R{set.B}, \R{set.bitstring}, \R{set.reg}} \to \R{set.N}`,
     body: lines(...cases(String.raw`\R{fn.overlapCost}(a, b, \mathbf{c}, \mathbf{k}, \imath)`, [
-      ['a', String.raw`\text{if } \R{fn.srcRegs}(\mathbf{c}, \mathbf{k}, \imath) \cap \R{fn.dstRegs}(\mathbf{c}, \mathbf{k}, \imath) \ne \emptyset`],
+      ['a', String.raw`\text{if } \R{fn.srcRegs}(\mathbf{c}, \mathbf{k}, \imath) \cap \R{fn.dstRegs}(\mathbf{c}, \mathbf{k}, \imath) \ne \emset`],
       ['b', String.raw`\text{otherwise}`],
     ])),
     paper: String.raw`\mathfrak{P}\colon (a, b, \mathbf{c}, \mathbf{k}, \imath) \mapsto \begin{cases} a &\when \inst¬srcregs(\mathbf{c}, \mathbf{k}, \imath) \cap \inst¬dstregs(\mathbf{c}, \mathbf{k}, \imath) \neq \emptyset \\ b &\otherwise \end{cases}`,
@@ -385,7 +385,7 @@ export const gas: Def[] = [
     type: String.raw`\tuple{\R{set.B}, \R{set.reg}} \to \R{set.N}`,
     body: lines(
       ...cases(String.raw`\R{fn.branchCost}(\mathbf{c}, \imath)`, [
-        ['1', String.raw`\text{if } \imath_t < 0 \vee \set{\mathbf{c}_{\imath + 1 + \R{fn.skip}(\imath)}, \mathbf{c}_{\imath_t}} \cap \set{2, 0} \ne \emptyset`],
+        ['1', String.raw`\text{if } \imath_t < 0 \vee \set{\mathbf{c}_{\imath + 1 + \R{fn.skip}(\imath)}, \mathbf{c}_{\imath_t}} \cap \set{2, 0} \ne \emset`],
         ['20', String.raw`\text{otherwise}`],
       ]),
       String.raw`\text{where } \imath_t \text{ is the target the instruction passes to } \R{fn.branch}`,

@@ -261,7 +261,7 @@ for i in instrs:
     out.append('    body: lines(' + ', '.join(ts(l) for l in i['lines']) + '),')
     out.append('    paper: ' + ts(i['paper']) + ',')
     out.append('    summary: ' + json.dumps(f"Opcode {i['op']}. Its arguments are decoded by $\\R{{{i['fmt']}}}$; what it changes is shown below, all else as by default (next instruction, registers and RAM unchanged).") + ',')
-    regs = lambda l: r'\set{' + ', '.join('r_' + x for x in l) + '}' if l else r'\emptyset'
+    regs = lambda l: r'\set{' + ', '.join('r_' + x for x in l) + '}' if l else r'\emset'
     gnote = f"Gas model: its costs are $\\R{{{gasclass[i['name']]}}}$; it reads registers $\\R{{fn.srcRegs}} = {regs(i['src'])}$ and writes $\\R{{fn.dstRegs}} = {regs(i['dst'])}$."
     i['notes'] = i['notes'] + [gnote]
     if i['notes']: out.append('    notes: ' + json.dumps(i['notes']) + ',')

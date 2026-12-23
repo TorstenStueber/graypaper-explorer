@@ -355,6 +355,8 @@ const leftovers = (where: string, of: Def | string | undefined, formulas: string
     const shown = expand(t, 'names', get, varsOf(of))
     const seen = visibleSymbols(shown)
     if (seen.length) problems.push(`${where}: names mode shows ${[...new Set(seen)].join(' ')} in ${t.slice(0, 60)}`)
+    // The paper's ∅ is both "none" and the empty set; here the empty set is \emset.
+    if (/\\(emptyset|varnothing)/.test(t) || /\\(cap|cup|setminus)(?![a-zA-Z])[^=]*(=|\\neq?) *(\\R\{const\.none\}|\\none(?![a-zA-Z]))/.test(t)) problems.push(`${where}: write the empty set as \\emset in ${t.slice(0, 60)}`)
     // Names next to each other are words: they need a space (separate in notation.ts).
     const touching = cramped(shown)
     if (touching.length) problems.push(`${where}: no space between ${[...new Set(touching)].join(', ')} in ${t.slice(0, 60)}`)

@@ -264,7 +264,7 @@ export const pvm: Def[] = [
       ]),
       String.raw`\quad g = \R{fn.blockGas}(\mathbf{c}, \mathbf{k}, \R{fn.blockStart}(\imath))`,
       ...cases(String.raw`\quad \varepsilon^\mu`, [
-        [cont, String.raw`\text{if } \mathbf{x} = \emptyset`],
+        [cont, String.raw`\text{if } \mathbf{x} = \emset`],
         [String.raw`\panic`, String.raw`\text{else if } m < 2^{16}`],
         [String.raw`\fault \times \R{const.ZP} \lfloor m \div \R{const.ZP} \rfloor`, String.raw`\text{otherwise}`],
       ]),
