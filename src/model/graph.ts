@@ -83,6 +83,14 @@ export function overloads(d: Def): Def[] {
   return defs.filter((e) => e.glyph === d.glyph && e.id !== d.id)
 }
 
+/** Whether a definition is `root` or a field or local somewhere inside it. */
+function within(id: string, root: string): boolean {
+  if (id === root) return true
+  const d = get(id)
+  const parent = d?.scope ?? d?.of
+  return !!parent && within(parent, root)
+}
+
 /** Resolve all references; returns problems. Used by scripts/check.ts. */
 export function check(): string[] {
   const problems: string[] = []
@@ -90,6 +98,8 @@ export function check(): string[] {
     for (const id of uses.get(d.id) ?? []) if (!byId.has(id)) problems.push(`${d.id}: unknown reference ${id}`)
     if (d.scope && !byId.has(d.scope)) problems.push(`${d.id}: unknown scope ${d.scope}`)
     if (d.of && !byId.has(d.of)) problems.push(`${d.id}: unknown record ${d.of}`)
+    // A local belongs under a definition that uses it, itself or through its parts.
+    if (d.scope && !get(d.scope)?.steps?.includes(d.id) && !(usedBy.get(d.id) ?? []).some((u) => within(u, d.scope!))) problems.push(`${d.id}: its parent ${d.scope} does not use it`)
     for (const st of d.steps ?? [])
       if (get(st)?.scope !== d.id) problems.push(`${d.id}: step ${st} must be a local scoped to it`)
     for (const f of [...(d.fields ?? []), ...(d.derived ?? [])]) if (!byId.has(f)) problems.push(`${d.id}: unknown field ${f}`)

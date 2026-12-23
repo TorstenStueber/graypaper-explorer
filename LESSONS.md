@@ -110,6 +110,11 @@ concrete mistake, listed with it.
 - **Dependencies come from type and body only.** Counting mentions in notes
   as dependencies made the local graphs nonsensical.
 
+- **A local goes where it is used, not where the paper's "where" stands.**
+  Once an inline tuple type has become a record of its own, the variables in
+  its fields belong to the record. The check refuses a local whose parent
+  does not use it.
+
 ## Notation (the most important lessons)
 
 - **Two notations, one toggle.** Paper notation and readable names. Readable
